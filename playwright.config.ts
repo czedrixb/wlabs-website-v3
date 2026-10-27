@@ -50,8 +50,10 @@ export default defineConfig({
       // configured — it belongs to the "mail" project below, run explicitly.
       // wos351-qa-sweep.spec.ts is the full-site deployed-URL QA matrix —
       // it belongs to the "qa" project below, run explicitly.
+      // wos356-wsoft-space.spec.ts is the production cutover check — it
+      // belongs to the "cutover" project below, run explicitly.
       testIgnore:
-        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts/,
+        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts/,
     },
     {
       name: "chromium-editor",
@@ -88,6 +90,17 @@ export default defineConfig({
       name: "mail",
       use: { ...devices["Desktop Chrome"] },
       testMatch: /wos338-company-smtp\.spec\.ts/,
+    },
+    {
+      // WOS-356: the wsoft.space production cutover check. Unauthenticated
+      // for the same reason as "smoke" — admin auth happens via REST inside
+      // the spec itself (login + a throwaway draft create/delete), not via
+      // storageState, since the point is to reproduce the CSRF-Origin check
+      // against the real domain. Only ever run explicitly via
+      // --project=cutover with E2E_BASE_URL=https://wsoft.space.
+      name: "cutover",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /wos356-wsoft-space\.spec\.ts/,
     },
   ],
   webServer: process.env.E2E_BASE_URL

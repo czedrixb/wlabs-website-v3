@@ -33,15 +33,34 @@ pipelines:
               append_env AISEN_API_URL "$AISEN_API_URL"
               append_env AISEN_KEY_ID "$AISEN_KEY_ID"
               append_env AISEN_SECRET "$AISEN_SECRET"
+              # WOS-356: wsoft.space runs on a t3.nano with no local Postgres
+              # or disk space to spare for uploads — media goes to the same
+              # Supabase S3 bucket the Vercel dev link uses (s3Storage in
+              # src/payload.config.ts enables purely on S3_BUCKET being set).
+              append_env S3_BUCKET "$S3_BUCKET"
+              append_env S3_ENDPOINT "$S3_ENDPOINT"
+              append_env S3_REGION "$S3_REGION"
+              append_env S3_ACCESS_KEY_ID "$S3_ACCESS_KEY_ID"
+              append_env S3_SECRET_ACCESS_KEY "$S3_SECRET_ACCESS_KEY"
+              # WOS-356: contact-form + Payload admin mail (src/lib/site/mailer.ts) —
+              # required for the "contact form submits and the email arrives"
+              # acceptance criterion.
+              append_env GMAIL_USER "$GMAIL_USER"
+              append_env GMAIL_APP_PASSWORD "$GMAIL_APP_PASSWORD"
+              append_env CONTACT_RECIPIENT_EMAIL "$CONTACT_RECIPIENT_EMAIL"
 
             # Fail the build loudly if required vars are missing, rather than
-            # silently deploying an app that can't reach its database.
+            # silently deploying an app that can't reach its database, can't
+            # store uploads, or (WOS-339) bakes a wrong NEXT_PUBLIC_SERVER_URL
+            # into the build.
             - |
               require_env() {
                 if [ -z "$2" ]; then echo "Missing required env var: $1" >&2; exit 1; fi
               }
               require_env DATABASE_URI "$(grep -m1 '^DATABASE_URI=' .env | cut -d= -f2-)"
               require_env PAYLOAD_SECRET "$(grep -m1 '^PAYLOAD_SECRET=' .env | cut -d= -f2-)"
+              require_env NEXT_PUBLIC_SERVER_URL "$(grep -m1 '^NEXT_PUBLIC_SERVER_URL=' .env | cut -d= -f2-)"
+              require_env S3_BUCKET "$(grep -m1 '^S3_BUCKET=' .env | cut -d= -f2-)"
 
             - corepack pnpm build
 
