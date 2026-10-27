@@ -55,9 +55,15 @@ pipelines:
             - if [ -d public ]; then cp -r public output-new/public; fi
             - cp .env output-new/.env
 
-            # Setup SSH access
+            # Setup SSH access. Base64, not a raw pasted key (WOS-356): Bitbucket's
+            # "Secured" repository variable field mangled a multi-line PEM pasted
+            # directly — scp then failed with "Load key ...: error in libcrypto" /
+            # "Permission denied (publickey)", even though the same key verified
+            # fine locally with `openssl rsa -check`. Same fix as ENV_CONTENTS
+            # above: base64-wrap it so the multi-line value survives the same kind
+            # of form-field transit intact.
             - mkdir -p ~/.ssh
-            - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+            - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_rsa
             - chmod 600 ~/.ssh/id_rsa
             - ssh-keyscan -H $SERVER >> ~/.ssh/known_hosts
 
