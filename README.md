@@ -106,29 +106,35 @@ Two deploy targets exist side by side. The VM path is production; the
 Vercel path (WOS-324) is a **free-tier verification deploy only** — it
 proves the stack works end to end, and is not itself a production decision.
 
-### VM (Bitnami, production)
+### VM (Bitnami, production — wsoft.space, WOS-356)
 
 Bitbucket Pipelines → the same Bitnami VM as `wsoftlabs-website-v2`, on port
-`3001` (the Nuxt site holds `3000`). Blue/green swap with automatic
-rollback, same pattern as the main site's `deploy.sh`.
+`3001` (the Nuxt site, kept as a rollback path, holds `3000`). Blue/green
+swap with automatic rollback, same pattern as the main site's `deploy.sh`.
+Full cutover procedure and rollback steps: `docs/runbook-wsoft-space.md`.
 
-Required env vars (see `.env.example` for the full list): `DATABASE_URI`,
-`PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `MEDIA_DIR`, `NODE_ENV`.
+**Database and media are Supabase, not local** — the VM is a t3.nano
+(447 MB RAM) with no room for Next.js + Payload + `sharp` alongside a local
+Postgres, so this reuses the same Supabase project (`jrbkwlvvmmiunaxqtvnd`)
+the Vercel dev link below runs on: pooled Postgres (`:6543` — the direct host
+is IPv6-only and this VM is IPv4-only) and S3-compatible storage via the
+`S3_*` vars. `MEDIA_DIR` is set but unused once `S3_BUCKET` is present (see
+`src/payload.config.ts` — same as the Vercel path). One consequence: this
+shares a database with the Vercel dev deployment, so content edited there
+also changes production.
 
-Two failure modes from the old blog are deliberately closed here:
+Required env vars (see `.env.example` for the full list): `DATABASE_URI`
+(pooler string), `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL=https://wsoft.space`,
+`MEDIA_DIR`, `NODE_ENV`, `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`,
+`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, plus `GMAIL_*`/`CONTACT_RECIPIENT_EMAIL`
+and `AISEN_*` to light up mail and Insights.
 
-- **Database** — Postgres, not a file in the deploy directory. `DATABASE_URI`
-  is one env var, so moving to AWS RDS later is a one-line change.
-- **Uploads** — `MEDIA_DIR` must point *outside* the deploy directory
-  (`APP_PATH`), or the blue/green swap will delete uploaded images on every
-  deploy, exactly as happened to the old blog.
-
-**Known gap:** the pipeline does not run `payload migrate` — the VM database
-has never had migration bookkeeping (`payload_migrations`). If that ever
-changes, baseline it first (see the comment at the top of
-`src/migrations/20260921_085427_initial.ts`), or the baseline's `CREATE
-TABLE` statements will collide with the VM's existing schema. Tracked in the
-WOS-324 follow-up ticket, not fixed here.
+**Known gap:** the pipeline does not run `payload migrate`. Unlike the VM's
+own Postgres in earlier versions of this doc, the shared Supabase database
+*does* have migration bookkeeping already (from the Vercel path's
+`migrate:supabase` runs) — a future schema change still needs a manual
+`pnpm migrate:supabase` run from a laptop before it reaches either deploy
+target. Tracked in the WOS-324 follow-up ticket, not fixed here.
 
 ### Vercel + Supabase (WOS-324, free-tier verification)
 
