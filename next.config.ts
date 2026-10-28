@@ -52,12 +52,15 @@ const nextConfig: NextConfig = {
     root: path.resolve(dirname),
   },
   // Every reader-facing page now lives under /ko or /en (WOS-314) — old
-  // unprefixed links redirect instead of 404ing. "/" becomes the v3 site
-  // home once that lands (Step 2+); until then it 404s under /ko, same as
-  // hitting /ko directly, which is expected mid-migration on this branch.
+  // unprefixed links redirect instead of 404ing.
+  //
+  // WOS-362: "/" itself is no longer a redirect() entry — redirects() runs
+  // before src/proxy.ts (see Next's execution order docs), so a fixed "/" ->
+  // "/ko" rule here would win every time and the proxy would never see the
+  // request. src/proxy.ts now owns "/", negotiating Korean vs. English from
+  // Accept-Language (or an explicit toggle cookie) instead of hard-coding ko.
   async redirects() {
     return [
-      { source: "/", destination: "/ko", permanent: false },
       // WOS-342: detail pages moved to /insights/{slug}. The legacy Laravel
       // /posts/:slug points straight at the new home (not at /blog/:slug,
       // which would stack two 308s).

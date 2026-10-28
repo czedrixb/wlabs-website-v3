@@ -1,8 +1,12 @@
 import { test, expect } from "@playwright/test";
 
 // WOS-320 built the ko/en switch on ?locale=; WOS-314 moved every
-// reader-facing page under a /ko or /en path segment instead (no cookie, no
-// middleware — see src/lib/locale.ts). WOS-335 replaced the blog's own
+// reader-facing page under a /ko or /en path segment instead (see
+// src/lib/locale.ts) — a /ko or /en URL always renders that locale,
+// regardless of anything else. WOS-362 later added a cookie + src/proxy.ts,
+// but only to pick a destination for the bare "/" (see
+// e2e/wos362-locale-detect.spec.ts); it changes nothing covered by this
+// file. WOS-335 replaced the blog's own
 // Tailwind "한국어 | English" switcher with the v3 site's shared
 // <LangToggle> (the floating "EN"/"KO" pill, src/components/site/chrome/
 // LangToggle.tsx — same component site-shell.spec.ts already covers on

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { Locale } from "@/lib/locale";
-import { withLocale } from "@/lib/locale";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, withLocale } from "@/lib/locale";
 import type { SiteStrings } from "@/lib/site/dictionary";
 import { useLangTargets } from "./LangTargetContext";
 
@@ -53,6 +53,15 @@ export function LangToggle({ locale, s }: Props) {
 
   const targets = useLangTargets();
 
+  // WOS-362: a deliberate toggle click is the only thing that writes this —
+  // an ordinary page view never does. "/" reads it in src/proxy.ts to skip
+  // Accept-Language negotiation on a later visit. No `Secure`: this is a
+  // non-sensitive UI preference, not a credential, and a Secure cookie is
+  // silently dropped on the http://127.0.0.1 origin e2e runs against.
+  const rememberChoice = (target: Locale) => {
+    document.cookie = `${LOCALE_COOKIE}=${target}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax`;
+  };
+
   const prefix = `/${locale}`;
   const rel = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : pathname;
   // WOS-346: a page can override where its other-language version lives
@@ -69,10 +78,10 @@ export function LangToggle({ locale, s }: Props) {
 
   return (
     <div ref={elRef} className="lang lang-float" role="group" aria-label={s.langGroup}>
-      <Link href={hrefFor("en")} aria-pressed={locale === "en"} lang="en">
+      <Link href={hrefFor("en")} aria-pressed={locale === "en"} lang="en" onClick={() => rememberChoice("en")}>
         EN
       </Link>
-      <Link href={hrefFor("ko")} aria-pressed={locale === "ko"} lang="ko">
+      <Link href={hrefFor("ko")} aria-pressed={locale === "ko"} lang="ko" onClick={() => rememberChoice("ko")}>
         KO
       </Link>
     </div>
