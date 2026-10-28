@@ -10,15 +10,21 @@
 # Port 3001 — wsoftlabs-website-v2 (Nuxt) holds 3000 on the same VM.
 # ExecStart's node path and --max-old-space-size cap match
 # wsoftlabs-website.service on this same (447 MB) VM — see that unit.
-# WOS-356: this VM has no local Postgres (DB is Supabase, off-box).
+# WOS-356: this VM has no local Postgres (DB is Supabase, off-box) — hence
+# network-online.target, not plain network.target: the app needs routable
+# DNS/TCP to Supabase at startup, not just a configured interface.
 
 [Unit]
 Description=W Labs Blog (Next.js + Payload) — WOS-313
-After=network.target
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=simple
+User=bitnami
+Group=bitnami
 WorkingDirectory=/opt/bitnami/projects/wsoftblog-v2/output
+Environment=NODE_ENV=production
 Environment=HOSTNAME=0.0.0.0
 Environment=PORT=3001
 Environment=NODE_OPTIONS=--max-old-space-size=320
@@ -26,8 +32,21 @@ EnvironmentFile=/opt/bitnami/projects/wsoftblog-v2/output/.env
 ExecStart=/home/bitnami/.nvm/versions/node/v22.14.0/bin/node server.js
 Restart=on-failure
 RestartSec=3
-User=bitnami
-Group=bitnami
+TimeoutStopSec=20
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wsoftblog
+
+# Hardening. ProtectHome is read-only, not true: ExecStart runs the nvm node
+# binary out of /home/bitnami — it only needs to be readable. Everything the
+# app writes (.next/cache, sharp scratch) is under WorkingDirectory or the
+# PrivateTmp /tmp.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/bitnami/projects/wsoftblog-v2/output
 
 [Install]
 WantedBy=multi-user.target
