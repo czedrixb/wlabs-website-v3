@@ -54,8 +54,12 @@ export default defineConfig({
       // belongs to the "cutover" project below, run explicitly.
       // wos360-company-supabase.spec.ts is the company-Supabase/S3 cutover
       // check — it belongs to the "wos360" project below, run explicitly.
+      // wos365-media-prefix.spec.ts is the WOS-365 live-URL prefix-backfill
+      // check — it belongs to the "wos365" project below, run explicitly.
+      // (wos365-prefix-fallback.spec.ts is NOT excluded — it's a pure
+      // library-behavior check with no live URL or DB, so it runs here.)
       testIgnore:
-        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts|wos360-company-supabase\.spec\.ts/,
+        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts|wos360-company-supabase\.spec\.ts|wos365-media-prefix\.spec\.ts/,
     },
     {
       name: "chromium-editor",
@@ -112,6 +116,14 @@ export default defineConfig({
       name: "wos360",
       use: { ...devices["Desktop Chrome"] },
       testMatch: /wos360-company-supabase\.spec\.ts/,
+    },
+    {
+      // WOS-365: the media-prefix-backfill fix check. Same shape as "wos360"
+      // above — unauthenticated, REST-only, only ever run explicitly via
+      // --project=wos365 with E2E_BASE_URL=https://wsoft.space.
+      name: "wos365",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /wos365-media-prefix\.spec\.ts/,
     },
   ],
   webServer: process.env.E2E_BASE_URL

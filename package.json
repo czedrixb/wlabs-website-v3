@@ -21,7 +21,9 @@
     "migrate:create": "payload migrate:create",
     "seed:supabase": "node --env-file=.env.supabase --import tsx src/seed/index.ts",
     "migrate:supabase": "node --env-file=.env.supabase ./node_modules/payload/bin.js migrate",
-    "migrate:supabase:status": "node --env-file=.env.supabase ./node_modules/payload/bin.js migrate:status"
+    "migrate:supabase:status": "node --env-file=.env.supabase ./node_modules/payload/bin.js migrate:status",
+    "migrate:supabase:production": "node --env-file=.env.supabase.production ./node_modules/payload/bin.js migrate",
+    "migrate:supabase:production:status": "node --env-file=.env.supabase.production ./node_modules/payload/bin.js migrate:status"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.89.0",

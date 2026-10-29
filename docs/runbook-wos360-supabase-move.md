@@ -143,6 +143,40 @@ against the cutover baseline and export anything newer first. Don't delete
 the new project on rollback; keep it so a retry only needs the delta re-sync
 above, not the full migration again.
 
+## WOS-365 — prefix fallback bug (fixed on production, dev link still outstanding)
+
+The "existing rows keep a NULL prefix — i.e. their original, unprefixed key"
+claim in the "Code change this required" section above was wrong.
+`@payloadcms/plugin-cloud-storage`'s `getFilePrefix()` turns a NULL `prefix`
+column into `''`, and `getFileKey()` then falls back to the *collection's*
+static prefix (`wsoftblog-media`) whenever the doc prefix is falsy — there is
+no "no prefix" case once a collection prefix is configured at all. Every
+pre-cutover media row was therefore looked up at `wsoftblog-media/<filename>`,
+which doesn't exist, and 404d (the one live post's banner image, on both
+`wsoft.space` and the dev link).
+
+Fixed on **production only** — the dev link (`wlabs-website-v3.vercel.app`)
+currently 404s at its root, so it's deferred to a separate investigation; its
+Supabase project and S3 gateway bucket are untouched and still have the bug.
+
+```bash
+# 1. Copy the existing objects onto the prefixed keys (dry-run first)
+node --env-file=.env.supabase.production scripts/wos365-prefix-existing-media.mjs --dry-run
+node --env-file=.env.supabase.production scripts/wos365-prefix-existing-media.mjs
+
+# 2. Backfill the DB column to match
+pnpm migrate:supabase:production:status
+pnpm migrate:supabase:production
+```
+
+Order matters: copy the objects first. The collection-level fallback means
+the images are already reachable right after step 1 — step 2 only makes
+`media.prefix` truthful and makes a fresh environment bootstrap correctly
+(an empty `media` table has nothing to backfill, so it's a no-op there).
+
+To repeat this for the dev link once it's back: re-run both commands with
+`--env-file=.env.supabase` instead of `.env.supabase.production`.
+
 ## Follow-ups (out of scope here)
 
 - Rotate the verification project's credentials once this has been stable
@@ -152,3 +186,8 @@ above, not the full migration again.
   — either wire it into the migrate path or remove the variable entirely.
 - Decommission `jrbkwlvvmmiunaxqtvnd`, or formally hand it to the dev link as
   its permanent home, once the rollback window has closed.
+- WOS-365's prefix fix still needs to run against the dev-link project (see
+  above) — blocked on `wlabs-website-v3.vercel.app` 404ing at its root, which
+  needs its own investigation first.
+- Delete the now-redundant unprefixed media objects from `wsoft-bucket` once
+  WOS-365's prefix fix has been verified stable.

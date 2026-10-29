@@ -182,11 +182,23 @@ export default buildConfig({
         // (collection-level) prefix: @payloadcms/plugin-cloud-storage only
         // adds the document-level `prefix` DB column once *any* prefix is
         // configured (see getFields.js), so this needed its own migration
-        // (20261029_wos360_media_prefix) rather than reusing the baseline.
-        // Existing rows keep a NULL prefix — i.e. their original, unprefixed
-        // key — so already-migrated media keeps resolving under both old and
-        // new buckets; only documents created after this deploy default to
-        // "wsoftblog-media".
+        // (20261029_000000_wos360_media_prefix) rather than reusing the
+        // baseline.
+        //
+        // WOS-365: that migration left existing rows' `prefix` column NULL on
+        // the assumption that NULL meant "no prefix — resolve at the
+        // original, unprefixed key." That's wrong. getFilePrefix() turns a
+        // NULL column into '' (plugin-cloud-storage/dist/utilities/
+        // getFilePrefix.js), and getFileKey() falls back to *this*
+        // collection-level prefix whenever the doc prefix is falsy
+        // (`docPrefix || collectionPrefix`, getFileKey.js) — there is no
+        // "no prefix" case once a collection prefix is configured at all.
+        // Every pre-cutover row was therefore looked up at
+        // "wsoftblog-media/<filename>", which didn't exist, and 404d. Fixed
+        // by moving the existing objects onto that prefix
+        // (scripts/wos365-prefix-existing-media.mjs) and backfilling the
+        // column to match (20261029_120000_wos365_media_prefix_backfill) —
+        // every row's `prefix` now matches where its object actually lives.
         media: {
           prefix: "wsoftblog-media",
         },

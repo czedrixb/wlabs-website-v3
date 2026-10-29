@@ -115,7 +115,13 @@ for (const { key, size } of src) {
     await NEW.send(
       new PutObjectCommand({
         Bucket: NEW_BUCKET,
-        Key: key, // preserved verbatim — no prefix, matching existing (pre-WOS-360) rows
+        // Preserved verbatim at the unprefixed key, matching the (then
+        // believed correct) NULL `prefix` on existing rows. WOS-365: that
+        // pairing turned out to be wrong — plugin-cloud-storage still looks
+        // these up under the collection's static prefix even when the doc
+        // prefix is NULL, so these objects also needed moving to
+        // "wsoftblog-media/<key>" (scripts/wos365-prefix-existing-media.mjs).
+        Key: key,
         Body: body,
         ContentLength: body.length,
         ContentType: got.ContentType ?? "application/octet-stream",
