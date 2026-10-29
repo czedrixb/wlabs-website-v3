@@ -167,24 +167,40 @@ export default buildConfig({
     s3Storage({
       enabled: Boolean(process.env.S3_BUCKET),
       collections: {
-        // `true`, not an options object, deliberately:
-        //  - no disablePayloadAccessControl: URLs stay /api/media/file/<name>,
-        //    so mediaPath(), next.config.ts's images.localPatterns, and
-        //    banner-image.spec.ts all keep working untouched. (Supabase's
-        //    disablePayloadAccessControl URL is the SigV4 S3 gateway path,
-        //    not a public URL, so direct URLs would need a custom
-        //    generateFileURL too — not worth it for a verification deploy.)
-        //  - no prefix: @payloadcms/plugin-cloud-storage only adds a
-        //    `prefix` DB column when prefix/alwaysInsertFields is set, so
-        //    the drizzle schema is identical whether this plugin is enabled
-        //    or not — one baseline migration covers both deploy targets.
-        media: true,
+        // No disablePayloadAccessControl: URLs stay /api/media/file/<name>,
+        // so mediaPath(), next.config.ts's images.localPatterns, and
+        // banner-image.spec.ts all keep working untouched. (Supabase's
+        // disablePayloadAccessControl URL is the SigV4 S3 gateway path, not a
+        // public URL, so direct URLs would need a custom generateFileURL too
+        // — not worth it here.)
+        //
+        // WOS-360: S3_BUCKET now points at a real, shared company AWS bucket
+        // (also used by at least one unrelated project) rather than a
+        // project-scoped Supabase storage gateway, so objects need their own
+        // namespace — hence the prefix, where WOS-337's comment here
+        // previously explained why there wasn't one. This is a static
+        // (collection-level) prefix: @payloadcms/plugin-cloud-storage only
+        // adds the document-level `prefix` DB column once *any* prefix is
+        // configured (see getFields.js), so this needed its own migration
+        // (20261029_wos360_media_prefix) rather than reusing the baseline.
+        // Existing rows keep a NULL prefix — i.e. their original, unprefixed
+        // key — so already-migrated media keeps resolving under both old and
+        // new buckets; only documents created after this deploy default to
+        // "wsoftblog-media".
+        media: {
+          prefix: "wsoftblog-media",
+        },
       },
       bucket: process.env.S3_BUCKET || "",
       config: {
         endpoint: process.env.S3_ENDPOINT,
         region: process.env.S3_REGION,
-        forcePathStyle: true, // Supabase's S3 gateway is path-style only
+        // Was: "Supabase's S3 gateway is path-style only". WOS-360 moved to a
+        // real AWS bucket (company account) where virtual-hosted style is
+        // AWS's default going forward — but path-style still works against
+        // this bucket today (verified directly against it), so this stays
+        // true rather than risking a style flip nobody asked for.
+        forcePathStyle: true,
         credentials: {
           accessKeyId: process.env.S3_ACCESS_KEY_ID || "",
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || "",
