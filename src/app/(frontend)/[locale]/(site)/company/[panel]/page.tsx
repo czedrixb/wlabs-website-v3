@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/locale";
 import { resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { siteMetadata } from "@/lib/site/metadata";
+import { dictionaryShare } from "@/lib/site/share";
 import { RAIL_ENTRIES } from "@/lib/site/content";
 import { getInsightEntries } from "@/lib/site/insightsIndex";
 import { TeamGrid } from "@/components/site/company/TeamGrid";
@@ -35,7 +36,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = resolveLocale(localeParam);
   if (!PANEL_KEYS.includes(panel as PanelKey)) return {};
   const { company } = siteT(locale);
-  return siteMetadata({ locale, path: `/company/${panel}`, title: company.coH1, description: company.coLead2 });
+  return siteMetadata({
+    locale,
+    path: `/company/${panel}`,
+    title: company.coH1,
+    description: company.coLead2,
+    share: dictionaryShare(
+      (s) => s.company.coH1,
+      (s) => s.company.coLead2,
+    ),
+  });
 }
 
 // Company's three segmented panels. `story` opens with the interactive

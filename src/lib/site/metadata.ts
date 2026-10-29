@@ -2,10 +2,21 @@ import type { Metadata } from "next";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
 import { siteUrl } from "@/lib/siteUrl";
+import type { Bilingual } from "@/lib/site/content";
 import { ogImageUrl } from "@/lib/site/ogImage";
 
 /** A real photo (a CMS post's banner or an AISEN cover) in place of the generated /og card. */
 type OgImageOverride = { url: string; width?: number; height?: number; alt?: string };
+
+// WOS-363: English first, then Korean. Collapses to one half when a string
+// doesn't actually differ between the two (a product name, an acronym), so
+// a card never reads "Windy | Windy". The pair type is content.ts's own
+// `Bilingual` — every bilingual string on the site is already that shape, so
+// most callers hand one straight over. Type-only import, so this doesn't pull
+// the content tables into the metadata path at runtime.
+export function joinBilingual({ en, ko }: Bilingual): string {
+  return en === ko ? en : `${en} | ${ko}`;
+}
 
 type Props = {
   locale: Locale;
@@ -28,6 +39,26 @@ type Props = {
   languages?: Partial<Record<Locale, string>>;
   /** When set, used as og:image/twitter:image instead of the generated /og card. */
   ogImage?: OgImageOverride;
+  /**
+   * WOS-363: per-locale pairs for the SHARE CARD ONLY. Link-preview bots
+   * (Slackbot, KakaoTalk, LinkedIn) send no Accept-Language, so WOS-362's
+   * proxy always lands them on /ko — and Slack caches one unfurl per URL for
+   * the whole workspace, so no amount of per-request negotiation can make the
+   * preview follow each viewer's language. The card itself has to read in
+   * both. When set, og:title/og:description (and the twitter:* tags Next
+   * derives from them) carry "EN | KO", and the generated /og card renders
+   * the English line above the Korean one.
+   *
+   * The document <title> and <meta name="description"> are deliberately NOT
+   * touched by this — the tab and the search result belong to the visitor's
+   * own language; only the shared card is bilingual. Callers keep passing
+   * their single-locale `title`/`description` alongside this.
+   *
+   * Left unset by insights/[slug] on purpose: an article's title is real
+   * content that often exists in one language only (hence WOS-346's
+   * `languages` override), so a pipe-joined title there would be half-empty.
+   */
+  share?: { title: Bilingual; description: Bilingual };
 };
 
 const SITE_NAME = "W Labs";
@@ -48,13 +79,28 @@ function ogAndTwitter({
   type = "website",
   kicker,
   ogImage,
+  share,
 }: Omit<Props, "path"> & { path?: string }): Pick<Metadata, "openGraph" | "twitter"> {
   const url = path !== undefined ? withLocale(path, locale) : undefined;
+  // WOS-363: a bilingual `share` pair wins over the single-locale strings for
+  // the card's text; without one, nothing changes and the undefined-means-
+  // backfill behaviour below still applies.
+  const shareTitle = share ? joinBilingual(share.title) : title;
+  const shareDescription = share ? joinBilingual(share.description) : description;
   // A caller-supplied real photo (a CMS post's own banner, an AISEN cover)
   // wins over the generated branded card — only fall back to /og when there
   // isn't one.
   const resolvedImage: OgImageOverride = ogImage ?? {
-    url: ogImageUrl({ title, kicker, locale }),
+    url: ogImageUrl({
+      // The card gets the pair as two stacked lines rather than the joined
+      // string — 1200x630 has the room for a hierarchy the one-line og:title
+      // doesn't. Korean is dropped when it's identical to the English, the
+      // same case joinBilingual() collapses.
+      title: share ? share.title.en : title,
+      subtitle: share && share.title.ko !== share.title.en ? share.title.ko : undefined,
+      kicker,
+      locale,
+    }),
     width: 1200,
     height: 630,
   };
@@ -71,14 +117,14 @@ function ogAndTwitter({
       locale: OG_LOCALE[locale],
       alternateLocale: OG_LOCALE[locale === "ko" ? "en" : "ko"],
       ...(url !== undefined ? { url } : {}),
-      ...(title !== undefined ? { title } : {}),
-      ...(description !== undefined ? { description } : {}),
+      ...(shareTitle !== undefined ? { title: shareTitle } : {}),
+      ...(shareDescription !== undefined ? { description: shareDescription } : {}),
       images: [
         {
           url: resolvedImage.url,
           ...(resolvedImage.width !== undefined ? { width: resolvedImage.width } : {}),
           ...(resolvedImage.height !== undefined ? { height: resolvedImage.height } : {}),
-          alt: resolvedImage.alt ?? title ?? SITE_NAME,
+          alt: resolvedImage.alt ?? shareTitle ?? SITE_NAME,
         },
       ],
     },
@@ -95,10 +141,22 @@ function ogAndTwitter({
 // its own canonical path; a layout-level one would point every page in the
 // group at the layout's own path, the bug WOS-334 already avoided for
 // title/description and that this must not reintroduce for OG.
-export function siteOpenGraphDefaults(locale: Locale, description?: string): Metadata {
+// WOS-363: took an options object when `share`/`ogImage` joined `description`
+// here — four positional params where three are optional reads as a puzzle at
+// the call site. `share` matters for this entry point because the (site)
+// routes with no generateMetadata of their own (company/page.tsx,
+// work/page.tsx) have no other way to get a bilingual card; a leaf that DOES
+// call siteMetadata replaces this wholesale, since Next swaps the whole
+// `openGraph` object per segment rather than deep-merging its fields.
+export function siteOpenGraphDefaults({
+  locale,
+  description,
+  share,
+  ogImage,
+}: Pick<Props, "locale" | "description" | "share" | "ogImage">): Metadata {
   return {
     metadataBase: new URL(siteUrl),
-    ...ogAndTwitter({ locale, description }),
+    ...ogAndTwitter({ locale, description, share, ogImage }),
   };
 }
 
@@ -120,6 +178,7 @@ export function siteMetadata({
   kicker,
   languages,
   ogImage,
+  share,
 }: Props): Metadata {
   return {
     ...(title !== undefined ? { title } : {}),
@@ -132,6 +191,6 @@ export function siteMetadata({
         en: withLocale(path, "en"),
       },
     },
-    ...ogAndTwitter({ locale, path, title, description, type, kicker, ogImage }),
+    ...ogAndTwitter({ locale, path, title, description, type, kicker, ogImage, share }),
   };
 }

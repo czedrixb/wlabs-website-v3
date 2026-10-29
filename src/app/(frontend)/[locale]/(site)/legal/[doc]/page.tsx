@@ -26,7 +26,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const legalDoc = LEGAL_DOCS[key];
   const title = locale === "en" ? legalDoc.title.en : legalDoc.title.ko;
   const lead = locale === "en" ? legalDoc.lead[0]!.en : legalDoc.lead[0]!.ko;
-  return siteMetadata({ locale, path: `/legal/${key}`, title, description: lead });
+  return siteMetadata({
+    locale,
+    path: `/legal/${key}`,
+    title,
+    description: lead,
+    // WOS-363: the same two pairs, uncollapsed, for the share card.
+    share: { title: legalDoc.title, description: legalDoc.lead[0]! },
+  });
 }
 
 // WOS-354: the footer's Privacy/Terms links — see Footer.tsx's own header

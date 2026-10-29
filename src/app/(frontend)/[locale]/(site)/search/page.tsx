@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/locale";
 import { resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { siteMetadata } from "@/lib/site/metadata";
+import { dictionaryShare } from "@/lib/site/share";
 import { buildSearchIndex } from "@/lib/site/searchIndex";
 import { SearchClient } from "@/components/site/search/SearchClient";
 
@@ -12,7 +13,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: localeParam } = await params;
   const locale = resolveLocale(localeParam);
   const { chrome, search } = siteT(locale);
-  return siteMetadata({ locale, path: "/search", title: chrome.tabSearch, description: search.searchH1 });
+  return siteMetadata({
+    locale,
+    path: "/search",
+    title: chrome.tabSearch,
+    description: search.searchH1,
+    share: dictionaryShare(
+      (s) => s.chrome.tabSearch,
+      (s) => s.search.searchH1,
+    ),
+  });
 }
 
 // WOS-336: replaces the WOS-314 stub with v3's real search screen

@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale: localeParam } = await params;
   const locale = resolveLocale(localeParam);
   const base = BLOG_METADATA[locale];
-  return { ...base, ...siteOpenGraphDefaults(locale, base.description as string) };
+  return { ...base, ...siteOpenGraphDefaults({ locale, description: base.description as string }) };
 }
 
 type Props = {

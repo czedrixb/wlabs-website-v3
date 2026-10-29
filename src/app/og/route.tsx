@@ -33,13 +33,18 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const locale = resolveLocale(searchParams.get("l") ?? undefined);
   const title = searchParams.get("t") ?? undefined;
+  // WOS-363: the Korean half of a bilingual card, under the English title.
+  // Only the homepage and the other fully-bilingual static routes send it —
+  // an insight article's title exists in one language, so it stays absent
+  // there and the card renders exactly as it did before.
+  const subtitle = searchParams.get("s") ?? undefined;
   const kicker = searchParams.get("k") ?? undefined;
   const fallbackTitle =
     locale === "ko" ? "성장과 디지털 전환의 파트너" : "Partner for growth and digital transformation";
 
   // Every string the card renders — see ogImage.ts's loadOgFonts comment on
   // why this has to be the full set, not just the title.
-  const allText = ["W Labs", title ?? fallbackTitle, kicker].filter(Boolean).join(" ");
+  const allText = ["W Labs", title ?? fallbackTitle, subtitle, kicker].filter(Boolean).join(" ");
   const fonts = await loadOgFonts(allText);
 
   return new ImageResponse(
@@ -80,7 +85,11 @@ export async function GET(request: Request) {
           <span
             style={{
               display: "flex",
-              fontSize: title && title.length > 60 ? 48 : 60,
+              // A subtitle adds a third text block to a box that was sized
+              // for two, so the headline gives up a little room for it. The
+              // two subtitle-less sizes are unchanged, so every existing
+              // card (every insight article) renders byte-identically.
+              fontSize: title && title.length > 60 ? 48 : subtitle ? 52 : 60,
               fontWeight: 700,
               lineHeight: 1.2,
               color: "#FBF6EE",
@@ -89,6 +98,22 @@ export async function GET(request: Request) {
           >
             {title ?? fallbackTitle}
           </span>
+          {subtitle && (
+            <span
+              style={{
+                display: "flex",
+                fontSize: 34,
+                fontWeight: 500,
+                lineHeight: 1.3,
+                // Dimmed rather than `opacity` — one flat colour is one less
+                // thing for satori to compose, and the hierarchy is the point:
+                // English reads first, Korean reads second, both legible.
+                color: "rgba(251, 246, 238, 0.72)",
+              }}
+            >
+              {subtitle}
+            </span>
+          )}
         </div>
       </div>
     ),

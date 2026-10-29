@@ -26,6 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/projects/${slug}`,
     title: locale === "en" ? project.title.en : project.title.ko,
     description: locale === "en" ? project.desc.en : project.desc.ko,
+    // WOS-363: the same two pairs, uncollapsed, for the share card.
+    share: { title: project.title, description: project.desc },
   });
 }
 

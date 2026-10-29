@@ -25,6 +25,12 @@ function clamp(s: string, max: number): string {
 
 export type OgImageParams = {
   title?: string;
+  /**
+   * WOS-363: the card's second line, rendered under `title` and smaller.
+   * Carries the Korean half of a bilingual share card while `title` carries
+   * the English half — see metadata.ts's `share` prop.
+   */
+  subtitle?: string;
   kicker?: string;
   locale: Locale;
 };
@@ -32,9 +38,10 @@ export type OgImageParams = {
 // Relative on purpose — the caller (siteMetadata's metadataBase) absolutises
 // it, inheriting siteUrl's Vercel-aware origin resolution (WOS-339) instead
 // of this module guessing at one.
-export function ogImageUrl({ title, kicker, locale }: OgImageParams): string {
+export function ogImageUrl({ title, subtitle, kicker, locale }: OgImageParams): string {
   const params = new URLSearchParams({ l: locale });
   if (title) params.set("t", clamp(title, MAX_TITLE));
+  if (subtitle) params.set("s", clamp(subtitle, MAX_TITLE));
   if (kicker) params.set("k", clamp(kicker, MAX_KICKER));
   return `/og?${params.toString()}`;
 }

@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/locale";
 import { isSupportedLocale, resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { siteOpenGraphDefaults } from "@/lib/site/metadata";
+import { SITE_SHARE, siteShareCard } from "@/lib/site/share";
 import { SiteChrome } from "@/components/site/chrome/SiteChrome";
 import "@/styles/site.css";
 
@@ -23,6 +24,16 @@ type Props = {
 // generateMetadata of its own (company/page.tsx, work/page.tsx — their own
 // [panel] siblings DO call siteMetadata and replace this wholesale) still
 // carries metadataBase + openGraph + twitter instead of nothing at all.
+//
+// WOS-363: whatever lands here gets the bilingual share card through
+// `share`. Today that's a safety net rather than a live path — company/ and
+// work/ index both redirect to a [panel] route that calls siteMetadata
+// itself — but it keeps the group's fallback consistent with its leaves
+// instead of quietly emitting a Korean-only card for the next page added
+// without a generateMetadata of its own. title/description above are
+// untouched and stay single-locale: the tab and the search result follow the
+// visitor's language, and only the shared card, which one cached unfurl has
+// to serve to everyone, carries both.
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: localeParam } = await params;
   const locale = resolveLocale(localeParam);
@@ -30,7 +41,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: `W Labs — ${chrome.legal2}`,
     description: chrome.legal2,
-    ...siteOpenGraphDefaults(locale, chrome.legal2),
+    ...siteOpenGraphDefaults({
+      locale,
+      description: chrome.legal2,
+      share: SITE_SHARE,
+      ogImage: siteShareCard(locale),
+    }),
   };
 }
 
