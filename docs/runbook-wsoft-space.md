@@ -16,21 +16,26 @@ Apache (one vhost, five ServerAlias hostnames, one Let's Encrypt cert):
     ├─ before cutover → 127.0.0.1:3000  (wsoftlabs-website.service, Nuxt)
     └─ after cutover  → 127.0.0.1:3001  (wsoftblog.service, Next.js + Payload)
 
-Database + media: Supabase (jrbkwlvvmmiunaxqtvnd, ap-southeast-2) — pooled
-Postgres on :6543 and S3-compatible storage. Not on this VM; see "Why
-off-box" below.
+Database: Supabase, company-owned project (ap-northeast-2) — pooled Postgres
+on :6543. Media: a real company AWS S3 bucket (wsoft-bucket, ap-northeast-2),
+shared with other products under a "wsoftblog-media/" prefix. Neither is on
+this VM; see "Why off-box" below. (WOS-360 moved both off the verification
+project jrbkwlvvmmiunaxqtvnd/ap-southeast-2 that this VM originally launched
+on — see docs/runbook-wos360-supabase-move.md.)
 ```
 
 **Why off-box:** the VM has 447 MB RAM and was already 455 MB into swap before
 this change (MariaDB + php-fpm, idle Bitnami LAMP leftovers). Next.js +
 Payload + `sharp` cannot fit next to the running Nuxt app plus a local
-Postgres. Rather than resize the instance, this deploy reuses the Supabase
-project the Vercel dev link (`wlabs-website-v3.vercel.app`) already runs on —
-zero data migration, since the one existing post and its banner image are
-already there. Trade-off: the dev link and production now share one database
-(editing content on the dev link edits the live site), and Supabase is in
-Sydney, not Seoul (~130ms per DB-backed request). See the plan this runbook
-came from for the full reasoning.
+Postgres. At cutover time (WOS-356) this reused the Supabase project the
+Vercel dev link (`wlabs-website-v3.vercel.app`) already ran on — zero data
+migration, since the one existing post and its banner image were already
+there — at the cost of sharing one database with the dev link and running in
+Sydney, not Seoul (~130ms per DB-backed request). WOS-360 later moved
+production to its own company-owned Supabase project in Seoul (ap-northeast-2,
+matching this VM's region) and a real company AWS S3 bucket, closing both
+gaps. See the plan this runbook came from for the full original reasoning,
+and `docs/runbook-wos360-supabase-move.md` for the move itself.
 
 **Known gotcha — Nuxt has two keep-alive mechanisms.** `wsoftlabs-website.service`
 *and* a per-minute cron job that relaunches Nuxt with `nohup` whenever
@@ -50,8 +55,12 @@ below).
    `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`,
    `S3_SECRET_ACCESS_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`,
    `CONTACT_RECIPIENT_EMAIL`, `AISEN_API_URL`, `AISEN_KEY_ID`, `AISEN_SECRET`.
-2. `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` aren't in `.env.supabase` —
-   pull them from the Vercel dashboard or Supabase → Storage → S3 Access Keys.
+2. As of WOS-360, production's `S3_*` values are a **real AWS account's**
+   credentials for `wsoft-bucket` (`ap-northeast-2`) — not Supabase Storage →
+   S3 Access Keys, and not the Vercel dashboard's values (those are the
+   verification project's, a different provider entirely). Get them from
+   wherever the company's AWS credentials are kept; see
+   `docs/runbook-wos360-supabase-move.md`.
 3. This app's deploy key (`wsoft-v2-key.pem` or equivalent) should not live
    inside a repo working tree long-term, even gitignored.
 
@@ -149,7 +158,12 @@ procedure — nothing about the cutover deletes or modifies it.
 - AISEN production (`aisen.wsoftlabs.com.kr`) doesn't resolve yet, so
   production stays on the dev endpoint (`aisen.wsoftlabs.dev`) until it does.
 - The pipeline does not run `payload migrate` — a future schema change needs
-  a manual `pnpm migrate:supabase` run first (see main `README.md`).
+  a manual migrate run first, now against **both** the production and the
+  dev-link Supabase projects (see main `README.md`, WOS-360).
+- **(Resolved by WOS-360, 2026-10-29):** production no longer shares a
+  database with the Vercel dev link, and media no longer lives on the
+  verification project's Supabase storage. See
+  `docs/runbook-wos360-supabase-move.md`.
 - Decommissioning Nuxt entirely (deleting its service/cron/directory) once
   the new site is confirmed stable for a while — not done here on purpose,
   per the ticket's rollback requirement.

@@ -113,28 +113,46 @@ Bitbucket Pipelines → the same Bitnami VM as `wsoftlabs-website-v2`, on port
 swap with automatic rollback, same pattern as the main site's `deploy.sh`.
 Full cutover procedure and rollback steps: `docs/runbook-wsoft-space.md`.
 
-**Database and media are Supabase, not local** — the VM is a t3.nano
-(447 MB RAM) with no room for Next.js + Payload + `sharp` alongside a local
-Postgres, so this reuses the same Supabase project (`jrbkwlvvmmiunaxqtvnd`)
-the Vercel dev link below runs on: pooled Postgres (`:6543` — the direct host
-is IPv6-only and this VM is IPv4-only) and S3-compatible storage via the
-`S3_*` vars. `MEDIA_DIR` is set but unused once `S3_BUCKET` is present (see
-`src/payload.config.ts` — same as the Vercel path). One consequence: this
-shares a database with the Vercel dev deployment, so content edited there
-also changes production.
+**Database and media are Supabase + a company S3 bucket, not local** — the VM
+is a t3.nano (447 MB RAM) with no room for Next.js + Payload + `sharp`
+alongside a local Postgres, so this runs off-box: pooled Postgres (`:6543` —
+the direct host is IPv6-only and this VM is IPv4-only) on a **company-owned
+Supabase project**, and media in a **real company AWS S3 bucket**
+(`wsoft-bucket`, `ap-northeast-2`) via the `S3_*` vars (WOS-360). `MEDIA_DIR`
+is set but unused once `S3_BUCKET` is present (see `src/payload.config.ts` —
+same as the Vercel path).
+
+This project does **not** have the bucket to itself — `wsoft-bucket` is
+shared with at least one other company product (skinarch), with no
+first-class namespacing at the bucket level. `src/payload.config.ts`
+therefore sets a static `prefix: "wsoftblog-media"` on the `media`
+collection, so every object this app writes lives under
+`wsoftblog-media/<filename>`. Pre-WOS-360 media rows keep a `NULL` `prefix`
+(their real, originally-unprefixed key) — only documents created after the
+cutover default to the new prefix; nothing was renamed in place.
+
+Before WOS-360, this VM reused the same Supabase project
+(`jrbkwlvvmmiunaxqtvnd`) the Vercel dev link below still runs on — editing
+content on the dev link used to also change production. That's no longer
+true: production now has its own project, and the dev link is unaffected by
+anything here. Keep `jrbkwlvvmmiunaxqtvnd` running for the dev link; don't
+decommission it as part of a wsoft.space change.
 
 Required env vars (see `.env.example` for the full list): `DATABASE_URI`
-(pooler string), `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL=https://wsoft.space`,
-`MEDIA_DIR`, `NODE_ENV`, `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`,
-`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, plus `GMAIL_*`/`CONTACT_RECIPIENT_EMAIL`
-and `AISEN_*` to light up mail and Insights.
+(pooler string, **production's own Supabase project**), `PAYLOAD_SECRET`,
+`NEXT_PUBLIC_SERVER_URL=https://wsoft.space`, `MEDIA_DIR`, `NODE_ENV`,
+`S3_BUCKET=wsoft-bucket`, `S3_REGION=ap-northeast-2`, `S3_ACCESS_KEY_ID`,
+`S3_SECRET_ACCESS_KEY` (real AWS credentials — no `S3_ENDPOINT` needed, this
+isn't Supabase storage), plus `GMAIL_*`/`CONTACT_RECIPIENT_EMAIL` and
+`AISEN_*` to light up mail and Insights.
 
-**Known gap:** the pipeline does not run `payload migrate`. Unlike the VM's
-own Postgres in earlier versions of this doc, the shared Supabase database
-*does* have migration bookkeeping already (from the Vercel path's
-`migrate:supabase` runs) — a future schema change still needs a manual
-`pnpm migrate:supabase` run from a laptop before it reaches either deploy
-target. Tracked in the WOS-324 follow-up ticket, not fixed here.
+**Known gap:** the pipeline does not run `payload migrate`. Production and
+the Vercel dev link are now two **separate** Supabase projects, each with its
+own migration bookkeeping — a future schema change needs **two** manual
+`pnpm migrate:supabase`-style runs from a laptop (one per project's
+connection string) before it reaches either deploy target. Forgetting the
+production one takes the live site's affected collection down, not just the
+dev link. Tracked in the WOS-324 follow-up ticket, not fixed here.
 
 ### Vercel + Supabase (WOS-324, free-tier verification)
 
@@ -147,11 +165,11 @@ breaks if standalone mode is left on.
 
 | Var | Value | Notes |
 |---|---|---|
-| `DATABASE_URI` | Supabase **transaction pooler**, `:6543` | runtime |
-| `DATABASE_URI_SESSION` | Supabase **session pooler**, `:5432` | only used by the manual laptop bootstrap below, not by the build |
+| `DATABASE_URI` | **This verification project's** (`jrbkwlvvmmiunaxqtvnd`) transaction pooler, `:6543` — do **not** point this at production's Supabase project | runtime |
+| `DATABASE_URI_SESSION` | Same project, session pooler `:5432` | **Dead config as of WOS-360: nothing reads this var.** `src/payload.config.ts` only reads `DATABASE_URI`. The `migrate:supabase` scripts below have always run migrations over the *transaction* pooler despite this var's name — to actually migrate over a session pooler, put the `:5432` string in `DATABASE_URI` itself for that one invocation |
 | `PAYLOAD_SECRET` | freshly generated, not the VM's value | |
 | `NEXT_PUBLIC_SERVER_URL` | — | **Do not set on Vercel, in any environment.** It's build-inlined, so it goes stale the moment the project's hostname changes (a rename, a custom domain) and nothing re-inlines it — that's exactly what broke every blog image in both the admin and the frontend (WOS-339: a leftover value pointed at a dead `.vercel.app` deployment). `src/lib/deployOrigins.ts` and `src/lib/siteUrl.ts` derive the origin from runtime `VERCEL_*` vars on Vercel instead, which Vercel itself keeps current. This var still matters off Vercel — see the VM/local section below. |
-| `S3_BUCKET` / `S3_ENDPOINT` / `S3_REGION` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | from Supabase Storage → Settings | enables `@payloadcms/storage-s3` in `src/payload.config.ts`; absent → local-disk storage (VM behavior) |
+| `S3_BUCKET` / `S3_ENDPOINT` / `S3_REGION` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | from **this verification project's** Supabase Storage → Settings | enables `@payloadcms/storage-s3` in `src/payload.config.ts`; absent → local-disk storage. As of WOS-360, production's `S3_*` point somewhere entirely different (a real AWS bucket, no `S3_ENDPOINT`) — don't copy production's values here, or vice versa |
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1` | so Vercel honours `packageManager: pnpm@12.4.1` |
 | `GMAIL_USER` / `GMAIL_APP_PASSWORD` / `CONTACT_RECIPIENT_EMAIL` | the **W Labs company** Gmail account + a 16-char Google App Password (2FA required) | **optional** (WOS-338) — one credential set, two senders: the `/contact` route emails submissions to `CONTACT_RECIPIENT_EMAIL`, and `@payloadcms/email-nodemailer` in `src/payload.config.ts` sends Payload's admin forgot-password/verify mail. All three unset → route returns `mail:"skipped"` and Payload falls back to its console adapter; set all three or none. `GMAIL_USER` is the From address for both (Gmail rejects any other From) |
 | `RECAPTCHA_SECRET` / `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | from the reCAPTCHA admin console (v3) | **optional** (WOS-334) — the `/contact` form works with both unset: the route handler records `captchaStatus:"skipped"` and accepts the submission anyway. Setting them turns on server-side token verification. `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is build-inlined like `NEXT_PUBLIC_SERVER_URL` above |
