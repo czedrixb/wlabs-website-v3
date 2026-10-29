@@ -85,16 +85,31 @@ function fixTeamCount(s: string): string {
   return s.replace(/23 people/g, `${TEAM.length} people`).replace(/23명/g, `${TEAM.length}명`);
 }
 
+// WOS-364: the v3 harvest predates the move to Suwon ("Seoul"/"서울" in the
+// footer legal line, the company teaser, three FAQ answers and the story
+// lead). Applied per-key rather than across the whole dictionary so a future
+// harvested string that legitimately names Seoul isn't silently rewritten.
+function fixLocation(s: string): string {
+  return s.replace(/Seoul/g, "Suwon").replace(/서울/g, "수원");
+}
+
 function build(locale: Locale) {
   const v3 = V3_STRINGS[locale];
 
   return {
-    chrome: { ...v3.chrome, subTeam: fixTeamCount(v3.chrome.subTeam) },
+    chrome: {
+      ...v3.chrome,
+      subTeam: fixTeamCount(v3.chrome.subTeam),
+      // WOS-364: the footer's business-registration line named Seoul.
+      legalAddr: fixLocation(v3.chrome.legalAddr),
+    },
     home: {
       ...v3.home,
       heading1: parseHeading(v3.home.heroH1),
       heading2: parseHeading(v3.home.ch2h),
       heading3: parseHeading(v3.home.ch3h),
+      // WOS-364: the company teaser's lead sentence named Seoul.
+      coLead: fixLocation(v3.home.coLead),
       ctaDiscuss: v3.chrome.ctaDiscuss,
       storyAriaLabel: STORY_ARIA_LABEL,
       // Company teaser's second link ("회사 연혁 보기") is the same string as
@@ -134,15 +149,23 @@ function build(locale: Locale) {
       // "필요한 것부터 찾아보기") — reused rather than harvested twice.
       ctaSeeAll: v3.band.ctaSeeAll,
       ctaFind: v3.band.ctaFind,
-      // WOS-341: both answers state the headcount in prose.
-      a4: fixTeamCount(v3.faq.a4),
-      a5: fixTeamCount(v3.faq.a5),
+      // WOS-364: "AI-first software development company in Seoul".
+      a1: fixLocation(v3.faq.a1),
+      // WOS-341: both answers state the headcount in prose. WOS-364: both
+      // also name Seoul — composed with fixTeamCount rather than replacing
+      // it.
+      a4: fixLocation(fixTeamCount(v3.faq.a4)),
+      a5: fixLocation(fixTeamCount(v3.faq.a5)),
     },
     // WOS-332: Work/Company panels + product/project detail pages. Plain
     // passthroughs — no markup-bearing strings or cross-references in this
     // slice the way home/proof/band/faq have above.
     work: v3.work,
-    company: v3.company,
+    company: {
+      ...v3.company,
+      // WOS-364: the Story panel's founding line named Seoul.
+      storyLead: fixLocation(v3.company.storyLead),
+    },
     // WOS-342: posts are no longer a separate "blog" chip — they carry the
     // same news/notes/research taxonomy as the static articles (Posts.ts's
     // categories field), so the old hand-authored insBlog/insReadPost labels
