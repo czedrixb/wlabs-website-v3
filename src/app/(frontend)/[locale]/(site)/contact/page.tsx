@@ -4,6 +4,7 @@ import { resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { TOPICS } from "@/lib/site/content";
 import { siteMetadata } from "@/lib/site/metadata";
+import { dictionaryShare } from "@/lib/site/share";
 import { ContactExperience } from "@/components/site/contact/ContactExperience";
 import { Faq } from "@/components/site/modules/Faq";
 
@@ -13,7 +14,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: localeParam } = await params;
   const locale: Locale = resolveLocale(localeParam);
   const { contact } = siteT(locale);
-  return siteMetadata({ locale, path: "/contact", title: contact.contactH1, description: contact.contactLead });
+  return siteMetadata({
+    locale,
+    path: "/contact",
+    title: contact.contactH1,
+    description: contact.contactLead,
+    // WOS-363: bilingual share card. title/description above stay in the
+    // visitor's language; only the card, which one cached unfurl serves to
+    // everyone, carries both.
+    share: dictionaryShare(
+      (s) => s.contact.contactH1,
+      (s) => s.contact.contactLead,
+    ),
+  });
 }
 
 // WOS-334 wired the real inquiry form to src/app/api/contact/route.ts and

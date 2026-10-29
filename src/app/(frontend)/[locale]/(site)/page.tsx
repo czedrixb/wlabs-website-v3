@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/locale";
 import { resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { siteMetadata } from "@/lib/site/metadata";
+import { SITE_SHARE, siteShareCard } from "@/lib/site/share";
 import { Hero } from "@/components/site/home/Hero";
 import { ProofBand } from "@/components/site/home/ProofBand";
 import { ProductsPreview } from "@/components/site/home/ProductsPreview";
@@ -23,9 +24,23 @@ export const revalidate = 60;
 
 // No title/description override — (site)/layout.tsx's own generateMetadata
 // already covers Home, this only adds the canonical/hreflang alternates.
+//
+// WOS-363: `share` has to be repeated here even though the layout above
+// already sets it. Next replaces `openGraph` per segment rather than
+// deep-merging its fields, so this siteMetadata() call — which exists for the
+// canonical/alternates — would otherwise drop the layout's bilingual card and
+// fall back to Next backfilling og:title from the resolved (Korean-only)
+// <title>. That backfill is exactly the bug this ticket is about: the bare
+// https://wsoft.space/ link every bot unfurls resolves to this page.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: localeParam } = await params;
-  return siteMetadata({ locale: resolveLocale(localeParam), path: "/" });
+  const locale = resolveLocale(localeParam);
+  return siteMetadata({
+    locale,
+    path: "/",
+    share: SITE_SHARE,
+    ogImage: siteShareCard(locale),
+  });
 }
 
 // WOS-314 Milestone 1 shipped Hero, mod-field (the dark proof band) and

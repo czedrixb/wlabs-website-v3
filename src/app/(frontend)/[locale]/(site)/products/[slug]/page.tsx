@@ -28,6 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/products/${slug}`,
     title: product.name,
     description: locale === "en" ? product.lead.en : product.lead.ko,
+    // WOS-363: the pairs the lines above collapse, handed over uncollapsed.
+    // product.name is one untranslated string in both — joinBilingual() sees
+    // that and doesn't repeat it.
+    share: { title: { en: product.name, ko: product.name }, description: product.lead },
   });
 }
 
