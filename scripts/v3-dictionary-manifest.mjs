@@ -50,9 +50,12 @@ export const MANIFEST = {
     // (content.ts's LEGAL_DOCS, from the same v3 source) states the
     // business registration number outright (387-87-03701), so the two
     // disagreed. Decision: publish it here too; D-U-N-S® stays pending.
+    // WOS-364: company location moved from Seoul to Suwon — this literal is
+    // the source of truth for the footer line (dictionary.ts's fixLocation
+    // only covers v3-harvested strings, not hand-authored ones like this).
     legalAddr: {
-      ko: "서울 · 사업자등록번호 387-87-03701 · D-U-N-S® 번호는 확인 후 게재",
-      en: "Seoul · Business registration no. 387-87-03701 · D-U-N-S® number to be added once confirmed",
+      ko: "수원 · 사업자등록번호 387-87-03701 · D-U-N-S® 번호는 확인 후 게재",
+      en: "Suwon · Business registration no. 387-87-03701 · D-U-N-S® number to be added once confirmed",
     },
     legal2: { v3Key: "legal2" },
   },
