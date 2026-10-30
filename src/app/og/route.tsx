@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { resolveLocale } from "@/lib/locale";
 import { loadOgFonts } from "@/lib/site/ogImage";
+import { brandFromId } from "@/lib/site/brand";
 
 // WOS-343: the branded 1200x630 preview card behind og:image / twitter:image
 // for every route (src/lib/site/metadata.ts's siteMetadata()). A plain
@@ -23,6 +24,12 @@ import { loadOgFonts } from "@/lib/site/ogImage";
 // this relies on ImageResponse's own Cache-Control, which it already sets
 // to "public, immutable, max-age=31536000" outside development — see
 // node_modules/next/dist/compiled/@vercel/og/index.node.js.
+//
+// WOS-366: brand comes from the `b` query param, NOT headers()/the request
+// Host — an `immutable` response cached by host would let one brand's
+// visitor serve the other brand's already-cached card. ogImageUrl() only
+// appends `b` for the non-default brand, so every existing W Labs card URL
+// (and its cache entry) is unaffected by this change.
 
 export const runtime = "nodejs";
 
@@ -39,12 +46,13 @@ export async function GET(request: Request) {
   // there and the card renders exactly as it did before.
   const subtitle = searchParams.get("s") ?? undefined;
   const kicker = searchParams.get("k") ?? undefined;
+  const brand = brandFromId(searchParams.get("b"));
   const fallbackTitle =
     locale === "ko" ? "성장과 디지털 전환의 파트너" : "Partner for growth and digital transformation";
 
   // Every string the card renders — see ogImage.ts's loadOgFonts comment on
   // why this has to be the full set, not just the title.
-  const allText = ["W Labs", title ?? fallbackTitle, subtitle, kicker].filter(Boolean).join(" ");
+  const allText = [brand.name, title ?? fallbackTitle, subtitle, kicker].filter(Boolean).join(" ");
   const fonts = await loadOgFonts(allText);
 
   return new ImageResponse(
@@ -57,13 +65,13 @@ export async function GET(request: Request) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "linear-gradient(135deg, #0A0D2E 0%, #12173F 60%, #1B2152 100%)",
+          background: `linear-gradient(135deg, ${brand.og.gradient[0]} 0%, ${brand.og.gradient[1]} 60%, ${brand.og.gradient[2]} 100%)`,
           fontFamily: '"Noto Sans KR"',
         }}
       >
         <div style={{ display: "flex", alignItems: "center" }}>
-          <span style={{ fontSize: 30, fontWeight: 700, color: "#00D4FF", letterSpacing: "-0.02em" }}>
-            W Labs
+          <span style={{ fontSize: 30, fontWeight: 700, color: brand.og.accent, letterSpacing: "-0.02em" }}>
+            {brand.name}
           </span>
         </div>
 
@@ -74,7 +82,7 @@ export async function GET(request: Request) {
                 display: "flex",
                 fontSize: 22,
                 fontWeight: 500,
-                color: "#00D4FF",
+                color: brand.og.accent,
                 textTransform: "uppercase",
                 letterSpacing: "0.08em",
               }}
@@ -92,7 +100,7 @@ export async function GET(request: Request) {
               fontSize: title && title.length > 60 ? 48 : subtitle ? 52 : 60,
               fontWeight: 700,
               lineHeight: 1.2,
-              color: "#FBF6EE",
+              color: brand.og.ink,
               letterSpacing: "-0.01em",
             }}
           >

@@ -6,10 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
 import type { SiteStrings } from "@/lib/site/dictionary";
+import type { Brand } from "@/lib/site/brand";
 import { isDarkAtLines } from "./lib/surfaceSampler";
 import { buildNav } from "./siteNav";
 
-type Props = { locale: Locale; s: SiteStrings["chrome"] };
+type Props = { locale: Locale; s: SiteStrings["chrome"]; brand: Brand };
 
 // Strip the /ko or /en prefix so nav matching is locale-agnostic — "/ko/work/services"
 // and "/en/work/services" both read as "/work/services".
@@ -24,7 +25,7 @@ function isActive(itemHref: string, relPath: string): boolean {
   return relPath === itemHref || relPath.startsWith(`${itemHref}/`);
 }
 
-export function Header({ locale, s }: Props) {
+export function Header({ locale, s, brand }: Props) {
   const pathname = usePathname();
   const relPath = siteRelativePath(pathname, locale);
   const navItems = buildNav(s);
@@ -147,13 +148,13 @@ export function Header({ locale, s }: Props) {
         .join(" ")}
     >
       <div className="wrap">
-        <Link className="lockup" href={withLocale("/", locale)} aria-label="W Labs">
+        <Link className="lockup" href={withLocale("/", locale)} aria-label={brand.name}>
           {/* Plain <img>, deliberately — SVG logo, out of scope for
               WOS-334's next/image switch (see Footer.tsx's own note). */}
           <img
             className="logo-h"
-            src={isDark && !tabbed ? "/site/logo/secondary-land.svg" : "/site/logo/primary-land.svg"}
-            alt="W Labs"
+            src={isDark && !tabbed ? brand.logo.secondary : brand.logo.primary}
+            alt={brand.name}
             aria-hidden="true"
           />
         </Link>

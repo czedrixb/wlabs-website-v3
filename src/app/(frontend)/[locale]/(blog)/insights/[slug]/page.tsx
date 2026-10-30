@@ -11,7 +11,7 @@ import { mediaPath } from "@/lib/mediaPath";
 import { postRichTextConverters } from "@/lib/richText";
 import { siteMetadata } from "@/lib/site/metadata";
 import { siteT } from "@/lib/site/dictionary";
-import { siteUrl } from "@/lib/siteUrl";
+import { getBrand, canonicalOrigin } from "@/lib/site/brand.server";
 import { INSIGHT_CATEGORY_LABELS, type InsightShot } from "@/lib/site/insightTaxonomy";
 import {
   getInsightEntries,
@@ -143,7 +143,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // seo.keywords is always an array; the tag is emitted only when the
       // writer actually set keywords (Blog-integration §6.2).
       ...(aisen.seo.keywords.length ? { keywords: aisen.seo.keywords } : {}),
-      ...siteMetadata({
+      // WOS-366: siteMetadata() is now async — spreading a Promise
+      // type-checks to `{}` with no TS error, so this has to be
+      // `...(await ...)`, not `...siteMetadata(...)`.
+      ...(await siteMetadata({
         locale,
         path: insightPath(r.slug),
         title,
@@ -161,7 +164,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
               },
             }
           : {}),
-      }),
+      })),
     };
   }
 
@@ -185,6 +188,7 @@ export default async function InsightDetailPage({ params }: Props) {
   if (!r) notFound();
   const { slug } = r;
 
+  const [brand, origin] = await Promise.all([getBrand(), canonicalOrigin()]);
   const s = siteT(locale).insights;
   const catLabel = (k: keyof typeof INSIGHT_CATEGORY_LABELS) =>
     pick(locale, INSIGHT_CATEGORY_LABELS[k].ko, INSIGHT_CATEGORY_LABELS[k].en);
@@ -219,7 +223,7 @@ export default async function InsightDetailPage({ params }: Props) {
   let dek: string | undefined;
   let meta: string | undefined;
   let shot: InsightShot | undefined;
-  let byline = "W Labs";
+  let byline = brand.name;
   let figs: ResolvedFigure[] = [];
   let bodyNode: React.ReactNode;
   let langSwitch: { href: string; locale: Locale; label: string } | null = null;
@@ -276,7 +280,7 @@ export default async function InsightDetailPage({ params }: Props) {
     dek = pick(locale, post.excerpt ?? null, post.excerptEn) ?? undefined;
     meta = dateLabelOf(iso);
     shot = bannerUrl ? { src: mediaPath(bannerUrl) } : undefined;
-    byline = author?.name ?? "W Labs";
+    byline = author?.name ?? brand.name;
     const content = pick(locale, post.content, post.contentEn);
     bodyNode = (
       // Lexical output keeps the shared .post-body typography.
@@ -330,7 +334,7 @@ export default async function InsightDetailPage({ params }: Props) {
               {langSwitch.label}
             </Link>
           )}
-          <ShareRow s={s} url={`${siteUrl}${withLocale(insightPath(slug), locale)}`} />
+          <ShareRow s={s} url={`${origin}${withLocale(insightPath(slug), locale)}`} />
         </div>
 
         <InsightNav s={s} prev={toNavCell(prev)} next={toNavCell(next)} />

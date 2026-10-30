@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { TOPICS } from "@/lib/site/content";
 import { resolveMailConfig, createTransporter, sendMailChecked } from "@/lib/site/mailer";
 import { buildInquiryEmail } from "@/lib/site/inquiryEmail";
+import { getBrand } from "@/lib/site/brand.server";
+import type { Brand } from "@/lib/site/brand";
 
 // WOS-334: replaces v3's inquiry-form `localStorage` stub
 // (site/index.html:3481-3501) with a real submission endpoint. Called by
@@ -40,10 +42,11 @@ async function sendInquiryMail(input: {
   message?: string;
   locale: "ko" | "en";
   consentMarketing: boolean;
+  brand: Brand;
 }): Promise<MailOutcome> {
   if (RESERVED_TEST_DOMAINS.test(input.email)) return "skipped";
 
-  const config = resolveMailConfig();
+  const config = resolveMailConfig(input.brand);
   if (!config) return "skipped";
 
   try {
@@ -54,7 +57,7 @@ async function sendInquiryMail(input: {
     // the mail step can't eat that budget even on a slow send.
     await Promise.race([
       sendMailChecked(transporter, {
-        from: `"W Labs Contact Form" <${config.gmailUser}>`,
+        from: `"${input.brand.name} Contact Form" <${config.gmailUser}>`,
         to: config.recipient,
         replyTo: input.email,
         subject,
@@ -100,10 +103,10 @@ function clientIp(request: NextRequest): string {
   return request.headers.get("x-real-ip") ?? "unknown";
 }
 
-function refCode(): string {
+function refCode(brand: Brand): string {
   const date = new Date().toISOString().slice(2, 10).replace(/-/g, "");
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `WL-${date}-${rand}`;
+  return `${brand.refPrefix}${date}-${rand}`;
 }
 
 type CaptchaResult = {
@@ -141,6 +144,8 @@ function isNonEmptyString(v: unknown, maxLen: number): v is string {
 }
 
 export async function POST(request: NextRequest) {
+  const brand = await getBrand();
+
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -153,7 +158,7 @@ export async function POST(request: NextRequest) {
   // every field gets a fake success instead of a rejection, so it never
   // learns it was caught.
   if (typeof body.website === "string" && body.website.trim() !== "") {
-    return NextResponse.json({ ok: true, ref: refCode() });
+    return NextResponse.json({ ok: true, ref: refCode(brand) });
   }
 
   const ip = clientIp(request);
@@ -205,7 +210,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "captcha-failed" }, { status: 400 });
   }
 
-  const ref = refCode();
+  const ref = refCode(brand);
 
   const trimmedName = typeof name === "string" && name.trim() !== "" ? name.trim() : undefined;
   const trimmedOrg = typeof org === "string" && org.trim() !== "" ? org.trim() : undefined;
@@ -242,6 +247,7 @@ export async function POST(request: NextRequest) {
     message: trimmedMessage,
     locale: locale as "ko" | "en",
     consentMarketing: consentMarketing === true,
+    brand,
   });
 
   return NextResponse.json({ ok: true, ref, mail });

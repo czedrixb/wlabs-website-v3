@@ -1,4 +1,5 @@
 import { TOPICS } from "./content";
+import type { Brand } from "./brand";
 
 // HTML email body for a contact-route submission, ported from
 // wsoftlabs-website-v2's server/api/contact.post.js template (WOS-286) —
@@ -25,6 +26,7 @@ export type InquiryEmailInput = {
   message?: string;
   locale: "ko" | "en";
   consentMarketing: boolean;
+  brand: Brand;
 };
 
 function esc(value: string): string {
@@ -79,7 +81,7 @@ export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; 
       box-shadow: 0 4px 24px rgba(0,0,0,0.08);
     }
     .header {
-      background: linear-gradient(135deg, #2376E9 0%, #02C7D0 100%);
+      background: linear-gradient(135deg, ${input.brand.email.gradientFrom} 0%, ${input.brand.email.gradientTo} 100%);
       padding: 36px 40px 28px;
       text-align: center;
     }
@@ -114,7 +116,7 @@ export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; 
       background: #f8fafc;
       border-radius: 10px;
       padding: 14px 16px;
-      border-left: 3px solid #2376E9;
+      border-left: 3px solid ${input.brand.email.gradientFrom};
       margin-bottom: 5px;
     }
     .field.full-width {
@@ -138,7 +140,7 @@ export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; 
       background: #f8fafc;
       border-radius: 10px;
       padding: 18px 20px;
-      border-left: 3px solid #02C7D0;
+      border-left: 3px solid ${input.brand.email.gradientTo};
       margin-top: 4px;
     }
     .message-box .field-label {
@@ -159,7 +161,7 @@ export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; 
     }
     .cta a {
       display: inline-block;
-      background: linear-gradient(135deg, #2376E9, #02C7D0);
+      background: linear-gradient(135deg, ${input.brand.email.gradientFrom}, ${input.brand.email.gradientTo});
       color: #ffffff;
       text-decoration: none;
       padding: 12px 32px;
@@ -190,7 +192,7 @@ export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; 
   <div class="wrapper">
     <div class="header">
       <h1>New Contact Form Submission</h1>
-      <p>You have received a new message from the W Labs website</p>
+      <p>You have received a new message from the ${esc(input.brand.name)} website</p>
     </div>
 
     <div class="body">
@@ -224,8 +226,8 @@ export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; 
     </div>
 
     <div class="footer">
-      <p>This email was sent from the contact form at <a href="https://wsoft.space" style="color:#2376E9;text-decoration:none;">wsoft.space</a></p>
-      <p style="margin-top: 6px;">© ${new Date().getFullYear()} W Labs. All rights reserved.</p>
+      <p>This email was sent from the contact form at <a href="${input.brand.canonicalOrigin}" style="color:${input.brand.email.gradientFrom};text-decoration:none;">${esc(input.brand.bareHost)}</a></p>
+      <p style="margin-top: 6px;">© ${new Date().getFullYear()} ${esc(input.brand.name)}. All rights reserved.</p>
     </div>
   </div>
 </body>

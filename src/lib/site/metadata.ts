@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
-import { siteUrl } from "@/lib/siteUrl";
 import type { Bilingual } from "@/lib/site/content";
 import { ogImageUrl } from "@/lib/site/ogImage";
+import { getBrand, canonicalOrigin } from "@/lib/site/brand.server";
 
 /** A real photo (a CMS post's banner or an AISEN cover) in place of the generated /og card. */
 type OgImageOverride = { url: string; width?: number; height?: number; alt?: string };
@@ -61,7 +61,6 @@ type Props = {
   share?: { title: Bilingual; description: Bilingual };
 };
 
-const SITE_NAME = "W Labs";
 const OG_LOCALE: Record<Locale, string> = { ko: "ko_KR", en: "en_US" };
 
 // WOS-343: Open Graph + Twitter Card block shared by siteMetadata() below and
@@ -71,7 +70,13 @@ const OG_LOCALE: Record<Locale, string> = { ko: "ko_KR", en: "en_US" };
 // metadataBase + openGraph without also claiming a canonical/alternates
 // pair it doesn't own (that's the exact layout-vs-leaf-route canonical bug
 // WOS-334's siteMetadata comment already warns about).
-function ogAndTwitter({
+//
+// WOS-366: async — resolves the request's brand for siteName and the /og
+// card's wordmark/palette. Every one of this function's callers already
+// runs inside an async generateMetadata(), so this costs nothing at the call
+// site except an await (or, for the two spread call sites, wrapping the
+// call in parens — see (site)/layout.tsx and (blog)/layout.tsx).
+async function ogAndTwitter({
   locale,
   path,
   title,
@@ -80,7 +85,8 @@ function ogAndTwitter({
   kicker,
   ogImage,
   share,
-}: Omit<Props, "path"> & { path?: string }): Pick<Metadata, "openGraph" | "twitter"> {
+}: Omit<Props, "path"> & { path?: string }): Promise<Pick<Metadata, "openGraph" | "twitter">> {
+  const brand = await getBrand();
   const url = path !== undefined ? withLocale(path, locale) : undefined;
   // WOS-363: a bilingual `share` pair wins over the single-locale strings for
   // the card's text; without one, nothing changes and the undefined-means-
@@ -100,6 +106,7 @@ function ogAndTwitter({
       subtitle: share && share.title.ko !== share.title.en ? share.title.ko : undefined,
       kicker,
       locale,
+      brand,
     }),
     width: 1200,
     height: 630,
@@ -113,7 +120,7 @@ function ogAndTwitter({
     // instead of an empty one.
     openGraph: {
       type,
-      siteName: SITE_NAME,
+      siteName: brand.name,
       locale: OG_LOCALE[locale],
       alternateLocale: OG_LOCALE[locale === "ko" ? "en" : "ko"],
       ...(url !== undefined ? { url } : {}),
@@ -124,7 +131,7 @@ function ogAndTwitter({
           url: resolvedImage.url,
           ...(resolvedImage.width !== undefined ? { width: resolvedImage.width } : {}),
           ...(resolvedImage.height !== undefined ? { height: resolvedImage.height } : {}),
-          alt: resolvedImage.alt ?? shareTitle ?? SITE_NAME,
+          alt: resolvedImage.alt ?? shareTitle ?? brand.name,
         },
       ],
     },
@@ -148,15 +155,15 @@ function ogAndTwitter({
 // work/page.tsx) have no other way to get a bilingual card; a leaf that DOES
 // call siteMetadata replaces this wholesale, since Next swaps the whole
 // `openGraph` object per segment rather than deep-merging its fields.
-export function siteOpenGraphDefaults({
+export async function siteOpenGraphDefaults({
   locale,
   description,
   share,
   ogImage,
-}: Pick<Props, "locale" | "description" | "share" | "ogImage">): Metadata {
+}: Pick<Props, "locale" | "description" | "share" | "ogImage">): Promise<Metadata> {
   return {
-    metadataBase: new URL(siteUrl),
-    ...ogAndTwitter({ locale, description, share, ogImage }),
+    metadataBase: new URL(await canonicalOrigin()),
+    ...(await ogAndTwitter({ locale, description, share, ogImage })),
   };
 }
 
@@ -169,7 +176,7 @@ export function siteOpenGraphDefaults({
 // WOS-343: also the single place that emits Open Graph + Twitter Card tags
 // site-wide (every one of this function's 8 call sites), backed by a
 // generated preview image at /og (src/app/og/route.tsx).
-export function siteMetadata({
+export async function siteMetadata({
   locale,
   path,
   title,
@@ -179,11 +186,11 @@ export function siteMetadata({
   languages,
   ogImage,
   share,
-}: Props): Metadata {
+}: Props): Promise<Metadata> {
   return {
     ...(title !== undefined ? { title } : {}),
     ...(description !== undefined ? { description } : {}),
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(await canonicalOrigin()),
     alternates: {
       canonical: withLocale(path, locale),
       languages: languages ?? {
@@ -191,6 +198,6 @@ export function siteMetadata({
         en: withLocale(path, "en"),
       },
     },
-    ...ogAndTwitter({ locale, path, title, description, type, kicker, ogImage, share }),
+    ...(await ogAndTwitter({ locale, path, title, description, type, kicker, ogImage, share })),
   };
 }

@@ -4,7 +4,7 @@ import { getFeedPosts, RSS_FEED_LIMIT } from "@/lib/cachedPosts";
 import { listAisenPosts } from "@/lib/aisen";
 import { pick, withLocale, type Locale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
-import { siteUrl } from "@/lib/siteUrl";
+import { getBrand, canonicalOrigin } from "@/lib/site/brand.server";
 import { insightPath } from "@/lib/site/insightPath";
 
 // WOS-334: a per-locale RSS 2.0 feed at /ko/rss.xml and /en/rss.xml — the
@@ -33,6 +33,7 @@ export async function GET(_request: Request, { params }: Props) {
   const locale = localeParam as Locale;
 
   const { chrome } = siteT(locale);
+  const [brand, origin] = await Promise.all([getBrand(), canonicalOrigin()]);
   const posts = await getFeedPosts();
   // WOS-346: AISEN posts join the feed — unlike the old static articles
   // (month-precision dates, no pubDate to offer) they carry full ISO
@@ -45,10 +46,10 @@ export async function GET(_request: Request, { params }: Props) {
     // CMS posts only this pass.
   }
 
-  const channelTitle = xmlEscape(`W Labs — ${chrome.legal2}`);
+  const channelTitle = xmlEscape(`${brand.name} — ${chrome.legal2}`);
   // Points at the Insights panel, not /blog — the listing that used to live
   // there is gone.
-  const channelLink = `${siteUrl}${withLocale("/company/insights", locale)}`;
+  const channelLink = `${origin}${withLocale("/company/insights", locale)}`;
   const channelDescription = xmlEscape(chrome.legal2);
 
   type FeedItem = { title: string; excerpt: string; link: string; iso: string };
@@ -57,7 +58,7 @@ export async function GET(_request: Request, { params }: Props) {
     ...aisenPosts.map((p) => ({
       title: p.title,
       excerpt: p.excerpt ?? "",
-      link: `${siteUrl}${withLocale(insightPath(p.slug), locale)}`,
+      link: `${origin}${withLocale(insightPath(p.slug), locale)}`,
       iso: p.published_at,
     })),
     // Same AISEN-wins slug dedupe as insightsIndex.ts.
@@ -66,7 +67,7 @@ export async function GET(_request: Request, { params }: Props) {
       .map((post) => ({
         title: pick(locale, post.title, post.titleEn),
         excerpt: pick(locale, post.excerpt ?? null, post.excerptEn) ?? "",
-        link: `${siteUrl}${withLocale(insightPath(post.slug), locale)}`,
+        link: `${origin}${withLocale(insightPath(post.slug), locale)}`,
         iso: post.publishedAt ?? post.updatedAt,
       })),
   ]

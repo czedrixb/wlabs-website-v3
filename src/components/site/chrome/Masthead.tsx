@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
+import type { Brand } from "@/lib/site/brand";
 import { isDarkAt, parkAboveFooter } from "./lib/surfaceSampler";
 
-type Props = { locale: Locale };
+type Props = { locale: Locale; brand: Brand };
 
 /**
  * The phone loses the desktop header, and with it the logo — this slim bar
@@ -18,7 +19,7 @@ type Props = { locale: Locale };
  * (is-tight), and samples the surface behind it the same way Header does
  * (on-dark) so the mark stays legible over any section.
  */
-export function Masthead({ locale }: Props) {
+export function Masthead({ locale, brand }: Props) {
   const pathname = usePathname();
   const barRef = useRef<HTMLDivElement | null>(null);
   const [isTight, setIsTight] = useState(false);
@@ -90,13 +91,13 @@ export function Masthead({ locale }: Props) {
 
   return (
     <div ref={barRef} className={classes}>
-      <Link className="lockup" href={withLocale("/", locale)} aria-label="W Labs">
+      <Link className="lockup" href={withLocale("/", locale)} aria-label={brand.name}>
         {/* Plain <img>, deliberately — SVG logo, out of scope for
             WOS-334's next/image switch (see Footer.tsx's own note). */}
         <img
           className="logo-h"
-          src={isDark && !tabbed ? "/site/logo/secondary-land.svg" : "/site/logo/primary-land.svg"}
-          alt="W Labs"
+          src={isDark && !tabbed ? brand.logo.secondary : brand.logo.primary}
+          alt={brand.name}
           aria-hidden="true"
         />
       </Link>

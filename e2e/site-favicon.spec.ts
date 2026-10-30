@@ -5,16 +5,19 @@ import { test, expect } from "@playwright/test";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// The site favicon (src/app/icon.svg, Next.js file-convention icon) was a
-// placeholder "W" zigzag mark. Swapped for the exact favicon used by the
-// v3 design reference (D:\Submit\wlabs-website-v3\site\index.html) — a
-// detailed W wordmark, light/dark aware via prefers-color-scheme, no
+// The site favicon was originally src/app/icon.svg (Next.js file-convention
+// icon) — a placeholder "W" zigzag mark, then swapped for the exact favicon
+// used by the v3 design reference (D:\Submit\wlabs-website-v3\site\index.html),
+// a detailed W wordmark, light/dark aware via prefers-color-scheme, no
 // background. This test pins the file content so it can't silently drift
-// back to the placeholder, and renders it so a screenshot can confirm the
-// mark itself (independent of whatever a running dev server has cached —
-// Next's icon route is generated once at server start, so a live /icon.svg
-// fetch can lag behind this file until the server restarts).
-const ICON_PATH = path.resolve(__dirname, "../src/app/icon.svg");
+// back to the placeholder.
+//
+// WOS-366: moved to public/site/brand/wlabs/icon.svg (byte-identical) —
+// Next always force-prepends an app-dir favicon.ico ahead of anything set
+// via generateMetadata's `icons`, so a per-brand icon can't live under
+// src/app/ any more (see (site)/layout.tsx's generateMetadata). This test
+// now reads the W Labs brand's icon directly from its new location.
+const ICON_PATH = path.resolve(__dirname, "../public/site/brand/wlabs/icon.svg");
 
 test.describe("site favicon matches the v3 design reference mark", () => {
   test("icon.svg is the reference W mark, not the placeholder", () => {

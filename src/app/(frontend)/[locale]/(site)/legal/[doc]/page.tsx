@@ -4,7 +4,9 @@ import type { Locale } from "@/lib/locale";
 import { resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { siteMetadata } from "@/lib/site/metadata";
-import { LEGAL_DOCS, type LegalDocId } from "@/lib/site/content";
+import type { LegalDocId } from "@/lib/site/content";
+import { legalDocsFor } from "@/lib/site/legalDocs";
+import { getBrand } from "@/lib/site/brand.server";
 import { LegalDoc } from "@/components/site/legal/LegalDoc";
 
 type Props = { params: Promise<{ locale: string; doc: string }> };
@@ -23,7 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = resolveLocale(localeParam);
   if (!DOC_KEYS.includes(doc as LegalDocId)) return {};
   const key = doc as LegalDocId;
-  const legalDoc = LEGAL_DOCS[key];
+  const brand = await getBrand();
+  const legalDoc = legalDocsFor(brand)[key];
   const title = locale === "en" ? legalDoc.title.en : legalDoc.title.ko;
   const lead = locale === "en" ? legalDoc.lead[0]!.en : legalDoc.lead[0]!.ko;
   return siteMetadata({
@@ -51,12 +54,14 @@ export default async function LegalDocPage({ params }: Props) {
   const siblingKey: LegalDocId = key === "privacy" ? "terms" : "privacy";
 
   const { chrome, legal } = siteT(locale);
+  const brand = await getBrand();
+  const docs = legalDocsFor(brand);
 
   return (
     <LegalDoc
       locale={locale}
-      doc={LEGAL_DOCS[key]}
-      sibling={LEGAL_DOCS[siblingKey]}
+      doc={docs[key]}
+      sibling={docs[siblingKey]}
       chrome={{ tabHome: chrome.tabHome, effective: legal.effective, switchCta: legal.switchCta }}
     />
   );
