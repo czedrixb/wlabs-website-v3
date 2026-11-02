@@ -4,7 +4,8 @@ import type { Locale } from "@/lib/locale";
 import { isSupportedLocale, resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { siteOpenGraphDefaults } from "@/lib/site/metadata";
-import { SITE_SHARE, siteShareCard } from "@/lib/site/share";
+import { siteShare, siteShareCard } from "@/lib/site/share";
+import { getBrand } from "@/lib/site/brand.server";
 import { SiteChrome } from "@/components/site/chrome/SiteChrome";
 import "@/styles/site.css";
 
@@ -38,15 +39,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale: localeParam } = await params;
   const locale = resolveLocale(localeParam);
   const { chrome } = siteT(locale);
+  const brand = await getBrand();
   return {
-    title: `W Labs — ${chrome.legal2}`,
+    title: `${brand.name} — ${chrome.legal2}`,
     description: chrome.legal2,
-    ...siteOpenGraphDefaults({
+    // WOS-366: siteOpenGraphDefaults() is now async — spreading a Promise
+    // type-checks to `{}` with no TS error, so this has to be
+    // `...(await ...)`, not `...siteOpenGraphDefaults(...)`.
+    ...(await siteOpenGraphDefaults({
       locale,
       description: chrome.legal2,
-      share: SITE_SHARE,
-      ogImage: siteShareCard(locale),
-    }),
+      share: siteShare(brand),
+      ogImage: siteShareCard(locale, brand),
+    })),
+    icons: {
+      icon: [brand.icon.icon],
+      shortcut: [brand.icon.shortcut],
+    },
   };
 }
 

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPayload } from "@/lib/getPayload";
 import { withLocale } from "@/lib/locale";
-import { siteUrl } from "@/lib/siteUrl";
+import { canonicalOrigin } from "@/lib/site/brand.server";
 import { PROJECTS, PRODUCT_ORDER } from "@/lib/site/content";
 import { listAisenPosts, type AisenPostCard } from "@/lib/aisen";
 import { insightPath } from "@/lib/site/insightPath";
@@ -26,27 +26,33 @@ const STATIC_PATHS = [
   "/search",
 ];
 
-function withAlternates(path: string): MetadataRoute.Sitemap[number] {
-  const url = `${siteUrl}${withLocale(path, "ko")}`;
+function withAlternates(origin: string, path: string): MetadataRoute.Sitemap[number] {
+  const url = `${origin}${withLocale(path, "ko")}`;
   return {
     url,
     alternates: {
       languages: {
-        ko: `${siteUrl}${withLocale(path, "ko")}`,
-        en: `${siteUrl}${withLocale(path, "en")}`,
+        ko: `${origin}${withLocale(path, "ko")}`,
+        en: `${origin}${withLocale(path, "en")}`,
       },
     },
   };
 }
 
+// WOS-366: per-request origin — each of the five production hostnames
+// advertises its own brand's canonical origin (uedu.wsoft.space and
+// www.ueducation.co.kr both collapse onto https://ueducation.co.kr; see
+// canonicalOrigin()'s own comment), rather than the single build-time
+// siteUrl every host shared before this feature existed.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries: MetadataRoute.Sitemap = STATIC_PATHS.map(withAlternates);
+  const origin = await canonicalOrigin();
+  const entries: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => withAlternates(origin, path));
 
   for (const product of PRODUCT_ORDER) {
-    entries.push(withAlternates(`/products/${product}`));
+    entries.push(withAlternates(origin, `/products/${product}`));
   }
   for (const project of PROJECTS) {
-    entries.push(withAlternates(`/projects/${project.id}`));
+    entries.push(withAlternates(origin, `/projects/${project.id}`));
   }
   // WOS-346: AISEN insight posts. Unlike every other route, a language
   // version only exists once a writer publishes it, so hreflang comes from
@@ -68,12 +74,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const en = card.translations.find((t) => t.locale === "en");
     if (en) enSlugsLinkedFromKo.add(en.slug);
     entries.push({
-      url: `${siteUrl}${withLocale(insightPath(card.slug), "ko")}`,
+      url: `${origin}${withLocale(insightPath(card.slug), "ko")}`,
       lastModified: card.updated_at,
       alternates: {
         languages: {
-          ko: `${siteUrl}${withLocale(insightPath(card.slug), "ko")}`,
-          ...(en ? { en: `${siteUrl}${withLocale(insightPath(en.slug), "en")}` } : {}),
+          ko: `${origin}${withLocale(insightPath(card.slug), "ko")}`,
+          ...(en ? { en: `${origin}${withLocale(insightPath(en.slug), "en")}` } : {}),
         },
       },
     });
@@ -81,10 +87,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const card of aisenEn) {
     if (enSlugsLinkedFromKo.has(card.slug)) continue; // already the ko row's alternate
     entries.push({
-      url: `${siteUrl}${withLocale(insightPath(card.slug), "en")}`,
+      url: `${origin}${withLocale(insightPath(card.slug), "en")}`,
       lastModified: card.updated_at,
       alternates: {
-        languages: { en: `${siteUrl}${withLocale(insightPath(card.slug), "en")}` },
+        languages: { en: `${origin}${withLocale(insightPath(card.slug), "en")}` },
       },
     });
   }
@@ -104,7 +110,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const post of posts) {
     const path = insightPath(post.slug);
     entries.push({
-      ...withAlternates(path),
+      ...withAlternates(origin, path),
       lastModified: post.publishedAt ?? post.updatedAt,
     });
   }

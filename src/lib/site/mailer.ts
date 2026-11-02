@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import type { Brand } from "@/lib/site/brand";
 
 // Port of wsoftlabs-website-v2's server/utils/mailer.js (WOS-286) — the
 // Gmail-backed mail helpers that project uses for its own /api/contact and
@@ -31,11 +32,21 @@ export type MailConfig = {
  * environment. Returns null (logging why) when unset or malformed, so an
  * unconfigured environment (local dev, CI, e2e by default) just skips
  * sending instead of failing the request.
+ *
+ * WOS-366: `brand` is optional and defaults to the shared
+ * CONTACT_RECIPIENT_EMAIL — Payload's own admin mail (payload.config.ts)
+ * calls this with no brand, since admin is deliberately single-brand. When a
+ * brand with its own `recipientEnvVar` is passed (UEducation's
+ * CONTACT_RECIPIENT_EMAIL_UEDU) and that var is actually set, it overrides
+ * the shared recipient; otherwise this falls back to CONTACT_RECIPIENT_EMAIL
+ * rather than silently dropping the inquiry — distinct from this function's
+ * other rule (never fall back the recipient to GMAIL_USER).
  */
-export function resolveMailConfig(): MailConfig | null {
+export function resolveMailConfig(brand?: Brand): MailConfig | null {
   const gmailUser = process.env.GMAIL_USER?.trim();
   const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.trim();
-  const recipient = process.env.CONTACT_RECIPIENT_EMAIL?.trim();
+  const brandRecipient = brand?.recipientEnvVar ? process.env[brand.recipientEnvVar]?.trim() : undefined;
+  const recipient = brandRecipient || process.env.CONTACT_RECIPIENT_EMAIL?.trim();
 
   if (!gmailUser || !gmailAppPassword || !recipient) {
     // All three unset is the normal path in every environment today (same

@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/siteUrl";
+import { canonicalOrigin } from "@/lib/site/brand.server";
 
-export default function robots(): MetadataRoute.Robots {
+// WOS-366: per-request origin (see canonicalOrigin()'s own comment) — each
+// of the five production hostnames points crawlers at its own brand's
+// sitemap, never a cross-brand one.
+export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
       disallow: ["/admin", "/api"],
     },
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: `${await canonicalOrigin()}/sitemap.xml`,
   };
 }

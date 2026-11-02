@@ -48,6 +48,11 @@ pipelines:
               append_env GMAIL_USER "$GMAIL_USER"
               append_env GMAIL_APP_PASSWORD "$GMAIL_APP_PASSWORD"
               append_env CONTACT_RECIPIENT_EMAIL "$CONTACT_RECIPIENT_EMAIL"
+              # WOS-366: optional per-brand override — a UEducation-host
+              # contact submission routes here instead when set (see
+              # src/lib/site/mailer.ts); unset falls back to
+              # CONTACT_RECIPIENT_EMAIL above rather than dropping the mail.
+              append_env CONTACT_RECIPIENT_EMAIL_UEDU "$CONTACT_RECIPIENT_EMAIL_UEDU"
 
             # Fail the build loudly if required vars are missing, rather than
             # silently deploying an app that can't reach its database, can't

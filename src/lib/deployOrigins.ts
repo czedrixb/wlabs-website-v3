@@ -15,6 +15,8 @@
  * Requires Vercel → Project Settings → Environment Variables →
  * "Enable access to System Environment Variables".
  */
+import { BRAND_ORIGINS } from "@/lib/site/brand";
+
 const https = (host?: string) => (host ? `https://${host}` : undefined);
 
 const explicit = process.env.NEXT_PUBLIC_SERVER_URL || undefined;
@@ -43,6 +45,14 @@ export const serverURL = process.env.VERCEL ? undefined : explicit;
 export const csrfOrigins = [
   explicit,
   ...vercelOrigins,
+  // WOS-366: all five production hostnames (W Labs' and UEducation's),
+  // derived from src/lib/site/brand.ts rather than re-typed here — without
+  // these, an admin save from ueducation.co.kr 403s exactly the way
+  // WOS-339/WOS-324 found NEXT_PUBLIC_SERVER_URL mismatches do. Safe to
+  // import: brand.ts has no next/* dependency, so it doesn't drag anything
+  // request-scoped into this module's CLI-context importers
+  // (payload.config.ts, loaded by `payload migrate` etc).
+  ...BRAND_ORIGINS,
   // Local dev spellings — Payload's Origin check is an exact string match.
   "http://localhost:3000",
   "http://127.0.0.1:3000",

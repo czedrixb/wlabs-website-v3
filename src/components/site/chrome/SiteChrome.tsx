@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
+import { getBrand, canonicalOrigin } from "@/lib/site/brand.server";
 import { CHIP_TIPS, TOPICS } from "@/lib/site/content";
 import { Header } from "./Header";
 import { Masthead } from "./Masthead";
@@ -27,9 +28,15 @@ type Props = { locale: Locale; children: React.ReactNode };
 // Does NOT import "@/styles/site.css" — that import stays in each calling
 // layout so Next's per-segment CSS loading still attributes the stylesheet
 // to whichever route group is actually rendering it.
-export function SiteChrome({ locale, children }: Props) {
+//
+// WOS-366: async — resolves the request's brand (and its canonical origin)
+// once here via brand.server.ts's cache()d helpers, then fans both out to
+// every chrome piece that needs identity, rather than each one re-reading
+// headers() itself.
+export async function SiteChrome({ locale, children }: Props) {
   const s = siteT(locale);
   const chrome = s.chrome;
+  const [brand, origin] = await Promise.all([getBrand(), canonicalOrigin()]);
 
   return (
     // WOS-346: LangTargetProvider is a client component with server children
@@ -41,14 +48,14 @@ export function SiteChrome({ locale, children }: Props) {
       {/* First in the tree so #logo-icon-* symbols exist before any <use>
           referencing them (Hero's dp-mark, the CTA panels' watermark). */}
       <LogoSprite />
-      <OrganizationJsonLd locale={locale} description={chrome.legal2} />
+      <OrganizationJsonLd locale={locale} description={chrome.legal2} brand={brand} origin={origin} />
       <a className="skip" href="#main">
         {chrome.skip}
       </a>
-      <Header locale={locale} s={chrome} />
-      <Masthead locale={locale} />
+      <Header locale={locale} s={chrome} brand={brand} />
+      <Masthead locale={locale} brand={brand} />
       <main id="main">{children}</main>
-      <Footer locale={locale} />
+      <Footer locale={locale} brand={brand} />
       <TabBar locale={locale} s={chrome} />
       <LangToggle locale={locale} s={chrome} />
       {/* WOS-336 singletons: the [data-contact] sheet, the toast, and the

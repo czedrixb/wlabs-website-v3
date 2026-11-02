@@ -58,8 +58,13 @@ export default defineConfig({
       // check — it belongs to the "wos365" project below, run explicitly.
       // (wos365-prefix-fallback.spec.ts is NOT excluded — it's a pure
       // library-behavior check with no live URL or DB, so it runs here.)
+      // wos366-live-hosts.spec.ts is the WOS-366 live cross-check against
+      // all five production hostnames — it belongs to the "wos366" project
+      // below, run explicitly. (wos366-domain-brand.spec.ts is NOT excluded
+      // — like wos365-prefix-fallback.spec.ts, it drives brand via
+      // x-forwarded-host against the local dev server, no live URL needed.)
       testIgnore:
-        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts|wos360-company-supabase\.spec\.ts|wos365-media-prefix\.spec\.ts/,
+        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts|wos360-company-supabase\.spec\.ts|wos365-media-prefix\.spec\.ts|wos366-live-hosts\.spec\.ts/,
     },
     {
       name: "chromium-editor",
@@ -124,6 +129,15 @@ export default defineConfig({
       name: "wos365",
       use: { ...devices["Desktop Chrome"] },
       testMatch: /wos365-media-prefix\.spec\.ts/,
+    },
+    {
+      // WOS-366: the domain-brand live cross-check against all five real
+      // production hostnames. Same shape as "wos360"/"wos365" above —
+      // unauthenticated, REST-only, only ever run explicitly via
+      // --project=wos366 with E2E_BASE_URL=https://wsoft.space.
+      name: "wos366",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /wos366-live-hosts\.spec\.ts/,
     },
   ],
   webServer: process.env.E2E_BASE_URL

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { isSupportedLocale, resolveLocale } from "@/lib/locale";
 import { siteOpenGraphDefaults } from "@/lib/site/metadata";
+import { getBrand } from "@/lib/site/brand.server";
+import type { Brand } from "@/lib/site/brand";
 import { SiteChrome } from "@/components/site/chrome/SiteChrome";
 import "@/styles/site.css";
 
@@ -12,10 +14,14 @@ import "@/styles/site.css";
 // (site)/layout.tsx already had, so neither group depends on the other.
 // WOS-342: the group now serves /insights/{slug} (the detail URL moved off
 // /blog/{slug}), so the fallback naming follows.
-const BLOG_METADATA: Record<Locale, Metadata> = {
-  ko: { title: "W Labs 인사이트", description: "W Labs 인사이트" },
-  en: { title: "W Labs Insights", description: "W Labs insights" },
-};
+//
+// WOS-366: a function of `brand` rather than a plain Record — it has to read
+// per-request.
+function blogMetadata(locale: Locale, brand: Brand): Metadata {
+  return locale === "ko"
+    ? { title: `${brand.name} 인사이트`, description: `${brand.name} 인사이트` }
+    : { title: `${brand.name} Insights`, description: `${brand.name} insights` };
+}
 
 // WOS-343: spreads siteOpenGraphDefaults — insights/[slug]/page.tsx DOES
 // call siteMetadata and replaces this wholesale for its own route, but this
@@ -25,8 +31,19 @@ const BLOG_METADATA: Record<Locale, Metadata> = {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: localeParam } = await params;
   const locale = resolveLocale(localeParam);
-  const base = BLOG_METADATA[locale];
-  return { ...base, ...siteOpenGraphDefaults({ locale, description: base.description as string }) };
+  const brand = await getBrand();
+  const base = blogMetadata(locale, brand);
+  // WOS-366: siteOpenGraphDefaults() is now async — spreading a Promise
+  // type-checks to `{}` with no TS error, so this has to be
+  // `...(await ...)`, not `...siteOpenGraphDefaults(...)`.
+  return {
+    ...base,
+    ...(await siteOpenGraphDefaults({ locale, description: base.description as string })),
+    icons: {
+      icon: [brand.icon.icon],
+      shortcut: [brand.icon.shortcut],
+    },
+  };
 }
 
 type Props = {

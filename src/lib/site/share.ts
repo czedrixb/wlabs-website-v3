@@ -2,6 +2,7 @@ import type { Locale } from "@/lib/locale";
 import { siteT, type SiteStrings } from "@/lib/site/dictionary";
 import type { Bilingual } from "@/lib/site/content";
 import { ogImageUrl } from "@/lib/site/ogImage";
+import type { Brand } from "@/lib/site/brand";
 
 // WOS-363: the site-level share card — what Slack, KakaoTalk and LinkedIn
 // show when someone posts a bare https://wsoft.space/ link.
@@ -35,29 +36,36 @@ const SUMMARY: Bilingual = {
   ko: "AI와 소프트웨어로 비즈니스의 다음 단계를 함께 설계하고 만듭니다.",
 };
 
-/** The bilingual og:title / og:description pairs for the homepage and the (site) group. */
-export const SITE_SHARE = {
-  // The brand prefix sits on the English half ONLY. joinBilingual() renders
-  // these as "en | ko", so prefixing both would read "W Labs — … | W Labs —
-  // …" — the brand twice in one line, and ~30 characters past where Slack
-  // truncates. English leads, so the single prefix still lands at the front:
-  // "W Labs — Partner for growth and digital transformation | 성장과 디지털
-  // 전환의 파트너".
-  title: {
-    en: `W Labs — ${TAGLINE.en}`,
-    ko: TAGLINE.ko,
-  },
-  description: SUMMARY,
-};
-
-// The generated card draws its own "W Labs" wordmark in the top-left, so its
-// two lines are the bare taglines — SITE_SHARE.title's "W Labs — " prefix
-// earns its place in og:title (plain text, no wordmark beside it) but would
-// read as the brand twice over here. Everything else about the card is the
-// ogAndTwitter() default: /og, 1200x630.
-export function siteShareCard(locale: Locale) {
+/**
+ * The bilingual og:title / og:description pairs for the homepage and the
+ * (site) group. WOS-366: a function of `brand` rather than a module-level
+ * const — it has to read per-request, and a plain const (evaluated once at
+ * import) can't.
+ */
+export function siteShare(brand: Brand): { title: Bilingual; description: Bilingual } {
   return {
-    url: ogImageUrl({ title: TAGLINE.en, subtitle: TAGLINE.ko, locale }),
+    // The brand prefix sits on the English half ONLY. joinBilingual() renders
+    // these as "en | ko", so prefixing both would read "W Labs — … | W Labs —
+    // …" — the brand twice in one line, and ~30 characters past where Slack
+    // truncates. English leads, so the single prefix still lands at the front:
+    // "W Labs — Partner for growth and digital transformation | 성장과 디지털
+    // 전환의 파트너".
+    title: {
+      en: `${brand.name} — ${TAGLINE.en}`,
+      ko: TAGLINE.ko,
+    },
+    description: SUMMARY,
+  };
+}
+
+// The generated card draws its own brand wordmark in the top-left, so its
+// two lines are the bare taglines — siteShare()'s "<brand> — " prefix earns
+// its place in og:title (plain text, no wordmark beside it) but would read
+// as the brand twice over here. Everything else about the card is the
+// ogAndTwitter() default: /og, 1200x630.
+export function siteShareCard(locale: Locale, brand: Brand) {
+  return {
+    url: ogImageUrl({ title: TAGLINE.en, subtitle: TAGLINE.ko, locale, brand }),
     width: 1200,
     height: 630,
   };

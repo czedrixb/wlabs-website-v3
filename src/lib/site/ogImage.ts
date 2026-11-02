@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/locale";
+import { DEFAULT_BRAND, type Brand } from "@/lib/site/brand";
 
 // WOS-343: builds the query string for /og/route.tsx and fetches the
 // Korean-capable fonts that route needs. Split out of metadata.ts/route.tsx
@@ -33,16 +34,24 @@ export type OgImageParams = {
   subtitle?: string;
   kicker?: string;
   locale: Locale;
+  /**
+   * WOS-366: which brand's wordmark/palette the card renders. Omitted (or
+   * the default W Labs brand) emits no `b` param at all, so every
+   * pre-existing card URL — and the og/route.tsx cache key it feeds —
+   * stays byte-identical to before this feature existed.
+   */
+  brand?: Brand;
 };
 
 // Relative on purpose — the caller (siteMetadata's metadataBase) absolutises
-// it, inheriting siteUrl's Vercel-aware origin resolution (WOS-339) instead
-// of this module guessing at one.
-export function ogImageUrl({ title, subtitle, kicker, locale }: OgImageParams): string {
+// it, inheriting canonicalOrigin's per-request origin resolution instead of
+// this module guessing at one.
+export function ogImageUrl({ title, subtitle, kicker, locale, brand }: OgImageParams): string {
   const params = new URLSearchParams({ l: locale });
   if (title) params.set("t", clamp(title, MAX_TITLE));
   if (subtitle) params.set("s", clamp(subtitle, MAX_TITLE));
   if (kicker) params.set("k", clamp(kicker, MAX_KICKER));
+  if (brand && brand.id !== DEFAULT_BRAND.id) params.set("b", brand.id);
   return `/og?${params.toString()}`;
 }
 
