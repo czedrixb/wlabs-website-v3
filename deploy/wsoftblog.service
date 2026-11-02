@@ -7,9 +7,10 @@
 # the VM). deploy.sh only calls `systemctl restart wsoftblog` — it assumes
 # this file is already installed.
 #
-# Port 3001 — wsoftlabs-website-v2 (Nuxt) holds 3000 on the same VM.
-# ExecStart's node path and --max-old-space-size cap match
-# wsoftlabs-website.service on this same (447 MB) VM — see that unit.
+# Port 3001 — historically wsoftlabs-website-v2 (Nuxt) held 3000 on the same
+# VM; it was fully removed by WOS-369 (2026-11-02), so 3000 is now free.
+# ExecStart's node path and --max-old-space-size cap were copied from that
+# (now deleted) wsoftlabs-website.service unit on this same (447 MB) VM.
 # WOS-356: this VM has no local Postgres (DB is Supabase, off-box) — hence
 # network-online.target, not plain network.target: the app needs routable
 # DNS/TCP to Supabase at startup, not just a configured interface.
