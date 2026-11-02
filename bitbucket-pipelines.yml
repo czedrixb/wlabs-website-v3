@@ -67,7 +67,7 @@ pipelines:
               require_env NEXT_PUBLIC_SERVER_URL "$(grep -m1 '^NEXT_PUBLIC_SERVER_URL=' .env | cut -d= -f2-)"
               require_env S3_BUCKET "$(grep -m1 '^S3_BUCKET=' .env | cut -d= -f2-)"
 
-            - corepack pnpm build
+            - NODE_OPTIONS="--max-old-space-size=3584" corepack pnpm build
 
             # Stage the standalone bundle. Next.js's standalone output doesn't
             # include static assets or .env by default — assemble the full
@@ -102,6 +102,3 @@ pipelines:
                 chmod +x deploy.sh &&
                 ./deploy.sh
               "
-
-          services:
-            - docker
