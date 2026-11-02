@@ -164,6 +164,12 @@ procedure — nothing about the cutover deletes or modifies it.
   database with the Vercel dev link, and media no longer lives on the
   verification project's Supabase storage. See
   `docs/runbook-wos360-supabase-move.md`.
-- Decommissioning Nuxt entirely (deleting its service/cron/directory) once
-  the new site is confirmed stable for a while — not done here on purpose,
-  per the ticket's rollback requirement.
+- **(Resolved by WOS-369, 2026-11-02):** Nuxt is fully decommissioned —
+  `wsoftlabs-website.service`, the cron watchdog, the project directory and
+  all vhost backups (including `.bak-wos356`) are deleted from the VM, and
+  both active vhosts' `DocumentRoot` now point at `/opt/bitnami/apache2/htdocs`.
+  **The rollback procedure above no longer works** — there is nothing left to
+  roll back to. Off-box copies of the removed configs live in
+  `D:\Submit\vm-archives\wos369-nuxt-decommission\`. The active vhost files
+  keep their historical `wsoftlabs-website-v2-*` names on purpose (renaming
+  risks the bncert/Let's Encrypt renewal path).
