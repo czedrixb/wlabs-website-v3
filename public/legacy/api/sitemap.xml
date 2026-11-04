@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <url>
+    <loc>https://ueducation.co.kr/</loc>
+    <lastmod>2026-11-04T09:37:20.590Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <url>
+    <loc>https://ueducation.co.kr/about-us</loc>
+    <lastmod>2026-11-04T09:37:20.590Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://ueducation.co.kr/services</loc>
+    <lastmod>2026-11-04T09:37:20.590Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://ueducation.co.kr/our-works</loc>
+    <lastmod>2026-11-04T09:37:20.590Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- ✅ /blogs → /newsroom -->
+  <url>
+    <loc>https://ueducation.co.kr/newsroom</loc>
+    <lastmod>2026-11-04T09:37:20.590Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://ueducation.co.kr/contact-us</loc>
+    <lastmod>2026-11-04T09:37:20.590Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Posts -->
+  
+  <url>
+    <loc>https://ueducation.co.kr/newsroom/Finding-Colorectal-Polyps-With-a-Smartphone</loc>
+    <lastmod>2026-08-20T04:00:57.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://newsroom.wsoftlabs.dev/storage/blog/01M0EN8HXNAPHK31C9F53J7EWC.jpg</image:loc>
+      <image:title><![CDATA[스마트폰으로 대장 용종을 찾는다]]></image:title>
+      <image:caption><![CDATA[대장내시경에서 용종의 6~27%는 놓친다. 이를 해결하는 상용 AI 시스템은 이미 나와 있지만, Medtronic의 GI Genius처럼 전용 하드웨어에 묶여 있고 값이 비싸다. Journal of Medical Artificial Intelligence에 실린 파일럿 연구는 다른 길을 택했다. 갤럭시 S9 한 대와 오픈소스 도구가 전부다. 김용배 박사는 ]]></image:caption>
+    </image:image>
+  </url>
+
+</urlset>
