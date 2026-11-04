@@ -165,7 +165,18 @@ where noted.
   ko/en prerender selected in the proxy is the fix if English SEO matters.
 - **Canonical, og:* and the sitemap are now UEducation's.** In v2 the brand
   switch was client-only, so those were W Labs-branded even on
-  ueducation.co.kr. That bug was not restored.
+  ueducation.co.kr. That bug was not restored. Two specifics, both found by
+  reading the served HTML rather than the source:
+  - `useStructuredData.js` emitted `images/logos/w-labs-logo.png` in two
+    JSON-LD blocks and fell back to a `"W Labs"` author name in two more.
+    `ORG_NAME` alone did not cover them, and that logo file is not in the
+    packed snapshot, so it was a dangling reference as well as a wrong one.
+  - `useCanonical.ts` joined a trailing-slashed `baseUrl` with a leading-slashed
+    path, so `/` advertised `https://ueducation.co.kr//` as its canonical and
+    og:url. `nuxt.config.ts` normalises this for `SITE_ORIGIN` but that
+    composable read `config.public.baseUrl` raw. Normalised rather than
+    restored — a canonical pointing at a URL that is not the page is an
+    active SEO defect, not a cosmetic one.
 - **The contact form mails correctly now.** v2 sent every UEducation inquiry to
   `contact@wsoft.space` with a "sent from wsoft.space" footer. The shim routes
   via `brand.recipientEnvVar` -> `CONTACT_RECIPIENT_EMAIL_UEDU` (falling back

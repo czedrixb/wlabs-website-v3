@@ -51,6 +51,37 @@ test.describe("WOS-372: the UEducation hosts serve the restored v2 site", () => 
     await expect(body).not.toContainText("387-87-03701");
   });
 
+  test("SEO metadata is UEducation's and well-formed", async ({ page }) => {
+    // Both of these were wrong in the first cut of the snapshot and only
+    // showed up by reading the served HTML, so they are pinned here.
+    //
+    // The canonical had a doubled slash (v2 joined a trailing-slashed baseUrl
+    // with a leading-slashed path), and useStructuredData.js emitted W Labs'
+    // logo — a file that is not even in this snapshot — in its JSON-LD.
+    await page.goto("/");
+
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+    expect(canonical).toBe("https://ueducation.co.kr/");
+    expect(await page.locator('meta[property="og:url"]').getAttribute("content")).toBe(
+      "https://ueducation.co.kr/",
+    );
+    expect(await page.locator('meta[property="og:site_name"]').getAttribute("content")).toBe(
+      "UEducation",
+    );
+
+    const html = await page.content();
+    expect(html, "W Labs' logo must not be referenced").not.toContain("w-labs-logo");
+    expect(html, "no doubled slash in absolute URLs").not.toMatch(/ueducation\.co\.kr\/\//);
+
+    const orgLd = await page
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .textContent();
+    const org = JSON.parse(orgLd ?? "{}");
+    expect(org.name).toBe("UEducation");
+    expect(org.logo).toContain("/images/logos/uedu.png");
+  });
+
   test("/ko and /en redirect to the unprefixed root", async ({ page }) => {
     for (const path of ["/ko", "/en"]) {
       const response = await page.goto(path);
