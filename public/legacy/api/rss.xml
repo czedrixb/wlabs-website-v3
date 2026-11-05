@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>UEducation Newsroom</title>
+  <!-- ✅ /blogs → /newsroom -->
+  <link>https://ueducation.co.kr/newsroom</link>
+  <atom:link href="https://ueducation.co.kr/rss.xml" rel="self" type="application/rss+xml" />
+  <description>Latest insights and technology articles from UEducation</description>
+  <language>ko</language>
+  <lastBuildDate>Wed, 04 Nov 2026 15:34:37 GMT</lastBuildDate>
+  <ttl>60</ttl>
+  <image>
+    <url>https://ueducation.co.kr/images/logos/uedu.png</url>
+    <title>UEducation Newsroom</title>
+    <link>https://ueducation.co.kr/newsroom</link>
+  </image>
+
+  
+  <item>
+    <title>스마트폰으로 대장 용종을 찾는다</title>
+    <link>https://ueducation.co.kr/newsroom/Finding-Colorectal-Polyps-With-a-Smartphone</link>
+    <guid isPermaLink="true">https://ueducation.co.kr/newsroom/Finding-Colorectal-Polyps-With-a-Smartphone</guid>
+    <description><![CDATA[대장내시경에서 용종의 6~27%는 놓친다. 이를 해결하는 상용 AI 시스템은 이미 나와 있지만, Medtronic의 GI Genius처럼 전용 하드웨어에 묶여 있고 값이 비싸다. Journal of Medical Artificial Intelligence에 실린 파일럿 연구는 다른 길을 택했다. 갤럭시 S9 한 대와 오픈소스 도구가 전부다. 김용배 박사는 공개 데이터 28,773장으로 EfficientDet Lite2 모델을 학습시킨 뒤, 같은 이미지를 모니터에 띄우고 스마트폰으로 재촬영한 데이터로 두 번째 모델을 만들었다. 화면 반사와 조명, 카메라 왜곡이 그대로 들어간 데이터다. 실험실 평가에서는 원본 학습 모델이 앞섰지만, 실제 스마트폰에서는 순위가 뒤집혔다. 검출률 40.2%, 분류 정확도 28.9%로 원본 모델(32.0%, 16.5%)을 앞질렀고 추론 속도는 80~250ms였다. 절대 성능은 여전히 상용 시스템에 못 미치지만, 도입 비용이 사실상 0이라는 점이 핵심이다. 전용 장비도, GPU도, 기기 교체도 필요 없다. 기존 내시경 장비용 소프트웨어 애드온, 국가 검진사업과 묶는 B2G, 상용 시스템의 보조 검증·교육 레이어라는 세 갈래 접근이 열린다.]]></description>
+    <pubDate>Thu, 20 Aug 2026 00:00:00 GMT</pubDate>
+    <author>W Labs Research Team</author>
+    <category>Artificial Intelligence</category>
+    <enclosure url="https://newsroom.wsoftlabs.dev/storage/blog/01M0EN8HXNAPHK31C9F53J7EWC.jpg" length="0" type="image/jpeg" />
+  </item>
+
+</channel>
+</rss>
