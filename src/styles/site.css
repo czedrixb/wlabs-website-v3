@@ -254,6 +254,19 @@ footer{border-top:1px solid var(--line);padding-block:var(--s5) var(--s4);backgr
 .foot-legal{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--line);display:grid;gap:var(--s2);font-size:13px;color:var(--muted);line-height:1.6}
 .foot-biz{display:grid;gap:4px}
 .foot-meta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+/* WOS-373: D-U-N-S / Science Exchange trust badges (TrustBadges.tsx). The
+   footer variant sits between .foot-social and .foot-legal, same slot
+   .foot-social already occupies; the panel variant is a standalone row on
+   Company/story. Both run on light grounds (--cream/--cream-2) only — this
+   app has no prefers-color-scheme theme (see site.css's own single "Depth"
+   :root palette) — so there is no actual dark section to brace for yet. */
+.trust-badges{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.trust-badges-footer{padding-block:var(--s3) 0;margin-top:var(--s3)}
+.trust-badges-footer~.foot-legal{margin-top:var(--s3)}
+.trust-badges-panel{margin-block:var(--s4)}
+.trust-badges img{display:block;height:auto;max-width:100%}
+.trust-badges a{display:inline-flex;border-radius:var(--r-s);transition:opacity .2s}
+.trust-badges a:hover{opacity:.82}
 
 /* ── WORK ─────────────────────────────────────────────────── */
 .page-head{padding-block:var(--s4) var(--s3);display:grid;gap:var(--s2)}

@@ -53,9 +53,13 @@ export const MANIFEST = {
     // WOS-364: company location moved from Seoul to Suwon — this literal is
     // the source of truth for the footer line (dictionary.ts's fixLocation
     // only covers v3-harvested strings, not hand-authored ones like this).
+    // WOS-373: D-U-N-S number confirmed (696568010) — no longer pending.
+    // dictionary.ts's fixDunsNumber() patches the stale generated.ts output
+    // the same way fixLocation() does for Seoul/Suwon; kept in sync here so
+    // a future regeneration doesn't reintroduce the placeholder.
     legalAddr: {
-      ko: "수원 · 사업자등록번호 387-87-03701 · D-U-N-S® 번호는 확인 후 게재",
-      en: "Suwon · Business registration no. 387-87-03701 · D-U-N-S® number to be added once confirmed",
+      ko: "수원 · 사업자등록번호 387-87-03701 · D-U-N-S® 696568010",
+      en: "Suwon · Business registration no. 387-87-03701 · D-U-N-S® 696568010",
     },
     legal2: { v3Key: "legal2" },
   },
