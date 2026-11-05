@@ -7,11 +7,13 @@ import { siteMetadata } from "@/lib/site/metadata";
 import { dictionaryShare } from "@/lib/site/share";
 import { RAIL_ENTRIES } from "@/lib/site/content";
 import { getInsightEntries } from "@/lib/site/insightsIndex";
+import { getBrand } from "@/lib/site/brand.server";
 import { TeamGrid } from "@/components/site/company/TeamGrid";
 import { InsightsList, type InsightListItem } from "@/components/site/company/InsightsList";
 import { StoryTimeline } from "@/components/site/company/StoryTimeline";
 import { StoryRail, type ResolvedRailEntry } from "@/components/site/company/StoryRail";
 import { CtaPanel } from "@/components/site/modules/CtaPanel";
+import { TrustBadges } from "@/components/site/chrome/TrustBadges";
 
 type Props = { params: Promise<{ locale: string; panel: string }> };
 
@@ -95,6 +97,11 @@ export default async function CompanyPanelPage({ params }: Props) {
   // untagged→notes default and the outage fallbacks). Entries arrive already
   // locale-resolved — AISEN content is per-locale, so the pick() step moved
   // into the index.
+  // WOS-373: D-U-N-S / Science Exchange trust badges, W Labs brand only —
+  // only fetched for the branch that renders them, same as insightItems
+  // below being scoped to its own branch.
+  const brand = key === "story" ? await getBrand() : null;
+
   let insightItems: InsightListItem[] = [];
   if (key === "insights") {
     const entries = await getInsightEntries(locale);
@@ -151,6 +158,11 @@ export default async function CompanyPanelPage({ params }: Props) {
               </article>
             ))}
           </div>
+          {/* WOS-373: trust badges, W Labs brand only — see Footer.tsx's
+              own brand.id === "wlabs" gate for why (D-U-N-S 696568010 and
+              the Science Exchange supplier status identify W Labs Inc.
+              specifically, not UEducation). */}
+          {brand?.id === "wlabs" && <TrustBadges s={chrome} variant="panel" />}
           <CtaPanel
             locale={locale}
             eyebrow={chrome.partner}

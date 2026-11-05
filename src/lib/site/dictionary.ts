@@ -93,6 +93,16 @@ function fixLocation(s: string): string {
   return s.replace(/Seoul/g, "Suwon").replace(/서울/g, "수원");
 }
 
+// WOS-373: the D-U-N-S number is now confirmed (seal + D&B profile PDF
+// received 2026-11-05) — replace the placeholder clause the harvest left in
+// place with the real number. Scoped to this one phrase, same convention as
+// fixLocation/fixTeamCount above.
+function fixDunsNumber(s: string): string {
+  return s
+    .replace("D-U-N-S® 번호는 확인 후 게재", "D-U-N-S® 696568010")
+    .replace("D-U-N-S® number to be added once confirmed", "D-U-N-S® 696568010");
+}
+
 function build(locale: Locale) {
   const v3 = V3_STRINGS[locale];
 
@@ -101,7 +111,22 @@ function build(locale: Locale) {
       ...v3.chrome,
       subTeam: fixTeamCount(v3.chrome.subTeam),
       // WOS-364: the footer's business-registration line named Seoul.
-      legalAddr: fixLocation(v3.chrome.legalAddr),
+      // WOS-373: and now reveals the confirmed D-U-N-S number in place of
+      // the harvest's placeholder clause.
+      legalAddr: fixDunsNumber(fixLocation(v3.chrome.legalAddr)),
+      // WOS-373: the D-U-N-S Registered / Science Exchange Verified Supplier
+      // trust badges (TrustBadges.tsx). No v3 source for either string —
+      // v3 never had this affordance — so these are hand-authored literals,
+      // same convention as STORY_ARIA_LABEL and insights.langToKo above.
+      trustBadgesLabel: locale === "ko" ? "인증 및 신뢰 배지" : "Certifications & trust badges",
+      dunsBadgeAlt:
+        locale === "ko"
+          ? "D-U-N-S® Registered 배지 — 새 탭에서 D&B 조회 페이지 열기"
+          : "D-U-N-S® Registered badge — opens the D&B lookup page in a new tab",
+      seBadgeAlt:
+        locale === "ko"
+          ? "Science Exchange Verified Supplier 배지 — 새 탭에서 W Labs 공급업체 페이지 열기"
+          : "Science Exchange Verified Supplier badge — opens W Labs' supplier page in a new tab",
     },
     home: {
       ...v3.home,

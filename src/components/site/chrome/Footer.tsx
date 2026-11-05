@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { brandizeText, type Brand } from "@/lib/site/brand";
+import { TrustBadges } from "./TrustBadges";
 
 type Props = { locale: Locale; brand: Brand };
 
@@ -121,6 +122,12 @@ export function Footer({ locale, brand }: Props) {
             )}
           </div>
         )}
+
+        {/* WOS-373: D-U-N-S Registered / Science Exchange Verified Supplier
+            trust badges — W Labs brand only, same reasoning as brand.social
+            above: these identify W Labs Inc. specifically (D-U-N-S
+            696568010, the SE supplier profile), not UEducation. */}
+        {brand.id === "wlabs" && <TrustBadges s={s} variant="footer" />}
 
         <div className="foot-legal">
           <div className="foot-biz">
