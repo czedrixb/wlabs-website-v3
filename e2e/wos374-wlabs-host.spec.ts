@@ -39,10 +39,17 @@ test.describe("WOS-374: wlabs.space is a known W Labs host", () => {
     }
   });
 
-  // AC: canonicalOrigin still points at https://wsoft.space — adding
-  // wlabs.space to the host list must not touch this field.
-  test("canonicalOrigin is unchanged — still https://wsoft.space", () => {
-    expect(BRANDS.wlabs.canonicalOrigin).toBe("https://wsoft.space");
+  // WOS-377 SUPERSEDES the original WOS-374 assertion here, which pinned
+  // canonicalOrigin to https://wsoft.space ("adding wlabs.space to the host
+  // list must not touch this field"). That was right while both hostnames
+  // reached this app. They no longer do: the wsoft.space apex was repointed to
+  // Vercel and now serves SkinArch, a different product, so every canonical
+  // tag / og:url / sitemap entry built from it advertised a URL that 308s to
+  // www.wsoft.space and then 404s. canonicalOrigin had to follow the app onto
+  // the hostname that still reaches it.
+  test("canonicalOrigin follows the app — now https://wlabs.space", () => {
+    expect(BRANDS.wlabs.canonicalOrigin).toBe("https://wlabs.space");
+    expect(BRANDS.wlabs.bareHost).toBe("wlabs.space");
   });
 });
 
@@ -84,7 +91,7 @@ test.describe("WOS-374: an admin write from wlabs.space no longer 403s", () => {
   });
 });
 
-test.describe("WOS-374: wlabs.space resolves W Labs and canonicalizes onto wsoft.space", () => {
+test.describe("WOS-374/377: wlabs.space resolves W Labs and canonicalizes onto itself", () => {
   test.use({ extraHTTPHeaders: { "x-forwarded-host": "wlabs.space" } });
 
   test("renders W Labs identity", async ({ page }) => {
@@ -97,30 +104,41 @@ test.describe("WOS-374: wlabs.space resolves W Labs and canonicalizes onto wsoft
     await expect(legal).toContainText("387-87-03701");
   });
 
-  // Known-host collapse, same contract www.wsoft.space and uedu.wsoft.space
-  // already follow (brand.server.ts's canonicalOrigin() comment) — not a
-  // regression, the confirmed-intended behavior once the host is known.
-  test("canonical and og:url collapse onto https://wsoft.space, not wlabs.space", async ({ page }) => {
+  // WOS-377: this used to assert the opposite — that wlabs.space collapsed
+  // ONTO wsoft.space, the known-host collapse www.wsoft.space and
+  // uedu.wsoft.space still follow. Now that the apex belongs to a different
+  // product, collapsing onto it would hand every W Labs page a canonical URL
+  // that 404s, so wlabs.space canonicalizes onto itself.
+  test("canonical and og:url are https://wlabs.space", async ({ page }) => {
     await page.goto("/ko");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/wsoft\.space/);
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /^https:\/\/wsoft\.space/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/wlabs\.space/);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /^https:\/\/wlabs\.space/);
   });
 
-  test("sitemap and robots emit https://wsoft.space", async ({ page }) => {
+  test("sitemap and robots emit https://wlabs.space", async ({ page }) => {
     const sitemap = await page.request.get("/sitemap.xml");
-    expect(await sitemap.text()).toContain("https://wsoft.space");
+    const sitemapText = await sitemap.text();
+    expect(sitemapText).toContain("https://wlabs.space");
+    // The whole point of the change: no sitemap entry may still advertise the
+    // apex, which now resolves to a different product.
+    expect(sitemapText).not.toContain("https://wsoft.space");
 
     const robots = await page.request.get("/robots.txt");
-    expect(await robots.text()).toContain("Sitemap: https://wsoft.space/sitemap.xml");
+    expect(await robots.text()).toContain("Sitemap: https://wlabs.space/sitemap.xml");
   });
 });
 
 test.describe("WOS-374: the other brand hosts are unaffected", () => {
+  // WOS-377: wsoft.space stays in WLABS.hosts deliberately (see brand.ts), so
+  // it is still a KNOWN host and still collapses onto the brand's canonical
+  // origin — that origin is just wlabs.space now rather than itself. In
+  // practice a request can no longer arrive on this host at all; the case is
+  // kept so the collapse is pinned if the apex is ever pointed back.
   test.describe("wsoft.space", () => {
     test.use({ extraHTTPHeaders: { "x-forwarded-host": "wsoft.space" } });
-    test("still canonicalizes onto itself", async ({ page }) => {
+    test("collapses onto the brand canonical origin, https://wlabs.space", async ({ page }) => {
       await page.goto("/ko");
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/wsoft\.space/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/wlabs\.space/);
     });
   });
 

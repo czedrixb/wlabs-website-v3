@@ -15,7 +15,7 @@
  * Requires Vercel → Project Settings → Environment Variables →
  * "Enable access to System Environment Variables".
  */
-import { BRAND_ORIGINS } from "@/lib/site/brand";
+import { BRAND_ORIGINS, isKnownBrandHost, normalizeHost } from "@/lib/site/brand";
 
 const https = (host?: string) => (host ? `https://${host}` : undefined);
 
@@ -41,6 +41,31 @@ const vercelOrigins = [
  * Off Vercel: the explicit NEXT_PUBLIC_SERVER_URL, unchanged from before.
  */
 export const serverURL = process.env.VERCEL ? undefined : explicit;
+
+// WOS-377: off Vercel, `explicit` is build-inlined, so it goes stale silently
+// the moment the hostname it names stops being this app's. WOS-339 hit that
+// via a Vercel project rename; this time it was DNS — the wsoft.space apex was
+// repointed to a different product (SkinArch, on Vercel) while the VM kept
+// serving the site on wlabs.space, leaving NEXT_PUBLIC_SERVER_URL=https://wsoft.space
+// pointing at someone else's deployment.
+//
+// The symptom is deliberately misleading: Payload stamps serverURL onto every
+// ABSOLUTE media URL, but mediaPath() strips the origin back off for
+// next/image on the public site. So the frontend looks perfectly healthy while
+// every admin thumbnail 404s — which reads as "the uploads are broken" rather
+// than "the origin is wrong". Say so at boot instead of leaving someone to
+// find it by eye months later.
+//
+// http:// is skipped on purpose: local dev and Playwright's webServer both set
+// this to an http://localhost|127.0.0.1 origin that is correctly not a brand
+// host, and warning there would be pure noise.
+if (!process.env.VERCEL && explicit?.startsWith("https://") && !isKnownBrandHost(normalizeHost(explicit.slice("https://".length)))) {
+  console.error(
+    `NEXT_PUBLIC_SERVER_URL=${explicit} is not a known brand host (src/lib/site/brand.ts). ` +
+      `Payload will stamp that origin onto every absolute media URL, so admin thumbnails will 404 ` +
+      `while the public site still looks fine. Point it at this deployment's own hostname, or add that host to brand.ts.`,
+  );
+}
 
 export const csrfOrigins = [
   explicit,
