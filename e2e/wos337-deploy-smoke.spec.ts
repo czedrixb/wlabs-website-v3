@@ -26,6 +26,32 @@ test.describe("WOS-337 deploy smoke", () => {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "wos337-home.png"), fullPage: false });
   });
 
+  // WOS-373: public/ assets 404'd in production for an entire release while
+  // every page still rendered and /_next/static/** kept returning 200 — the
+  // deploy staged public/ one level too deep (see bitbucket-pipelines.yml's
+  // own comment). Nothing caught it: the local suite serves public/ straight
+  // off the repo, so it only ever breaks on a real deploy. These are the
+  // cheapest possible canaries for that whole tree.
+  test("public/ static assets are actually served", async ({ request }) => {
+    for (const asset of [
+      "/site/logo/land-dark.svg",
+      "/site/img/duns-badge.png",
+      "/site/img/science-exchange-badge.png",
+      "/favicon.ico",
+    ]) {
+      const res = await request.get(asset);
+      expect(res.status(), `${asset} should be served from public/`).toBe(200);
+    }
+  });
+
+  test("next/image can optimize a public/ asset", async ({ request }) => {
+    // 400 here means the optimizer could not fetch the underlying file —
+    // the downstream symptom of the same staging bug.
+    const res = await request.get("/_next/image?url=%2Fsite%2Fimg%2Fduns-badge.png&w=256&q=75");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toMatch(/^image\//);
+  });
+
   test("/ko/company/insights lists posts from the DB", async ({ page }) => {
     await page.goto("/ko/company/insights");
     await expect(page.locator(".insights-item").first()).toBeVisible();
