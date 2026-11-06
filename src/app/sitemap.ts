@@ -39,7 +39,7 @@ function withAlternates(origin: string, path: string): MetadataRoute.Sitemap[num
   };
 }
 
-// WOS-366: per-request origin — each of the five production hostnames
+// WOS-366/WOS-374: per-request origin — each of the six production hostnames
 // advertises its own brand's canonical origin (uedu.wsoft.space and
 // www.ueducation.co.kr both collapse onto https://ueducation.co.kr; see
 // canonicalOrigin()'s own comment), rather than the single build-time

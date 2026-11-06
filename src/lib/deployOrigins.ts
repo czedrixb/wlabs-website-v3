@@ -45,7 +45,7 @@ export const serverURL = process.env.VERCEL ? undefined : explicit;
 export const csrfOrigins = [
   explicit,
   ...vercelOrigins,
-  // WOS-366: all five production hostnames (W Labs' and UEducation's),
+  // WOS-366/WOS-374: all six production hostnames (W Labs' and UEducation's),
   // derived from src/lib/site/brand.ts rather than re-typed here — without
   // these, an admin save from ueducation.co.kr 403s exactly the way
   // WOS-339/WOS-324 found NEXT_PUBLIC_SERVER_URL mismatches do. Safe to
