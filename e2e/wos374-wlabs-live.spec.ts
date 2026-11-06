@@ -16,8 +16,8 @@ test.skip(!process.env.E2E_BASE_URL, "WOS-374 live-hosts check only runs against
 const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@wsoftlabs.dev";
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "changeme-admin-123";
 
-test.describe("WOS-374 live: wlabs.space renders W Labs, canonicalizes to wsoft.space", () => {
-  test("https://wlabs.space/ko renders W Labs identity, canonicalizes to https://wsoft.space", async ({
+test.describe("WOS-374/377 live: wlabs.space renders W Labs and canonicalizes to itself", () => {
+  test("https://wlabs.space/ko renders W Labs identity, canonicalizes to https://wlabs.space", async ({
     playwright,
   }) => {
     const request = await playwright.request.newContext();
@@ -25,19 +25,53 @@ test.describe("WOS-374 live: wlabs.space renders W Labs, canonicalizes to wsoft.
     expect(res.ok()).toBeTruthy();
     const html = await res.text();
     expect(html).toContain("387-87-03701");
-    expect(html).toContain('content="https://wsoft.space');
+    expect(html).toContain('content="https://wlabs.space');
+    expect(html).not.toContain('content="https://wsoft.space');
     await request.dispose();
   });
 
-  test("https://wlabs.space/sitemap.xml and /robots.txt emit https://wsoft.space", async ({ playwright }) => {
+  test("https://wlabs.space/sitemap.xml and /robots.txt emit https://wlabs.space", async ({ playwright }) => {
     const request = await playwright.request.newContext();
     const sitemapRes = await request.get("https://wlabs.space/sitemap.xml");
     expect(sitemapRes.ok()).toBeTruthy();
-    expect(await sitemapRes.text()).toContain("https://wsoft.space");
+    const sitemapText = await sitemapRes.text();
+    expect(sitemapText).toContain("https://wlabs.space");
+    expect(sitemapText).not.toContain("https://wsoft.space");
 
     const robotsRes = await request.get("https://wlabs.space/robots.txt");
     expect(robotsRes.ok()).toBeTruthy();
-    expect(await robotsRes.text()).toContain("Sitemap: https://wsoft.space/sitemap.xml");
+    expect(await robotsRes.text()).toContain("Sitemap: https://wlabs.space/sitemap.xml");
+    await request.dispose();
+  });
+
+  // WOS-377: the real regression this whole change exists to fix. Payload
+  // stamps serverURL (= NEXT_PUBLIC_SERVER_URL, build-inlined) onto every
+  // absolute media URL, so a stale value points the admin's thumbnails at a
+  // hostname that is no longer this app. The public site hides it — mediaPath()
+  // strips the origin back off for next/image — so this asserts the admin's
+  // own shape: the upload's URL must be same-origin with the host serving it.
+  test("admin media URLs resolve on wlabs.space, not a foreign origin", async ({ playwright }) => {
+    const request = await playwright.request.newContext();
+    const res = await request.get("https://wlabs.space/api/media?limit=1&depth=0", {
+      headers: { Origin: "https://wlabs.space" },
+    });
+    expect(res.ok(), await res.text()).toBeTruthy();
+    const body = (await res.json()) as { docs: { url?: string; sizes?: Record<string, { url?: string }> }[] };
+    const doc = body.docs[0];
+    expect(doc, "no media uploaded — seed one before running this check").toBeTruthy();
+
+    const urls = [doc.url, ...Object.values(doc.sizes ?? {}).map((s) => s?.url)].filter(
+      (u): u is string => Boolean(u),
+    );
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      expect(url, "media URL must not point at the repointed apex").not.toContain("wsoft.space");
+      // Resolve it the way the admin would, and require a real image back.
+      const abs = url.startsWith("http") ? url : `https://wlabs.space${url}`;
+      const fileRes = await request.get(abs);
+      expect(fileRes.status(), `${abs} did not serve`).toBe(200);
+      expect(fileRes.headers()["content-type"] ?? "").toContain("image/");
+    }
     await request.dispose();
   });
 
@@ -70,14 +104,17 @@ test.describe("WOS-374 live: wlabs.space renders W Labs, canonicalizes to wsoft.
     expect(deleteRes.status(), await deleteRes.text()).toBe(200);
   });
 
-  // AC: wsoft.space behaviour unchanged.
-  test("https://wsoft.space/ko still renders W Labs identity, unaffected", async ({ playwright }) => {
+  // WOS-377: the original WOS-374 case here asserted "wsoft.space still
+  // renders W Labs identity, unaffected". It does not any more — the apex was
+  // repointed to Vercel and serves SkinArch. Asserting the old behaviour would
+  // just fail; asserting the new one would be this repo testing a product it
+  // does not own. What IS worth pinning is the thing that bit us: W Labs
+  // content must no longer claim that hostname as its own.
+  test("wsoft.space is no longer this app, and nothing here claims it", async ({ playwright }) => {
     const request = await playwright.request.newContext();
-    const res = await request.get("https://wsoft.space/ko");
-    expect(res.ok()).toBeTruthy();
+    const res = await request.get("https://wlabs.space/ko");
     const html = await res.text();
-    expect(html).toContain("387-87-03701");
-    expect(html).toContain('content="https://wsoft.space');
+    expect(html).not.toContain("https://wsoft.space");
     await request.dispose();
   });
 });

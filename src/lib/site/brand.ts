@@ -70,20 +70,36 @@ const WLABS: Brand = {
   shortNameKo: "더블유랩스",
   businessId: "387-87-03701",
   ceo: { ko: "정원석", en: "Matt Jung" },
+  // Mail only. MX records are independent of the A record, so this address
+  // is unaffected by the apex move described below — don't "fix" it to
+  // @wlabs.space without checking where the mailbox actually lives.
   contactEmail: "contact@wsoft.space",
-  canonicalOrigin: "https://wsoft.space",
-  bareHost: "wsoft.space",
+  // WOS-377: the apex moved. wsoft.space and www.wsoft.space now resolve to
+  // Vercel and serve SkinArch (confirmed 2026-11-06: `<title>SkinArch | …`,
+  // Server: Vercel), NOT this app — only wlabs.space still reaches the VM.
+  // So the canonical origin had to follow the app, not keep pointing at a
+  // hostname that now belongs to a different product: every canonical tag,
+  // og:url, sitemap entry and robots Sitemap: line was advertising
+  // https://wsoft.space/... URLs that 308 to www.wsoft.space and then 404.
+  // This is the "Phase 2" the WOS-374 comment below anticipated, forced early
+  // by the DNS change rather than chosen.
+  canonicalOrigin: "https://wlabs.space",
+  bareHost: "wlabs.space",
   // WOS-374: wlabs.space resolves to this same VM and is served off the same
   // Apache vhost/cert as wsoft.space (confirmed live), but was missing from
   // this list — so brandFromHost() only ever got it right by DEFAULT_BRAND
   // coincidence, and it was absent from BRAND_ORIGINS/csrfOrigins below,
   // 403ing every admin write made while browsing on this host (the same gap
-  // WOS-366 closed for ueducation.co.kr). Adding it here also makes
-  // isKnownBrandHost() true for it, so canonicalOrigin() now collapses it
-  // onto https://wsoft.space same as www.wsoft.space already does — that's
-  // intended, not a side effect to work around; canonicalOrigin itself stays
-  // https://wsoft.space (Phase 2 owns changing that). www.wlabs.space is
-  // deliberately NOT listed — it does not resolve (NXDOMAIN).
+  // WOS-366 closed for ueducation.co.kr). www.wlabs.space is deliberately NOT
+  // listed — it does not resolve (NXDOMAIN).
+  //
+  // WOS-377: wsoft.space and www.wsoft.space are kept here on purpose even
+  // though they no longer route to this app. They are inert for routing (a
+  // request on those hosts never arrives), and both entries still earn their
+  // place in BRAND_ORIGINS -> csrfOrigins: if the apex is ever pointed back,
+  // admin writes from it keep working instead of silently 403ing. Removing
+  // them buys nothing and re-opens the WOS-374 gap. uedu.wsoft.space is
+  // unaffected by the apex move and still resolves to the VM (verified).
   hosts: ["wsoft.space", "www.wsoft.space", "wlabs.space"],
   refPrefix: "WL-",
   logo: {
