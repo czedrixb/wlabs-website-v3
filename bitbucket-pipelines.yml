@@ -76,7 +76,18 @@ pipelines:
             - cp -r .next/standalone/. output-new/
             - mkdir -p output-new/.next
             - cp -r .next/static output-new/.next/static
-            - if [ -d public ]; then cp -r public output-new/public; fi
+            # WOS-373: `cp -r public output-new/public` was WRONG once
+            # output-new/public already existed — cp then nests the source
+            # INSIDE it (output-new/public/public/...), so every /site/** URL
+            # 404s in production while /_next/static/** keeps working. That
+            # directory started existing in WOS-372: next.config.ts now
+            # readFileSync()s public/legacy/_routes.json at config time, so
+            # Next traces public/legacy/ into .next/standalone/public/. The
+            # legacy UEducation snapshot kept working (it's the one subtree
+            # standalone copies), which is why this went unnoticed — it took
+            # down the W Labs logo, team photos, favicon and trust badges.
+            # `public/.` copies the CONTENTS and merges with what's there.
+            - if [ -d public ]; then mkdir -p output-new/public && cp -r public/. output-new/public/; fi
             - cp .env output-new/.env
 
             # Setup SSH access. Base64, not a raw pasted key (WOS-356): Bitbucket's
