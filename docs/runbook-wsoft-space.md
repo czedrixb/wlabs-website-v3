@@ -9,8 +9,8 @@ the same Bitnami VM both deploy to.
 ```
 VM: i-0487eb83fb0c233c5  t3.nano  2 vCPU / 447 MB RAM  ap-northeast-2  43.201.125.208
 
-Apache (one vhost, five ServerAlias hostnames, one Let's Encrypt cert):
-  wsoft.space, www.wsoft.space, uedu.wsoft.space,
+Apache (one vhost, six ServerAlias hostnames, one Let's Encrypt cert):
+  wsoft.space, www.wsoft.space, wlabs.space, uedu.wsoft.space,
   ueducation.co.kr, www.ueducation.co.kr
     │
     ├─ before cutover → 127.0.0.1:3000  (wsoftlabs-website.service, Nuxt)
@@ -23,6 +23,16 @@ this VM; see "Why off-box" below. (WOS-360 moved both off the verification
 project jrbkwlvvmmiunaxqtvnd/ap-southeast-2 that this VM originally launched
 on — see docs/runbook-wos360-supabase-move.md.)
 ```
+
+**wlabs.space (WOS-374):** not part of the original WOS-356 cutover list above —
+confirmed live on 2026-11-06 (`curl -I https://wlabs.space/` → valid TLS,
+`X-Powered-By: Next.js, Payload`, same VM), but missing from
+`src/lib/site/brand.ts`'s `WLABS.hosts` until WOS-374 added it. If you're
+touching the vhost config or the Let's Encrypt `--domains` list directly,
+confirm `wlabs.space` is actually in both — this runbook's list above has been
+updated, but the box itself wasn't re-verified beyond the one `curl` check.
+`www.wlabs.space` does not resolve (NXDOMAIN) and is intentionally absent
+everywhere.
 
 **Why off-box:** the VM has 447 MB RAM and was already 455 MB into swap before
 this change (MariaDB + php-fpm, idle Bitnami LAMP leftovers). Next.js +
@@ -104,7 +114,7 @@ below).
    then `sudo systemctl disable --now wsoftlabs-website`. Confirm with
    `free -m` that available memory recovers.
 7. **Verify** — run the Playwright check below, plus a visual check of all
-   five hostnames.
+   six hostnames.
 
 ## Verification
 

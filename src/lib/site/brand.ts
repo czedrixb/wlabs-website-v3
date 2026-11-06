@@ -73,7 +73,18 @@ const WLABS: Brand = {
   contactEmail: "contact@wsoft.space",
   canonicalOrigin: "https://wsoft.space",
   bareHost: "wsoft.space",
-  hosts: ["wsoft.space", "www.wsoft.space"],
+  // WOS-374: wlabs.space resolves to this same VM and is served off the same
+  // Apache vhost/cert as wsoft.space (confirmed live), but was missing from
+  // this list — so brandFromHost() only ever got it right by DEFAULT_BRAND
+  // coincidence, and it was absent from BRAND_ORIGINS/csrfOrigins below,
+  // 403ing every admin write made while browsing on this host (the same gap
+  // WOS-366 closed for ueducation.co.kr). Adding it here also makes
+  // isKnownBrandHost() true for it, so canonicalOrigin() now collapses it
+  // onto https://wsoft.space same as www.wsoft.space already does — that's
+  // intended, not a side effect to work around; canonicalOrigin itself stays
+  // https://wsoft.space (Phase 2 owns changing that). www.wlabs.space is
+  // deliberately NOT listed — it does not resolve (NXDOMAIN).
+  hosts: ["wsoft.space", "www.wsoft.space", "wlabs.space"],
   refPrefix: "WL-",
   logo: {
     primary: "/site/logo/primary-land.svg",
@@ -129,7 +140,7 @@ const UEDU: Brand = {
 export const BRANDS: Record<BrandId, Brand> = { wlabs: WLABS, uedu: UEDU };
 export const DEFAULT_BRAND: Brand = WLABS;
 
-/** All five production origins (https + each alias), for Payload's CSRF
+/** All six production origins (https + each alias), for Payload's CSRF
  * allowlist — see deployOrigins.ts. */
 export const BRAND_ORIGINS: readonly string[] = Object.values(BRANDS).flatMap((b) =>
   b.hosts.map((h) => `https://${h}`),

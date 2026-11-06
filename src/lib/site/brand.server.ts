@@ -13,7 +13,7 @@ import { brandFromHost, isKnownBrandHost, normalizeHost, type Brand } from "@/li
 // server component, layout, and route handler that needs brand instead.
 //
 // x-forwarded-host wins over the bare Host header: the production Apache
-// vhost (docs/runbook-wsoft-space.md) proxies all five hostnames to this app
+// vhost (docs/runbook-wsoft-space.md) proxies all six hostnames to this app
 // over plain HTTP on 127.0.0.1, and mod_proxy_http always sets
 // X-Forwarded-Host regardless of whether ProxyPreserveHost is configured —
 // so this resolves correctly either way. Falling back to the bare Host
