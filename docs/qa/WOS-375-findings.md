@@ -122,6 +122,20 @@ likely suspect, given it's the one piece of client script that measures
 layout against every page) — out of scope here per the ticket's own AC #3
 wording ("measurably improve", not "resolve").
 
+> **Corrected by WOS-379 (2026-11-09).** That follow-up ticket profiled it and
+> two claims in the paragraph above are wrong. (a) The LCP element is **not** a
+> text node: it is `.team-panel::before`, the masked `globe.webp` watermark —
+> Blink records a CSS mask image as an image paint on its originating element,
+> and Chrome's own LCP entry carries `url: /site/img/globe.webp` with
+> `size: 143641` ≈ the pseudo's 379×379 mobile paint box. (b) The "6.9s / 3.0s
+> Style & Layout" figures are a single outlier run (perf 55 / TBT 1689ms; the
+> other two runs of that pass were 1345ms and 1414ms), and `simulate` mode
+> never applies the 4× CPU throttle during gathering — it multiplies an
+> unthrottled gather afterwards, so the real figure was ~336ms. Style & Layout
+> was never the lever: `/company/story` has **more** of it (1884ms) and scores
+> 93. Neutralising `parkAboveFooter()` and `isDarkAt()` outright changed
+> nothing measurable. See `docs/qa/WOS-379-findings.md`.
+
 Two Playwright failures surfaced during the full regression re-run and are
 **pre-existing, unrelated to this fix** (confirmed via git history, not
 caused by this branch): `e2e/uedu-logo-aspect.spec.ts` (×4) asserts V3-render
