@@ -68,8 +68,13 @@ export default defineConfig({
       // run explicitly. (wos374-wlabs-host.spec.ts is NOT excluded — same
       // x-forwarded-host idiom as wos366-domain-brand.spec.ts, no live URL
       // needed.)
+      // wos375-audit.spec.ts is the WOS-375 Phase-3 audit matrix (in-scope
+      // pages × locale × viewport, plus structured data and CWV) — it belongs
+      // to the "wos375" project below, run explicitly. (wos375-fixes.spec.ts
+      // is NOT excluded — it's an ordinary public-page regression lock,
+      // exactly like wos351-fixes.spec.ts.)
       testIgnore:
-        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts|wos360-company-supabase\.spec\.ts|wos365-media-prefix\.spec\.ts|wos366-live-hosts\.spec\.ts|wos374-wlabs-live\.spec\.ts/,
+        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts|wos360-company-supabase\.spec\.ts|wos365-media-prefix\.spec\.ts|wos366-live-hosts\.spec\.ts|wos374-wlabs-live\.spec\.ts|wos375-audit\.spec\.ts/,
     },
     {
       name: "chromium-editor",
@@ -151,6 +156,16 @@ export default defineConfig({
       name: "wos374",
       use: { ...devices["Desktop Chrome"] },
       testMatch: /wos374-wlabs-live\.spec\.ts/,
+    },
+    {
+      // WOS-375: the Phase-3 performance/responsive/SEO audit matrix.
+      // Unauthenticated like "qa" — no login attempt against whatever is
+      // being measured. Unlike "qa" it is deliberately NOT gated on
+      // E2E_BASE_URL: the before/after measurement runs against the local
+      // `pnpm build && pnpm start` server this config already starts.
+      name: "wos375",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /wos375-audit\.spec\.ts/,
     },
   ],
   webServer: process.env.E2E_BASE_URL

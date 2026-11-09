@@ -20,10 +20,39 @@ type Props = { params: Promise<{ locale: string; panel: string }> };
 const PANEL_KEYS = ["story", "team", "insights"] as const;
 type PanelKey = (typeof PANEL_KEYS)[number];
 
+// WOS-375: the three panels are separately indexed, separately sitemapped
+// URLs — before this table they all shared company.coH1/coLead2, so search
+// results showed three identical titles/descriptions for story/team/
+// insights (textbook SERP cannibalisation). No new copy: every string below
+// already exists for its own reason (chrome.* are the panel's own nav/SegNav
+// label, company.storyH2/storyLead and insights.insH2/insLead are the
+// panel's own visible section head). team has no dedicated H2 of its own,
+// so its title composes chrome.team with the shared company.coH1 instead of
+// reusing another panel's string outright. The visible <h1> in
+// company/layout.tsx stays company.coH1 for all three — a <title> is
+// allowed to differ from the H1, and should here.
+const PANEL_META: Record<
+  PanelKey,
+  { title: (s: ReturnType<typeof siteT>) => string; description: (s: ReturnType<typeof siteT>) => string }
+> = {
+  story: { title: (s) => s.company.storyH2, description: (s) => s.company.storyLead },
+  team: { title: (s) => `${s.chrome.team} — ${s.company.coH1}`, description: (s) => s.company.teamLead },
+  insights: { title: (s) => s.insights.insH2, description: (s) => s.insights.insLead },
+};
+
 // Matches src/lib/cachedPosts.ts's own unstable_cache TTL — the insights
 // panel's posts can be up to 60s stale, same as the old /blog listing was.
-// Not force-dynamic: generateStaticParams below prerenders all three
-// panels, and story/team are pure static content that shouldn't lose that.
+//
+// WOS-375: the comment this replaced claimed generateStaticParams below
+// prerenders all three panels — checked against an actual build
+// (.next/prerender-manifest.json) and that stopped being true once
+// SiteChrome started calling headers() for per-host brand resolution
+// (WOS-366): a headers() call anywhere in the render tree opts the whole
+// route group out of static generation, silently. All three panels are
+// `ƒ` (dynamic) in every build's own route table. Not force-dynamic here
+// regardless — doing so would be redundant, not a fix — logged as its own
+// follow-up ticket (docs/qa/WOS-375-findings.md's headline finding) rather
+// than addressed in this comment.
 export const revalidate = 60;
 
 export function generateStaticParams() {
@@ -37,16 +66,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: localeParam, panel } = await params;
   const locale = resolveLocale(localeParam);
   if (!PANEL_KEYS.includes(panel as PanelKey)) return {};
-  const { company } = siteT(locale);
+  const key = panel as PanelKey;
+  const meta = PANEL_META[key];
+  const s = siteT(locale);
   return siteMetadata({
     locale,
     path: `/company/${panel}`,
-    title: company.coH1,
-    description: company.coLead2,
-    share: dictionaryShare(
-      (s) => s.company.coH1,
-      (s) => s.company.coLead2,
-    ),
+    title: meta.title(s),
+    description: meta.description(s),
+    share: dictionaryShare(meta.title, meta.description),
   });
 }
 

@@ -193,10 +193,22 @@ export async function siteMetadata({
     metadataBase: new URL(await canonicalOrigin()),
     alternates: {
       canonical: withLocale(path, locale),
-      languages: languages ?? {
-        ko: withLocale(path, "ko"),
-        en: withLocale(path, "en"),
-      },
+      languages:
+        languages ??
+        ({
+          ko: withLocale(path, "ko"),
+          en: withLocale(path, "en"),
+          // WOS-375: x-default advertises the EN url. The unprefixed path
+          // genuinely 404s — no unprefixed→locale redirect exists for the
+          // W Labs host, src/proxy.ts only negotiates "/" itself — so
+          // pointing x-default there would advertise a real 404 to
+          // crawlers; EN is the conventional international-default choice
+          // absent one. Only applied in this default branch: a caller that
+          // passes its own `languages` (e.g. insights/[slug]/page.tsx,
+          // which only advertises what's actually published) keeps full
+          // control and gets no x-default added underneath it.
+          "x-default": withLocale(path, "en"),
+        } satisfies Record<string, string>),
     },
     ...(await ogAndTwitter({ locale, path, title, description, type, kicker, ogImage, share })),
   };

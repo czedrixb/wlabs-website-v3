@@ -1,6 +1,10 @@
 /**
- * The absolute, browser-facing origin — for sitemap.xml, rss.xml, canonical
- * tags and JSON-LD, all of which need a real absolute URL.
+ * A build-time absolute origin. WOS-366 moved canonical/og:url/sitemap/
+ * robots/JSON-LD onto src/lib/site/brand.server.ts's per-request
+ * `canonicalOrigin()` instead (host-resolved, multi-brand aware) — this
+ * export's only remaining consumer is src/lib/wireContract.ts, absolutizing
+ * legacy media URLs. Kept narrowly for that; don't reach for this when what
+ * you actually want is the SEO-facing origin.
  *
  * This is a sibling of src/lib/deployOrigins.ts's `serverURL`, not a reuse
  * of it: that value is deliberately `undefined` on Vercel (any environment)
