@@ -1,0 +1,1342 @@
+[
+  {
+    "route": "company-story",
+    "locale": "ko",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/ko/company/story",
+    "performance": {
+      "median": 93,
+      "min": 93,
+      "max": 98
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 90,
+      "min": 90,
+      "max": 90
+    },
+    "lcp": {
+      "median": 1815.2192,
+      "min": 1813.3964,
+      "max": 1820.4702
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0
+    },
+    "tbt": {
+      "median": 256,
+      "min": 124.30180000000018,
+      "max": 279.1952000000001
+    },
+    "fcp": {
+      "median": 1815.2192,
+      "min": 1813.3964,
+      "max": 1820.4702
+    },
+    "si": {
+      "median": 1821.367285392091,
+      "min": 1820.4702,
+      "max": 1844.6426143764327
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 833392,
+      "min": 833392,
+      "max": 833392
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T08:56:31.300Z"
+    }
+  },
+  {
+    "route": "company-story",
+    "locale": "ko",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/ko/company/story",
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 90,
+      "min": 90,
+      "max": 90
+    },
+    "lcp": {
+      "median": 455.0104,
+      "min": 452.0118,
+      "max": 477.4729
+    },
+    "cls": {
+      "median": 0.03667103251135698,
+      "min": 0.03665549134471523,
+      "max": 0.036682529577688416
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 1
+    },
+    "fcp": {
+      "median": 455.0104,
+      "min": 452.0118,
+      "max": 477.4729
+    },
+    "si": {
+      "median": 608.4518022286687,
+      "min": 600.5721753265068,
+      "max": 626.9512953728411
+    },
+    "ttfb": {
+      "median": 9,
+      "min": 6,
+      "max": 19
+    },
+    "transferBytes": {
+      "median": 851492,
+      "min": 851490,
+      "max": 851492
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T08:57:10.476Z"
+    }
+  },
+  {
+    "route": "company-story",
+    "locale": "en",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/en/company/story",
+    "performance": {
+      "median": 94,
+      "min": 94,
+      "max": 95
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 90,
+      "min": 90,
+      "max": 90
+    },
+    "lcp": {
+      "median": 1810.1922,
+      "min": 1810.1479,
+      "max": 1812.7889
+    },
+    "cls": {
+      "median": 0.11345245836204103,
+      "min": 0.11345245836204103,
+      "max": 0.11345245836204103
+    },
+    "tbt": {
+      "median": 98.50000000000023,
+      "min": 83.49999999999977,
+      "max": 136.46302500000002
+    },
+    "fcp": {
+      "median": 1810.1922,
+      "min": 1810.1479,
+      "max": 1812.7889
+    },
+    "si": {
+      "median": 1810.1922,
+      "min": 1810.1479,
+      "max": 1812.7889
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 15
+    },
+    "transferBytes": {
+      "median": 664237,
+      "min": 664237,
+      "max": 664288
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T08:57:45.198Z"
+    }
+  },
+  {
+    "route": "company-story",
+    "locale": "en",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/en/company/story",
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 90,
+      "min": 90,
+      "max": 90
+    },
+    "lcp": {
+      "median": 451.1892,
+      "min": 410.6219,
+      "max": 453.1957
+    },
+    "cls": {
+      "median": 0.037108755121869834,
+      "min": 0.037108755121869834,
+      "max": 0.037108755121869834
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 0.49999999999994316
+    },
+    "fcp": {
+      "median": 451.1892,
+      "min": 410.6219,
+      "max": 453.1957
+    },
+    "si": {
+      "median": 511.60136433324675,
+      "min": 506.2548565414637,
+      "max": 566.5384387071729
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 19
+    },
+    "transferBytes": {
+      "median": 681615,
+      "min": 680710,
+      "max": 681621
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T08:58:20.852Z"
+    }
+  },
+  {
+    "route": "company-team",
+    "locale": "ko",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/ko/company/team",
+    "performance": {
+      "median": 80,
+      "min": 79,
+      "max": 80
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 4844.9025,
+      "min": 4826.135,
+      "max": 5149.470299999998
+    },
+    "cls": {
+      "median": 0.03007958448352392,
+      "min": 0.03007958448352392,
+      "max": 0.03008348150123141
+    },
+    "tbt": {
+      "median": 160.99999999999955,
+      "min": 150.00000000000045,
+      "max": 170
+    },
+    "fcp": {
+      "median": 1660.454,
+      "min": 1658.9805,
+      "max": 1660.9934
+    },
+    "si": {
+      "median": 1660.9934,
+      "min": 1660.454,
+      "max": 1769.1515943385973
+    },
+    "ttfb": {
+      "median": 9,
+      "min": 6,
+      "max": 13
+    },
+    "transferBytes": {
+      "median": 844858,
+      "min": 844858,
+      "max": 844858
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T08:58:53.547Z"
+    }
+  },
+  {
+    "route": "company-team",
+    "locale": "ko",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/ko/company/team",
+    "performance": {
+      "median": 99,
+      "min": 98,
+      "max": 99
+    },
+    "seo": {
+      "median": 92,
+      "min": 92,
+      "max": 92
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 1042.6219499999997,
+      "min": 1034.4944749999997,
+      "max": 1044.1440999999998
+    },
+    "cls": {
+      "median": 0.0002909678703676346,
+      "min": 0.0002550302812973145,
+      "max": 0.0002909678703676346
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 1
+    },
+    "fcp": {
+      "median": 412.1777,
+      "min": 410.3799,
+      "max": 412.61259999999993
+    },
+    "si": {
+      "median": 527.5488518067397,
+      "min": 479.02285525273015,
+      "max": 545.11649684015
+    },
+    "ttfb": {
+      "median": 19,
+      "min": 9,
+      "max": 29
+    },
+    "transferBytes": {
+      "median": 626351,
+      "min": 626349,
+      "max": 626351
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:02:40.880Z"
+    }
+  },
+  {
+    "route": "company-team",
+    "locale": "en",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/en/company/team",
+    "performance": {
+      "median": 83,
+      "min": 83,
+      "max": 83
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 4528.835999999999,
+      "min": 4459.930499999999,
+      "max": 4535.4992999999995
+    },
+    "cls": {
+      "median": 0.017016494898787694,
+      "min": 0.017016494898787694,
+      "max": 0.017016494898787694
+    },
+    "tbt": {
+      "median": 97,
+      "min": 54,
+      "max": 111
+    },
+    "fcp": {
+      "median": 1661.8331,
+      "min": 1659.612,
+      "max": 1662.702
+    },
+    "si": {
+      "median": 1662.702,
+      "min": 1659.612,
+      "max": 1664.4633825872381
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 779698,
+      "min": 779698,
+      "max": 779698
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:03:12.857Z"
+    }
+  },
+  {
+    "route": "company-team",
+    "locale": "en",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/en/company/team",
+    "performance": {
+      "median": 99,
+      "min": 99,
+      "max": 99
+    },
+    "seo": {
+      "median": 92,
+      "min": 92,
+      "max": 92
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 950.7039499999997,
+      "min": 945.39075,
+      "max": 956.2354499999998
+    },
+    "cls": {
+      "median": 0.0001236285782205664,
+      "min": 0.0001236285782205664,
+      "max": 0.0001236285782205664
+    },
+    "tbt": {
+      "median": 1,
+      "min": 0,
+      "max": 15.157425000000046
+    },
+    "fcp": {
+      "median": 412.62970000000007,
+      "min": 411.2545,
+      "max": 413.6387
+    },
+    "si": {
+      "median": 465.0445267614884,
+      "min": 444.2424909394298,
+      "max": 515.5491027653868
+    },
+    "ttfb": {
+      "median": 19,
+      "min": 5,
+      "max": 23
+    },
+    "transferBytes": {
+      "median": 576103,
+      "min": 576101,
+      "max": 576103
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:06:59.052Z"
+    }
+  },
+  {
+    "route": "company-insights",
+    "locale": "ko",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/ko/company/insights",
+    "performance": {
+      "median": 76,
+      "min": 74,
+      "max": 77
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 6319.2643499999995,
+      "min": 6315.6111,
+      "max": 6320.360250000001
+    },
+    "cls": {
+      "median": 0.017221027409533393,
+      "min": 0.00021327213287108168,
+      "max": 0.01723141049809197
+    },
+    "tbt": {
+      "median": 107,
+      "min": 81,
+      "max": 201
+    },
+    "fcp": {
+      "median": 1662.8429,
+      "min": 1660.4074,
+      "max": 1663.5735
+    },
+    "si": {
+      "median": 1662.8429,
+      "min": 1660.4074,
+      "max": 1663.5735
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 1177327,
+      "min": 1176754,
+      "max": 1177520
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:07:32.093Z"
+    }
+  },
+  {
+    "route": "company-insights",
+    "locale": "ko",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/ko/company/insights",
+    "performance": {
+      "median": 97,
+      "min": 97,
+      "max": 97
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 1256.7847000000002,
+      "min": 1233.8411,
+      "max": 1257.7172500000001
+    },
+    "cls": {
+      "median": 0.0003316338063405682,
+      "min": 0.00031589720729198467,
+      "max": 0.0003455207645952958
+    },
+    "tbt": {
+      "median": 15,
+      "min": 0,
+      "max": 19.999999999999886
+    },
+    "fcp": {
+      "median": 411.1898,
+      "min": 409.2274,
+      "max": 411.8115
+    },
+    "si": {
+      "median": 457.63649309330066,
+      "min": 451.1073766810006,
+      "max": 491.3036783006612
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 1196715,
+      "min": 1196312,
+      "max": 1197100
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:08:04.631Z"
+    }
+  },
+  {
+    "route": "company-insights",
+    "locale": "en",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/en/company/insights",
+    "performance": {
+      "median": 99,
+      "min": 99,
+      "max": 99
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 1660.4231,
+      "min": 1660.1182,
+      "max": 1665.3999
+    },
+    "cls": {
+      "median": 0.017063189233718676,
+      "min": 0.017063189233718676,
+      "max": 0.017063189233718676
+    },
+    "tbt": {
+      "median": 60.5,
+      "min": 48,
+      "max": 68.99999999999955
+    },
+    "fcp": {
+      "median": 1660.4231,
+      "min": 1660.1182,
+      "max": 1665.3999
+    },
+    "si": {
+      "median": 1660.4231,
+      "min": 1660.1182,
+      "max": 1665.3999
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 10
+    },
+    "transferBytes": {
+      "median": 961563,
+      "min": 961451,
+      "max": 961567
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:08:36.210Z"
+    }
+  },
+  {
+    "route": "company-insights",
+    "locale": "en",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/en/company/insights",
+    "performance": {
+      "median": 99,
+      "min": 99,
+      "max": 99
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 1041.0922500000001,
+      "min": 1040.4075,
+      "max": 1042.2068999999997
+    },
+    "cls": {
+      "median": 0.0001400568759227872,
+      "min": 0.0001400568759227872,
+      "max": 0.0001400568759227872
+    },
+    "tbt": {
+      "median": 4,
+      "min": 0,
+      "max": 4
+    },
+    "fcp": {
+      "median": 414.0615,
+      "min": 413.605,
+      "max": 414.80459999999994
+    },
+    "si": {
+      "median": 440.4604292991704,
+      "min": 431.3155600793058,
+      "max": 461.5592573918616
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 982037,
+      "min": 981658,
+      "max": 984015
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:09:09.369Z"
+    }
+  },
+  {
+    "route": "legal-privacy",
+    "locale": "ko",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/ko/legal/privacy",
+    "performance": {
+      "median": 99,
+      "min": 99,
+      "max": 99
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 1659.7596,
+      "min": 1659.0211,
+      "max": 1660.6555
+    },
+    "cls": {
+      "median": 0.017072427853283844,
+      "min": 0.0004645379487248363,
+      "max": 0.017475473550182915
+    },
+    "tbt": {
+      "median": 71,
+      "min": 49,
+      "max": 83
+    },
+    "fcp": {
+      "median": 1659.7596,
+      "min": 1659.0211,
+      "max": 1660.6555
+    },
+    "si": {
+      "median": 1659.7596,
+      "min": 1659.0211,
+      "max": 1660.6555
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 11
+    },
+    "transferBytes": {
+      "median": 714012,
+      "min": 714012,
+      "max": 714012
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:09:42.299Z"
+    }
+  },
+  {
+    "route": "legal-privacy",
+    "locale": "ko",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/ko/legal/privacy",
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 410.312,
+      "min": 408.71810000000005,
+      "max": 411.4648
+    },
+    "cls": {
+      "median": 0.0134870442696092,
+      "min": 0.005504916010139131,
+      "max": 0.013636013400503733
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcp": {
+      "median": 410.312,
+      "min": 408.71810000000005,
+      "max": 411.4648
+    },
+    "si": {
+      "median": 438.7880670248991,
+      "min": 423.91621570100904,
+      "max": 487.60803855797303
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 777672,
+      "min": 777672,
+      "max": 778588
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:10:15.044Z"
+    }
+  },
+  {
+    "route": "legal-privacy",
+    "locale": "en",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/en/legal/privacy",
+    "performance": {
+      "median": 99,
+      "min": 99,
+      "max": 99
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 1662.9762,
+      "min": 1659.844,
+      "max": 1663.4085
+    },
+    "cls": {
+      "median": 0.017293500292632883,
+      "min": 0.017293500292632883,
+      "max": 0.017311372822118955
+    },
+    "tbt": {
+      "median": 66.5,
+      "min": 48.5,
+      "max": 68
+    },
+    "fcp": {
+      "median": 1662.9762,
+      "min": 1659.844,
+      "max": 1663.4085
+    },
+    "si": {
+      "median": 1662.9762,
+      "min": 1659.844,
+      "max": 1663.4085
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 5
+    },
+    "transferBytes": {
+      "median": 629076,
+      "min": 629076,
+      "max": 629076
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:10:46.227Z"
+    }
+  },
+  {
+    "route": "legal-privacy",
+    "locale": "en",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/en/legal/privacy",
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 409.48260000000005,
+      "min": 408.48569999999995,
+      "max": 409.81230000000005
+    },
+    "cls": {
+      "median": 0.007805742836395935,
+      "min": 0.007805742836395935,
+      "max": 0.007808366260438855
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcp": {
+      "median": 409.48260000000005,
+      "min": 408.48569999999995,
+      "max": 409.81230000000005
+    },
+    "si": {
+      "median": 430.5878551242205,
+      "min": 409.81230000000005,
+      "max": 431.8213679736204
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 672995,
+      "min": 672080,
+      "max": 672995
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:11:18.959Z"
+    }
+  },
+  {
+    "route": "legal-terms",
+    "locale": "ko",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/ko/legal/terms",
+    "performance": {
+      "median": 99,
+      "min": 99,
+      "max": 99
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 1660.5601,
+      "min": 1660.2705,
+      "max": 1661.5146
+    },
+    "cls": {
+      "median": 0.02964096909344955,
+      "min": 0.028758650017594097,
+      "max": 0.02964096909344955
+    },
+    "tbt": {
+      "median": 63,
+      "min": 51.5,
+      "max": 77
+    },
+    "fcp": {
+      "median": 1660.5601,
+      "min": 1660.2705,
+      "max": 1661.5146
+    },
+    "si": {
+      "median": 1660.5601,
+      "min": 1660.2705,
+      "max": 1661.5146
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 760216,
+      "min": 760216,
+      "max": 760216
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:11:51.145Z"
+    }
+  },
+  {
+    "route": "legal-terms",
+    "locale": "ko",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/ko/legal/terms",
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 407.24619999999993,
+      "min": 406.7567,
+      "max": 408.3475
+    },
+    "cls": {
+      "median": 0.005504916010139131,
+      "min": 0.005504145994891039,
+      "max": 0.005504916010139131
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcp": {
+      "median": 407.24619999999993,
+      "min": 406.7567,
+      "max": 408.3475
+    },
+    "si": {
+      "median": 441.2132790789442,
+      "min": 423.81960345321346,
+      "max": 464.36250636563426
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 4,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 806429,
+      "min": 805483,
+      "max": 806429
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:12:23.590Z"
+    }
+  },
+  {
+    "route": "legal-terms",
+    "locale": "en",
+    "formFactor": "mobile",
+    "url": "http://localhost:3000/en/legal/terms",
+    "performance": {
+      "median": 99,
+      "min": 99,
+      "max": 99
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 1659.6705,
+      "min": 1659.3935,
+      "max": 1661.3296
+    },
+    "cls": {
+      "median": 0.02936242051418717,
+      "min": 0.02936242051418717,
+      "max": 0.02936242051418717
+    },
+    "tbt": {
+      "median": 58,
+      "min": 38.5,
+      "max": 65
+    },
+    "fcp": {
+      "median": 1659.6705,
+      "min": 1659.3935,
+      "max": 1661.3296
+    },
+    "si": {
+      "median": 1659.6705,
+      "min": 1659.3935,
+      "max": 1661.3296
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 12
+    },
+    "transferBytes": {
+      "median": 656911,
+      "min": 656911,
+      "max": 656911
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:12:54.729Z"
+    }
+  },
+  {
+    "route": "legal-terms",
+    "locale": "en",
+    "formFactor": "desktop",
+    "url": "http://localhost:3000/en/legal/terms",
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 408.9678,
+      "min": 407.427,
+      "max": 410.2173
+    },
+    "cls": {
+      "median": 0.008775592934125196,
+      "min": 0.007808366260438855,
+      "max": 0.008775592934125196
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 2.000000000000057
+    },
+    "fcp": {
+      "median": 408.9678,
+      "min": 407.427,
+      "max": 410.2173
+    },
+    "si": {
+      "median": 408.9678,
+      "min": 407.427,
+      "max": 410.2173
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 700828,
+      "min": 698966,
+      "max": 700828
+    },
+    "meta": {
+      "buildId": "K2NGBQRAhH475wF9J-4dT",
+      "commit": "ba1279058ecfb7fcca2e2f64afb5341ec01a47c2",
+      "dirty": true,
+      "timestamp": "2026-11-09T09:13:26.299Z"
+    }
+  }
+]

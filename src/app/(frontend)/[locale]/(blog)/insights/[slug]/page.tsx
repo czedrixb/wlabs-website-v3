@@ -11,7 +11,7 @@ import { mediaPath } from "@/lib/mediaPath";
 import { postRichTextConverters } from "@/lib/richText";
 import { siteMetadata } from "@/lib/site/metadata";
 import { siteT } from "@/lib/site/dictionary";
-import { getBrand, canonicalOrigin } from "@/lib/site/brand.server";
+import { siteBrand, siteOrigin } from "@/lib/site/brand.server";
 import { INSIGHT_CATEGORY_LABELS, type InsightShot } from "@/lib/site/insightTaxonomy";
 import {
   getInsightEntries,
@@ -188,7 +188,8 @@ export default async function InsightDetailPage({ params }: Props) {
   if (!r) notFound();
   const { slug } = r;
 
-  const [brand, origin] = await Promise.all([getBrand(), canonicalOrigin()]);
+  const brand = siteBrand;
+  const origin = siteOrigin;
   const s = siteT(locale).insights;
   const catLabel = (k: keyof typeof INSIGHT_CATEGORY_LABELS) =>
     pick(locale, INSIGHT_CATEGORY_LABELS[k].ko, INSIGHT_CATEGORY_LABELS[k].en);

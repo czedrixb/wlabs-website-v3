@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
-import { getBrand, canonicalOrigin } from "@/lib/site/brand.server";
+import { siteBrand, siteOrigin } from "@/lib/site/brand.server";
 import { CHIP_TIPS, TOPICS } from "@/lib/site/content";
 import { Header } from "./Header";
 import { Masthead } from "./Masthead";
@@ -29,14 +29,21 @@ type Props = { locale: Locale; children: React.ReactNode };
 // layout so Next's per-segment CSS loading still attributes the stylesheet
 // to whichever route group is actually rendering it.
 //
-// WOS-366: async — resolves the request's brand (and its canonical origin)
-// once here via brand.server.ts's cache()d helpers, then fans both out to
-// every chrome piece that needs identity, rather than each one re-reading
-// headers() itself.
-export async function SiteChrome({ locale, children }: Props) {
+// WOS-366: resolves brand (and its canonical origin) once here, then fans
+// both out to every chrome piece that needs identity.
+//
+// WOS-378: reads the build-time siteBrand/siteOrigin constants, not the
+// request-time getBrand()/canonicalOrigin() this used to call — those read
+// headers(), and a headers() call anywhere in a route's render tree opts the
+// whole route out of static generation. SiteChrome is rendered by every page
+// under (site) and (blog), so that one call was silently defeating
+// generateStaticParams on company/[panel] and legal/[doc]. See
+// brand.server.ts's header comment for why a constant is correct here.
+export function SiteChrome({ locale, children }: Props) {
   const s = siteT(locale);
   const chrome = s.chrome;
-  const [brand, origin] = await Promise.all([getBrand(), canonicalOrigin()]);
+  const brand = siteBrand;
+  const origin = siteOrigin;
 
   return (
     // WOS-346: LangTargetProvider is a client component with server children
