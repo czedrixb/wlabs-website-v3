@@ -1,0 +1,538 @@
+[
+  {
+    "route": "home",
+    "locale": "ko",
+    "formFactor": "mobile",
+    "url": "http://127.0.0.1:3100/ko",
+    "performance": {
+      "median": 97,
+      "min": 96,
+      "max": 98
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 1808.5483,
+      "min": 1808.0295,
+      "max": 1809.7783
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0.0013242899325559
+    },
+    "tbt": {
+      "median": 143.61985000000004,
+      "min": 73.5,
+      "max": 172.99999999999977
+    },
+    "fcp": {
+      "median": 1808.5483,
+      "min": 1808.0295,
+      "max": 1809.7783
+    },
+    "si": {
+      "median": 2347.5278650099517,
+      "min": 2205.938816624025,
+      "max": 2426.0411878050563
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 7
+    },
+    "transferBytes": {
+      "median": 988414,
+      "min": 988414,
+      "max": 988414
+    },
+    "meta": {
+      "buildId": "yQ_sQ43TpclDbs6d7WXJO",
+      "commit": "9cc9aa7be113e8cb6d2cffc89c897d47529fa6fd",
+      "dirty": true,
+      "timestamp": "2026-11-09T13:55:30.603Z"
+    }
+  },
+  {
+    "route": "home",
+    "locale": "ko",
+    "formFactor": "desktop",
+    "url": "http://127.0.0.1:3100/ko",
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 85,
+      "min": 85,
+      "max": 89
+    },
+    "lcp": {
+      "median": 448.9582,
+      "min": 407.8643,
+      "max": 450.0108
+    },
+    "cls": {
+      "median": 0.018950048357256034,
+      "min": 0.01839406933062097,
+      "max": 0.02074637563074844
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 2.5
+    },
+    "fcp": {
+      "median": 448.9582,
+      "min": 407.8643,
+      "max": 450.0108
+    },
+    "si": {
+      "median": 702.0915248160828,
+      "min": 690.512502376799,
+      "max": 737.2848018439452
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 1033726,
+      "min": 1033726,
+      "max": 1033726
+    },
+    "meta": {
+      "buildId": "yQ_sQ43TpclDbs6d7WXJO",
+      "commit": "9cc9aa7be113e8cb6d2cffc89c897d47529fa6fd",
+      "dirty": true,
+      "timestamp": "2026-11-09T13:56:33.447Z"
+    }
+  },
+  {
+    "route": "home",
+    "locale": "en",
+    "formFactor": "mobile",
+    "url": "http://127.0.0.1:3100/en",
+    "performance": {
+      "median": 98,
+      "min": 98,
+      "max": 98
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 89,
+      "max": 89
+    },
+    "lcp": {
+      "median": 1808.7873,
+      "min": 1808.3888,
+      "max": 1809.9744
+    },
+    "cls": {
+      "median": 0.018789584763643348,
+      "min": 0.018425915519113503,
+      "max": 0.025495768133509625
+    },
+    "tbt": {
+      "median": 64.5,
+      "min": 59,
+      "max": 83
+    },
+    "fcp": {
+      "median": 1808.7873,
+      "min": 1808.3888,
+      "max": 1809.9744
+    },
+    "si": {
+      "median": 2259.2962485201715,
+      "min": 1931.6285134329876,
+      "max": 2312.031478841219
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 5,
+      "max": 7
+    },
+    "transferBytes": {
+      "median": 840086,
+      "min": 840086,
+      "max": 840086
+    },
+    "meta": {
+      "buildId": "yQ_sQ43TpclDbs6d7WXJO",
+      "commit": "9cc9aa7be113e8cb6d2cffc89c897d47529fa6fd",
+      "dirty": true,
+      "timestamp": "2026-11-09T13:57:30.071Z"
+    }
+  },
+  {
+    "route": "home",
+    "locale": "en",
+    "formFactor": "desktop",
+    "url": "http://127.0.0.1:3100/en",
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 89,
+      "min": 85,
+      "max": 89
+    },
+    "lcp": {
+      "median": 449.3681,
+      "min": 408.9114,
+      "max": 450.0947
+    },
+    "cls": {
+      "median": 0.002265751960181258,
+      "min": 0.0015207366897044485,
+      "max": 0.002265751960181258
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcp": {
+      "median": 449.3681,
+      "min": 408.9114,
+      "max": 450.0947
+    },
+    "si": {
+      "median": 673.4059689656336,
+      "min": 637.9175738096485,
+      "max": 687.9091540296565
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 13
+    },
+    "transferBytes": {
+      "median": 883095,
+      "min": 883095,
+      "max": 883097
+    },
+    "meta": {
+      "buildId": "yQ_sQ43TpclDbs6d7WXJO",
+      "commit": "9cc9aa7be113e8cb6d2cffc89c897d47529fa6fd",
+      "dirty": true,
+      "timestamp": "2026-11-09T13:58:29.533Z"
+    }
+  },
+  {
+    "route": "company-team",
+    "locale": "ko",
+    "formFactor": "mobile",
+    "url": "http://127.0.0.1:3100/ko/company/team",
+    "performance": {
+      "median": 80,
+      "min": 75,
+      "max": 82
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 4751.8015,
+      "min": 4669.061100000001,
+      "max": 4901.755575000001
+    },
+    "cls": {
+      "median": 0.03007958448352392,
+      "min": 0.02952747449981536,
+      "max": 0.03008348150123141
+    },
+    "tbt": {
+      "median": 135,
+      "min": 109,
+      "max": 326.99999999999955
+    },
+    "fcp": {
+      "median": 1659.7293,
+      "min": 1657.9154,
+      "max": 1659.7681
+    },
+    "si": {
+      "median": 1665.136012346675,
+      "min": 1659.7293,
+      "max": 1823.2059652070702
+    },
+    "ttfb": {
+      "median": 5,
+      "min": 4,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 844908,
+      "min": 844908,
+      "max": 844908
+    },
+    "meta": {
+      "buildId": "yQ_sQ43TpclDbs6d7WXJO",
+      "commit": "9cc9aa7be113e8cb6d2cffc89c897d47529fa6fd",
+      "dirty": true,
+      "timestamp": "2026-11-09T13:59:15.154Z"
+    }
+  },
+  {
+    "route": "company-team",
+    "locale": "ko",
+    "formFactor": "desktop",
+    "url": "http://127.0.0.1:3100/ko/company/team",
+    "performance": {
+      "median": 98,
+      "min": 98,
+      "max": 98
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 1132.5941,
+      "min": 1049.0160249999997,
+      "max": 1172.7906749999995
+    },
+    "cls": {
+      "median": 0.0002569254365583542,
+      "min": 0.0002550302812973145,
+      "max": 0.0002780614410984596
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 4
+    },
+    "fcp": {
+      "median": 406.9789999999999,
+      "min": 406.8273,
+      "max": 409.20309999999995
+    },
+    "si": {
+      "median": 442.18383764415836,
+      "min": 409.20309999999995,
+      "max": 463.5769526792502
+    },
+    "ttfb": {
+      "median": 6,
+      "min": 5,
+      "max": 16
+    },
+    "transferBytes": {
+      "median": 881410,
+      "min": 881410,
+      "max": 881412
+    },
+    "meta": {
+      "buildId": "yQ_sQ43TpclDbs6d7WXJO",
+      "commit": "9cc9aa7be113e8cb6d2cffc89c897d47529fa6fd",
+      "dirty": true,
+      "timestamp": "2026-11-09T14:00:02.457Z"
+    }
+  },
+  {
+    "route": "company-team",
+    "locale": "en",
+    "formFactor": "mobile",
+    "url": "http://127.0.0.1:3100/en/company/team",
+    "performance": {
+      "median": 83,
+      "min": 82,
+      "max": 85
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 4298.549175,
+      "min": 4290.500475000001,
+      "max": 4540.392575
+    },
+    "cls": {
+      "median": 0.017016494898787694,
+      "min": 0.017016494898787694,
+      "max": 0.017016494898787694
+    },
+    "tbt": {
+      "median": 70.5,
+      "min": 32,
+      "max": 144
+    },
+    "fcp": {
+      "median": 1658.5037,
+      "min": 1656.8891,
+      "max": 1660.4663
+    },
+    "si": {
+      "median": 1658.5037,
+      "min": 1656.8891,
+      "max": 1738.9243013083246
+    },
+    "ttfb": {
+      "median": 4,
+      "min": 4,
+      "max": 6
+    },
+    "transferBytes": {
+      "median": 779657,
+      "min": 779657,
+      "max": 779663
+    },
+    "meta": {
+      "buildId": "yQ_sQ43TpclDbs6d7WXJO",
+      "commit": "9cc9aa7be113e8cb6d2cffc89c897d47529fa6fd",
+      "dirty": true,
+      "timestamp": "2026-11-09T14:00:47.236Z"
+    }
+  },
+  {
+    "route": "company-team",
+    "locale": "en",
+    "formFactor": "desktop",
+    "url": "http://127.0.0.1:3100/en/company/team",
+    "performance": {
+      "median": 98,
+      "min": 97,
+      "max": 98
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100
+    },
+    "accessibility": {
+      "median": 91,
+      "min": 91,
+      "max": 91
+    },
+    "lcp": {
+      "median": 1159.6595500000003,
+      "min": 1125.103125,
+      "max": 1200.8887500000005
+    },
+    "cls": {
+      "median": 0.0001236285782205664,
+      "min": 0.0001236285782205664,
+      "max": 0.0001236285782205664
+    },
+    "tbt": {
+      "median": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcp": {
+      "median": 407.47989999999993,
+      "min": 406.5422,
+      "max": 408.6475
+    },
+    "si": {
+      "median": 407.8922,
+      "min": 406.5422,
+      "max": 458.1933725827952
+    },
+    "ttfb": {
+      "median": 4,
+      "min": 4,
+      "max": 16
+    },
+    "transferBytes": {
+      "median": 827604,
+      "min": 827604,
+      "max": 827606
+    },
+    "meta": {
+      "buildId": "yQ_sQ43TpclDbs6d7WXJO",
+      "commit": "9cc9aa7be113e8cb6d2cffc89c897d47529fa6fd",
+      "dirty": true,
+      "timestamp": "2026-11-09T14:01:33.663Z"
+    }
+  }
+]

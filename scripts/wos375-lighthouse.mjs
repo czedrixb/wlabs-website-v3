@@ -45,6 +45,9 @@ const ONLY = new Set(argAll("--only"));
 // header comment for why they aren't literally shared: one is a Playwright
 // module, the other a plain Node script with no test-runner dependency).
 const ROUTES = [
+  // WOS-379: home is measured to prove the company/team watermark fix does not
+  // regress the other page that carries the same globe pseudo (.company-teaser).
+  { id: "home", path: (l) => `/${l}` },
   { id: "company-story", path: (l) => `/${l}/company/story` },
   { id: "company-team", path: (l) => `/${l}/company/team` },
   { id: "company-insights", path: (l) => `/${l}/company/insights` },
@@ -183,7 +186,7 @@ async function run() {
     ],
   });
 
-  const rawOutDir = "e2e/screenshots/wos375/lighthouse";
+  const rawOutDir = argValue("--raw-out") || "e2e/screenshots/wos375/lighthouse";
   const rows = [];
   try {
     for (const route of ROUTES) {

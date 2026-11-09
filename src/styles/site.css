@@ -2929,7 +2929,21 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
   transform:translateX(-50%)}
 @media (max-width:743.98px){
   .company-teaser::before{width:min(86%,300px);opacity:.17}
-  .team-panel::before{width:min(92%,420px);opacity:.15}
+  /* WOS-379: the globe is dropped here rather than resized. Blink records a
+     CSS mask image as an image paint on its originating element, so on phones
+     — where this pseudo lands 393px down, inside the first viewport, painting
+     379x379 — it became /company/team's LCP element instead of the roster
+     text. An image LCP that lands after FCP costs Lighthouse's Lantern
+     simulator its cheap text-collapse branch (it needs obsFCP === obsLCP AND
+     type 'text'), so it instead treats every request before LCP as
+     render-blocking and serialises ~840KB at 1.6Mbps: mobile LCP 4845ms on a
+     page that finishes painting at 1225ms. Measured alternatives that do NOT
+     work: inlining the mask as a data URI (still type 'image', gap 138ms —
+     the mask decodes after FCP), and preloading it (the collapse needs
+     'text', not a warmer cache). .company-teaser keeps its globe at every
+     width: on home it sits 7948px down, so it is never an LCP candidate.
+     Desktop keeps the globe on both — see wos379-team-lcp.spec.ts. */
+  .team-panel::before{display:none}
 }
 
 /* Story panel rhythm now lives in the `#company` section above (rail
