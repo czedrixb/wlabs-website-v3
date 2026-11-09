@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-import { BRANDS, BRAND_ORIGINS } from "../src/lib/site/brand";
+import { BRANDS, BRAND_ORIGINS, brandFromHost, isKnownBrandHost } from "../src/lib/site/brand";
 
 // WOS-374: wlabs.space already terminates at the same Node process as
 // wsoft.space and serves V3 today, but was missing from WLABS.hosts — so
@@ -51,6 +51,17 @@ test.describe("WOS-374: wlabs.space is a known W Labs host", () => {
     expect(BRANDS.wlabs.canonicalOrigin).toBe("https://wlabs.space");
     expect(BRANDS.wlabs.bareHost).toBe("wlabs.space");
   });
+
+  // WOS-378: this is the exact rule src/lib/site/brand.server.ts's siteOrigin
+  // constant applies to NEXT_PUBLIC_SERVER_URL's host at build time — pinned
+  // directly against the pure helpers so it holds without needing a server at
+  // all. production's NEXT_PUBLIC_SERVER_URL is https://wsoft.space; this is
+  // what proves the build-time canonical still lands on wlabs.space despite
+  // that.
+  test("a known W Labs host (wsoft.space) collapses onto the brand's canonical origin", () => {
+    expect(isKnownBrandHost("wsoft.space")).toBe(true);
+    expect(brandFromHost("wsoft.space").canonicalOrigin).toBe("https://wlabs.space");
+  });
 });
 
 test.describe("WOS-374: an admin write from wlabs.space no longer 403s", () => {
@@ -91,6 +102,13 @@ test.describe("WOS-374: an admin write from wlabs.space no longer 403s", () => {
   });
 });
 
+// WOS-378: brand/canonical no longer actually resolve from
+// x-forwarded-host (see brand.server.ts) — W Labs is the fixed build-time
+// brand and default, so this describe's x-forwarded-host header is now
+// inert rather than load-bearing. Kept (not deleted): it still pins that
+// wlabs.space, specifically, renders correctly end-to-end, and the identity
+// assertions below pass for the same reason the "unknown host" describe
+// does — W Labs is DEFAULT_BRAND.
 test.describe("WOS-374/377: wlabs.space resolves W Labs and canonicalizes onto itself", () => {
   test.use({ extraHTTPHeaders: { "x-forwarded-host": "wlabs.space" } });
 
@@ -104,15 +122,26 @@ test.describe("WOS-374/377: wlabs.space resolves W Labs and canonicalizes onto i
     await expect(legal).toContainText("387-87-03701");
   });
 
-  // WOS-377: this used to assert the opposite — that wlabs.space collapsed
-  // ONTO wsoft.space, the known-host collapse www.wsoft.space and
-  // uedu.wsoft.space still follow. Now that the apex belongs to a different
-  // product, collapsing onto it would hand every W Labs page a canonical URL
-  // that 404s, so wlabs.space canonicalizes onto itself.
-  test("canonical and og:url are https://wlabs.space", async ({ page }) => {
+  // WOS-378 SUPERSEDES this test's original shape. Canonical/og:url used to
+  // be resolved per-request from x-forwarded-host (the same `headers()` call
+  // that was silently defeating generateStaticParams on company/[panel] and
+  // legal/[doc] — see brand.server.ts). It's a build-time constant now
+  // (siteOrigin), so driving x-forwarded-host no longer has any effect on
+  // this output — asserted explicitly below rather than just removed. The
+  // live wlabs.space cross-check (what the baked origin equals in
+  // production) lives in e2e/wos374-wlabs-live.spec.ts (--project=wos374,
+  // post-deploy); here, baseURL IS the baked origin
+  // (playwright.config.ts's webServer sets NEXT_PUBLIC_SERVER_URL: baseURL).
+  test("canonical and og:url come from the baked origin, not the request host", async ({ page, baseURL }) => {
     await page.goto("/ko");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/wlabs\.space/);
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /^https:\/\/wlabs\.space/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`^${baseURL!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      new RegExp(`^${baseURL!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+    );
   });
 
   test("sitemap and robots emit https://wlabs.space", async ({ page }) => {
@@ -130,18 +159,36 @@ test.describe("WOS-374/377: wlabs.space resolves W Labs and canonicalizes onto i
 
 test.describe("WOS-374: the other brand hosts are unaffected", () => {
   // WOS-377: wsoft.space stays in WLABS.hosts deliberately (see brand.ts), so
-  // it is still a KNOWN host and still collapses onto the brand's canonical
-  // origin — that origin is just wlabs.space now rather than itself. In
-  // practice a request can no longer arrive on this host at all; the case is
-  // kept so the collapse is pinned if the apex is ever pointed back.
+  // it is still a KNOWN host and the pure helper still collapses it onto the
+  // brand's canonical origin — pinned above by the "a known W Labs host
+  // (wsoft.space) collapses..." test. In practice a request can no longer
+  // arrive on this host at all.
+  //
+  // WOS-378: the live render tree's canonical no longer varies by
+  // x-forwarded-host at all (it's the build-time siteOrigin — see the
+  // "canonical and og:url come from the baked origin" test above), so this
+  // used to be a live cross-check of the same collapse and is now redundant
+  // with the pure helper test. Kept only as a guard that wsoft.space still
+  // behaves like any other W Labs host end-to-end (no stray per-host branch
+  // reappears), not as a canonical-value assertion.
   test.describe("wsoft.space", () => {
     test.use({ extraHTTPHeaders: { "x-forwarded-host": "wsoft.space" } });
-    test("collapses onto the brand canonical origin, https://wlabs.space", async ({ page }) => {
+    test("still renders W Labs, canonical from the baked origin", async ({ page, baseURL }) => {
       await page.goto("/ko");
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/wlabs\.space/);
+      const logo = page.locator("footer img.logo-h");
+      await expect(logo).toHaveAttribute("alt", "W Labs");
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        new RegExp(`^${baseURL!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+      );
     });
   });
 
+  // Unaffected by WOS-378: ueducation.co.kr/uedu.wsoft.space are rewritten to
+  // the frozen Nuxt snapshot (public/legacy/, WOS-372) before next.config.ts
+  // ever lets the request reach this app's render tree — this asserts that
+  // snapshot's own static <link rel="canonical">, not anything
+  // brand.server.ts resolves.
   test.describe("uedu.wsoft.space", () => {
     test.use({ extraHTTPHeaders: { "x-forwarded-host": "uedu.wsoft.space" } });
     test("still canonicalizes onto ueducation.co.kr", async ({ page }) => {

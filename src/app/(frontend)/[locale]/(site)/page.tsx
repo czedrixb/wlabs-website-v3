@@ -4,7 +4,7 @@ import { resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { siteMetadata } from "@/lib/site/metadata";
 import { siteShare, siteShareCard } from "@/lib/site/share";
-import { getBrand } from "@/lib/site/brand.server";
+import { siteBrand } from "@/lib/site/brand.server";
 import { Hero } from "@/components/site/home/Hero";
 import { ProofBand } from "@/components/site/home/ProofBand";
 import { ProductsPreview } from "@/components/site/home/ProductsPreview";
@@ -36,7 +36,7 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: localeParam } = await params;
   const locale = resolveLocale(localeParam);
-  const brand = await getBrand();
+  const brand = siteBrand;
   return siteMetadata({
     locale,
     path: "/",

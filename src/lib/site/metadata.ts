@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
 import type { Bilingual } from "@/lib/site/content";
 import { ogImageUrl } from "@/lib/site/ogImage";
-import { getBrand, canonicalOrigin } from "@/lib/site/brand.server";
+import { siteBrand, siteOrigin } from "@/lib/site/brand.server";
 
 /** A real photo (a CMS post's banner or an AISEN cover) in place of the generated /og card. */
 type OgImageOverride = { url: string; width?: number; height?: number; alt?: string };
@@ -71,11 +71,12 @@ const OG_LOCALE: Record<Locale, string> = { ko: "ko_KR", en: "en_US" };
 // pair it doesn't own (that's the exact layout-vs-leaf-route canonical bug
 // WOS-334's siteMetadata comment already warns about).
 //
-// WOS-366: async — resolves the request's brand for siteName and the /og
-// card's wordmark/palette. Every one of this function's callers already
-// runs inside an async generateMetadata(), so this costs nothing at the call
-// site except an await (or, for the two spread call sites, wrapping the
-// call in parens — see (site)/layout.tsx and (blog)/layout.tsx).
+// WOS-366: resolves brand for siteName and the /og card's wordmark/palette.
+// Stays `async` (every caller already awaits/spreads this inside an async
+// generateMetadata()) even though nothing here awaits anymore — WOS-378
+// switched this from the per-request getBrand() to the build-time
+// siteBrand constant, since generateMetadata sits in the same render tree
+// that headers() was opting out of static generation.
 async function ogAndTwitter({
   locale,
   path,
@@ -86,7 +87,7 @@ async function ogAndTwitter({
   ogImage,
   share,
 }: Omit<Props, "path"> & { path?: string }): Promise<Pick<Metadata, "openGraph" | "twitter">> {
-  const brand = await getBrand();
+  const brand = siteBrand;
   const url = path !== undefined ? withLocale(path, locale) : undefined;
   // WOS-363: a bilingual `share` pair wins over the single-locale strings for
   // the card's text; without one, nothing changes and the undefined-means-
@@ -162,7 +163,7 @@ export async function siteOpenGraphDefaults({
   ogImage,
 }: Pick<Props, "locale" | "description" | "share" | "ogImage">): Promise<Metadata> {
   return {
-    metadataBase: new URL(await canonicalOrigin()),
+    metadataBase: new URL(siteOrigin),
     ...(await ogAndTwitter({ locale, description, share, ogImage })),
   };
 }
@@ -190,7 +191,7 @@ export async function siteMetadata({
   return {
     ...(title !== undefined ? { title } : {}),
     ...(description !== undefined ? { description } : {}),
-    metadataBase: new URL(await canonicalOrigin()),
+    metadataBase: new URL(siteOrigin),
     alternates: {
       canonical: withLocale(path, locale),
       languages:

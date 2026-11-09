@@ -7,7 +7,7 @@ import { siteMetadata } from "@/lib/site/metadata";
 import { dictionaryShare } from "@/lib/site/share";
 import { RAIL_ENTRIES } from "@/lib/site/content";
 import { getInsightEntries } from "@/lib/site/insightsIndex";
-import { getBrand } from "@/lib/site/brand.server";
+import { siteBrand } from "@/lib/site/brand.server";
 import { TeamGrid } from "@/components/site/company/TeamGrid";
 import { InsightsList, type InsightListItem } from "@/components/site/company/InsightsList";
 import { StoryTimeline } from "@/components/site/company/StoryTimeline";
@@ -43,16 +43,17 @@ const PANEL_META: Record<
 // Matches src/lib/cachedPosts.ts's own unstable_cache TTL — the insights
 // panel's posts can be up to 60s stale, same as the old /blog listing was.
 //
-// WOS-375: the comment this replaced claimed generateStaticParams below
-// prerenders all three panels — checked against an actual build
-// (.next/prerender-manifest.json) and that stopped being true once
-// SiteChrome started calling headers() for per-host brand resolution
-// (WOS-366): a headers() call anywhere in the render tree opts the whole
-// route group out of static generation, silently. All three panels are
-// `ƒ` (dynamic) in every build's own route table. Not force-dynamic here
-// regardless — doing so would be redundant, not a fix — logged as its own
-// follow-up ticket (docs/qa/WOS-375-findings.md's headline finding) rather
-// than addressed in this comment.
+// WOS-378: generateStaticParams below really does prerender all three
+// panels again — confirmed against .next/prerender-manifest.json. WOS-366's
+// SiteChrome calling headers() for per-host brand resolution had silently
+// defeated it (a headers() call anywhere in the render tree opts the whole
+// route group out of static generation); the story branch's own getBrand()
+// call below did too. Both now read the build-time siteBrand constant
+// instead (see brand.server.ts) — safe here because every UEducation-host
+// request is rewritten/redirected to the legacy snapshot before it ever
+// reaches this route (next.config.ts), so brand can only ever be W Labs in
+// production. Reintroducing headers()/getBrand() anywhere in this tree
+// silently re-breaks static generation — re-check the manifest if you do.
 export const revalidate = 60;
 
 export function generateStaticParams() {
@@ -128,7 +129,7 @@ export default async function CompanyPanelPage({ params }: Props) {
   // WOS-373: D-U-N-S / Science Exchange trust badges, W Labs brand only —
   // only fetched for the branch that renders them, same as insightItems
   // below being scoped to its own branch.
-  const brand = key === "story" ? await getBrand() : null;
+  const brand = key === "story" ? siteBrand : null;
 
   let insightItems: InsightListItem[] = [];
   if (key === "insights") {

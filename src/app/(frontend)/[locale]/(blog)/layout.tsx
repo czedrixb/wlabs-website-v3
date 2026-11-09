@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { isSupportedLocale, resolveLocale } from "@/lib/locale";
 import { siteOpenGraphDefaults } from "@/lib/site/metadata";
-import { getBrand } from "@/lib/site/brand.server";
+import { siteBrand } from "@/lib/site/brand.server";
 import type { Brand } from "@/lib/site/brand";
 import { SiteChrome } from "@/components/site/chrome/SiteChrome";
 import "@/styles/site.css";
@@ -15,8 +15,9 @@ import "@/styles/site.css";
 // WOS-342: the group now serves /insights/{slug} (the detail URL moved off
 // /blog/{slug}), so the fallback naming follows.
 //
-// WOS-366: a function of `brand` rather than a plain Record — it has to read
-// per-request.
+// WOS-366: a function of `brand` rather than a plain Record, since it varies
+// by brand (WOS-378: brand itself is now a build-time constant — see
+// brand.server.ts — not a per-request read).
 function blogMetadata(locale: Locale, brand: Brand): Metadata {
   return locale === "ko"
     ? { title: `${brand.name} 인사이트`, description: `${brand.name} 인사이트` }
@@ -31,7 +32,7 @@ function blogMetadata(locale: Locale, brand: Brand): Metadata {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: localeParam } = await params;
   const locale = resolveLocale(localeParam);
-  const brand = await getBrand();
+  const brand = siteBrand;
   const base = blogMetadata(locale, brand);
   // WOS-366: siteOpenGraphDefaults() is now async — spreading a Promise
   // type-checks to `{}` with no TS error, so this has to be

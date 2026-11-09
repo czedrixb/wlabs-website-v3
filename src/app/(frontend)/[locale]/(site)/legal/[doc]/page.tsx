@@ -6,7 +6,7 @@ import { siteT } from "@/lib/site/dictionary";
 import { siteMetadata } from "@/lib/site/metadata";
 import type { LegalDocId } from "@/lib/site/content";
 import { legalDocsFor } from "@/lib/site/legalDocs";
-import { getBrand } from "@/lib/site/brand.server";
+import { siteBrand } from "@/lib/site/brand.server";
 import { LegalDoc } from "@/components/site/legal/LegalDoc";
 
 type Props = { params: Promise<{ locale: string; doc: string }> };
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = resolveLocale(localeParam);
   if (!DOC_KEYS.includes(doc as LegalDocId)) return {};
   const key = doc as LegalDocId;
-  const brand = await getBrand();
+  const brand = siteBrand;
   const legalDoc = legalDocsFor(brand)[key];
   const title = locale === "en" ? legalDoc.title.en : legalDoc.title.ko;
   const lead = locale === "en" ? legalDoc.lead[0]!.en : legalDoc.lead[0]!.ko;
@@ -45,7 +45,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // `LEGAL` object plus the PIPA additions that file's header documents;
 // presentation is LegalDoc.tsx, ported from v3's renderLegal(). Static like
 // the rest of (site) — no revalidate, two documents, prerendered for both
-// locales.
+// locales. (WOS-378: that claim is true again — brand comes from the
+// build-time siteBrand constant, not getBrand()'s headers() read. Don't
+// swap this back to getBrand()/canonicalOrigin() without re-checking
+// .next/prerender-manifest.json; either one reintroduces the dynamic
+// rendering this ticket removed.)
 export default async function LegalDocPage({ params }: Props) {
   const { locale: localeParam, doc } = await params;
   const locale: Locale = resolveLocale(localeParam);
@@ -54,7 +58,7 @@ export default async function LegalDocPage({ params }: Props) {
   const siblingKey: LegalDocId = key === "privacy" ? "terms" : "privacy";
 
   const { chrome, legal } = siteT(locale);
-  const brand = await getBrand();
+  const brand = siteBrand;
   const docs = legalDocsFor(brand);
 
   return (

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { brandFromHost, isKnownBrandHost, normalizeHost, type Brand } from "@/lib/site/brand";
+import { siteUrl } from "@/lib/siteUrl";
 
 // WOS-366: resolves the request's brand server-side, before first paint —
 // the one thing the old Nuxt implementation got wrong (it switched brand
@@ -27,9 +28,25 @@ import { brandFromHost, isKnownBrandHost, normalizeHost, type Brand } from "@/li
 // the worst case — not a security boundary.
 //
 // cache() (React's per-request memoization, not Next's data cache) means
-// every caller — SiteChrome, each generateMetadata, sitemap.ts, robots.ts,
-// the contact route — can call getBrand()/canonicalOrigin() freely without
-// re-parsing headers or threading brand through props by hand.
+// every caller — the contact route, sitemap.ts, robots.ts — can call
+// getBrand()/canonicalOrigin() freely without re-parsing headers or
+// threading brand through props by hand.
+//
+// WOS-378: these two ARE NOT used by SiteChrome or any generateMetadata
+// anymore — a headers() call anywhere in a route's render tree opts the
+// whole route out of static generation, which is exactly what silently
+// defeated generateStaticParams on company/[panel] and legal/[doc]. Every
+// UEducation-host request is rewritten or redirected to the frozen Nuxt
+// snapshot in public/legacy/ before it ever reaches (site)/(blog)
+// (next.config.ts's beforeFiles rewrites + the uedu()-scoped redirects), and
+// all three W Labs hosts collapse onto the same canonicalOrigin — so inside
+// the render tree, getBrand()/canonicalOrigin() are a per-request
+// computation of a build-time constant. siteBrand/siteOrigin below compute
+// that constant once, synchronously, for the render tree + metadata to use
+// instead. Keep using getBrand()/canonicalOrigin() only where a UEducation
+// host genuinely still arrives (api/, admin — excluded from that catch-all
+// rewrite) or where the route is already dynamic for an unrelated reason
+// (sitemap.ts, robots.ts, rss.xml).
 
 export const requestHost = cache(async (): Promise<string> => {
   const h = await headers();
@@ -60,3 +77,21 @@ export const canonicalOrigin = cache(async (): Promise<string> => {
   // own Host header already carries it verbatim.
   return `${proto}://${host}`;
 });
+
+// WOS-378: build-time counterparts of getBrand()/canonicalOrigin(), evaluated
+// once against siteUrl.ts's build-inlined origin instead of per request —
+// same collapse-onto-canonical rule as canonicalOrigin() above, just applied
+// to a constant instead of a header. Plain consts, no cache()/headers()/
+// await: safe to import from a static render tree without opting it out of
+// prerendering.
+const SITE_HOST = normalizeHost(new URL(siteUrl).host);
+
+/** The brand the production render tree always serves — see this file's
+ * header comment for why this is a constant rather than per-request. */
+export const siteBrand: Brand = brandFromHost(SITE_HOST);
+
+/** The canonical origin the render tree + metadata should advertise.
+ * Collapses onto the brand's canonical origin for a known host (production);
+ * falls back to siteUrl verbatim otherwise (local dev, Playwright's
+ * 127.0.0.1:PORT, a Vercel preview). */
+export const siteOrigin: string = isKnownBrandHost(SITE_HOST) ? siteBrand.canonicalOrigin : siteUrl;

@@ -75,6 +75,64 @@ measurement pass, and interact with the pending single-product direction
 (v3 vs wsoft.space). Recommend a follow-up ticket scoped to this specifically;
 this audit's job was to quantify and surface it, which the table above does.
 
+### Resolved — WOS-378
+
+Fixed by resolving brand/canonical origin at **build time** instead of per
+request: `src/lib/site/brand.server.ts` gained `siteBrand`/`siteOrigin`,
+synchronous constants derived from `NEXT_PUBLIC_SERVER_URL` (reusing the same
+known-host-collapse rule `canonicalOrigin()` already applied per request).
+`SiteChrome`, every `generateMetadata`, and both page files now read these
+instead of calling `getBrand()`/`canonicalOrigin()` — no more `headers()` in
+the render tree. This works because the V3 render tree is already
+single-brand in production: `next.config.ts` rewrites/redirects every
+UEducation-host request to the frozen `public/legacy/` snapshot before it
+reaches `(site)`/`(blog)` (WOS-372), and all three W Labs hosts collapse onto
+one canonical origin — so the per-request brand lookup was always computing a
+build-time constant. `getBrand()`/`canonicalOrigin()` stay as they were for
+the surfaces that still need a real per-request host: `/api/contact`,
+`/api/legacy-contact`, `sitemap.ts`, `robots.ts`, `rss.xml`.
+
+**Result:** all 10 in-scope routes (`/{ko,en}/company/{story,team,insights}`,
+`/{ko,en}/legal/{privacy,terms}`) are now listed static (`●`) in
+`.next/prerender-manifest.json`, confirmed on a clean `next build --webpack`.
+Multi-brand host resolution re-verified green
+(`wos366-domain-brand.spec.ts` + `wos372-uedu-rollback.spec.ts` +
+`wos374-wlabs-host.spec.ts`, 28/28 — the latter's canonical/og:url assertions
+were rewritten to check the baked origin instead of `x-forwarded-host`, since
+that's now genuinely build-time).
+
+**Lighthouse before/after** (same methodology, `docs/qa/wos375/wos378-after/`):
+legal-privacy/terms and company-story were already near the ceiling and stay
+there. **company-team (4849→4845ms) and company-insights (6310→6319ms)
+mobile LCP did not move** — prerendering removes per-request server-render
+work, but neither page was actually bottlenecked on that. Confirmed via the
+raw Lighthouse trace for company-team: the LCP element is a text node (the
+roster panel body), main-thread work is 6.9s under 4x throttle with 3.0s of
+it in `Style & Layout`, and the long tasks are attributed to the page's own
+script, not image loading or data fetching — i.e. **client-side layout cost**,
+unrelated to render strategy. (A contained attempt — serving the 22 team
+photos as plain `<img>` instead of through `next/image`, since they're already
+128×128 pre-sized for their 64×64 box — was measured and reverted: it moved
+nothing and would have broken `next-image.spec.ts`'s existing WOS-334
+regression lock for no benefit.) company-insights' flat LCP is consistent with
+this audit's own C02 finding (background-image LCP discovery) rather than
+anything WOS-378 touches. **Recommend a follow-up ticket** for company-team's
+Style & Layout cost specifically (`Masthead`'s `parkAboveFooter()` is the
+likely suspect, given it's the one piece of client script that measures
+layout against every page) — out of scope here per the ticket's own AC #3
+wording ("measurably improve", not "resolve").
+
+Two Playwright failures surfaced during the full regression re-run and are
+**pre-existing, unrelated to this fix** (confirmed via git history, not
+caused by this branch): `e2e/uedu-logo-aspect.spec.ts` (×4) asserts V3-render
+UEducation branding that WOS-372 (2026-11-05) made unreachable — the file
+predates that rollback by 3 days and was never updated, the same gap
+`wos366-domain-brand.spec.ts`'s header comment already documents having fixed
+for itself; and `e2e/site-home.spec.ts`'s "+15 overflow chip" assertion is an
+off-by-one baked into WOS-341's own roster-update commit (the roster is 22
+members, not 21). Flagged here rather than silently fixed, since both predate
+this ticket.
+
 ## CWV findings
 
 | ID | Area | Locale/device | Severity | Description | Disposition |
