@@ -253,6 +253,11 @@ footer{border-top:1px solid var(--line);padding-block:var(--s5) var(--s4);backgr
 .foot-social~.foot-legal{margin-top:var(--s3)}
 .foot-legal{margin-top:var(--s6);padding-top:var(--s3);border-top:1px solid var(--line);display:grid;gap:var(--s2);font-size:13px;color:var(--muted);line-height:1.6}
 .foot-biz{display:grid;gap:4px}
+/* WOS-380: the legal line's D-U-N-S token now links to the W Labs D&B
+   profile (Footer.tsx's linkDuns()) — needs its own underline since the
+   global `a{text-decoration:none}` would otherwise render it as plain text. */
+.duns-link{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.duns-link:hover{color:var(--teal)}
 .foot-meta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 /* WOS-373: D-U-N-S / Science Exchange trust badges (TrustBadges.tsx). The
    footer variant sits between .foot-social and .foot-legal, same slot

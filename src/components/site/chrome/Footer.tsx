@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { brandizeText, type Brand } from "@/lib/site/brand";
+import { DUNS_PROFILE_URL } from "@/lib/site/duns";
 import { TrustBadges } from "./TrustBadges";
 
 type Props = { locale: Locale; brand: Brand };
@@ -18,6 +20,34 @@ type Props = { locale: Locale; brand: Brand };
 function dropCeoIfUnknown(brand: Brand, legal1: string): string {
   if (brand.ceo) return legal1;
   return legal1.replace(/\s*·\s*(대표|CEO)\s.*$/, "");
+}
+
+// WOS-380: the legal line's D-U-N-S token now links to the W Labs D&B
+// profile. Split at render time rather than restructuring the dictionary
+// key — same reasoning as dropCeoIfUnknown above — so legalAddr stays a
+// plain string for the manifest, and UEducation renders it untouched (it
+// has no D&B profile of its own).
+const DUNS_TOKEN_RE = /D-U-N-S®\s*\d{9}/;
+
+function linkDuns(brand: Brand, legalAddr: string, label: string): ReactNode {
+  if (brand.id !== "wlabs") return legalAddr;
+  const m = DUNS_TOKEN_RE.exec(legalAddr);
+  if (!m) return legalAddr; // string shape changed — degrade to plain text
+  return (
+    <>
+      {legalAddr.slice(0, m.index)}
+      <a
+        className="duns-link"
+        href={DUNS_PROFILE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={label}
+      >
+        {m[0]}
+      </a>
+      {legalAddr.slice(m.index + m[0].length)}
+    </>
+  );
 }
 
 // The inquiry/partnership/newsletter links carry `data-contact`, so with JS
@@ -132,7 +162,7 @@ export function Footer({ locale, brand }: Props) {
         <div className="foot-legal">
           <div className="foot-biz">
             <span>{dropCeoIfUnknown(brand, brandizeText(brand, s.legal1))}</span>
-            <span>{brandizeText(brand, s.legalAddr)}</span>
+            <span>{linkDuns(brand, brandizeText(brand, s.legalAddr), s.dunsNumberLinkLabel)}</span>
             <span>{s.legal2}</span>
           </div>
           <div className="foot-meta">

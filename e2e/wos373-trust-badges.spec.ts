@@ -7,7 +7,10 @@ import { test, expect } from "@playwright/test";
 
 const SCIENCE_EXCHANGE_SUPPLIER_URL =
   "https://app.scienceexchange.com/s/account/001PK00000jaFORYA2/w-labs-inc";
-const DUNS_LOOKUP_URL = "https://www.dunsregistered.com/";
+// WOS-380: the dunsregistered.com lookup-site fallback was retired in favor
+// of W Labs' real D&B Business Directory profile.
+const DUNS_PROFILE_URL =
+  "https://www.dnb.com/business-directory/company-profiles/w-labs-inc.c59e8b79321e7bd96e45de88efc12a57";
 
 async function assertBadgeLink(badge: import("@playwright/test").Locator, href: string) {
   await expect(badge).toHaveAttribute("href", href);
@@ -29,7 +32,7 @@ test.describe("WOS-373: footer trust badges", () => {
       const row = page.locator("footer .trust-badges");
       await expect(row.locator("a")).toHaveCount(2);
       await assertBadgeLink(row.locator(`a[href="${SCIENCE_EXCHANGE_SUPPLIER_URL}"]`), SCIENCE_EXCHANGE_SUPPLIER_URL);
-      await assertBadgeLink(row.locator(`a[href="${DUNS_LOOKUP_URL}"]`), DUNS_LOOKUP_URL);
+      await assertBadgeLink(row.locator(`a[href="${DUNS_PROFILE_URL}"]`), DUNS_PROFILE_URL);
     });
   }
 
@@ -80,7 +83,7 @@ test.describe("WOS-373: Company/story panel trust badges", () => {
       const row = page.locator(".trust-badges-panel");
       await expect(row.locator("a")).toHaveCount(2);
       await assertBadgeLink(row.locator(`a[href="${SCIENCE_EXCHANGE_SUPPLIER_URL}"]`), SCIENCE_EXCHANGE_SUPPLIER_URL);
-      await assertBadgeLink(row.locator(`a[href="${DUNS_LOOKUP_URL}"]`), DUNS_LOOKUP_URL);
+      await assertBadgeLink(row.locator(`a[href="${DUNS_PROFILE_URL}"]`), DUNS_PROFILE_URL);
     });
   }
 

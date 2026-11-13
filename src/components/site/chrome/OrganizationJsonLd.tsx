@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/locale";
 import type { Brand } from "@/lib/site/brand";
+import { DUNS_NUMBER } from "@/lib/site/duns";
 
 type Props = { locale: Locale; description: string; brand: Brand; origin: string };
 
@@ -34,7 +35,7 @@ export function OrganizationJsonLd({ locale, description, brand, origin }: Props
     description,
     inLanguage: locale,
     ...(brand.id === "wlabs"
-      ? { identifier: { "@type": "PropertyValue", propertyID: "D-U-N-S", value: "696568010" } }
+      ? { identifier: { "@type": "PropertyValue", propertyID: "D-U-N-S", value: DUNS_NUMBER } }
       : {}),
     ...(sameAs.length ? { sameAs } : {}),
   };

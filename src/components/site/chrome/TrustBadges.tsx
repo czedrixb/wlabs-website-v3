@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { SiteStrings } from "@/lib/site/dictionary";
+import { DUNS_PROFILE_URL } from "@/lib/site/duns";
 
 type Props = { s: SiteStrings["chrome"]; variant: "footer" | "panel" };
 
@@ -15,12 +16,9 @@ type Props = { s: SiteStrings["chrome"]; variant: "footer" | "panel" };
 const SCIENCE_EXCHANGE_SUPPLIER_URL =
   "https://app.scienceexchange.com/s/account/001PK00000jaFORYA2/w-labs-inc";
 
-// v2 shipped this same lookup-site link (WS-1125); the ticket's requested
-// profiles.dunsregistered.com deep link still returns "Secure Profile …
-// currently unavailable" as of 2026-11-05 (re-checked) — swap this constant
-// when a working profile URL is confirmed.
-const DUNS_LOOKUP_URL = "https://www.dunsregistered.com/";
-
+// WOS-380: v2/WOS-373's dunsregistered.com lookup-site fallback is retired
+// now that W Labs Inc. has a public D&B Business Directory profile —
+// DUNS_PROFILE_URL (src/lib/site/duns.ts) points there instead.
 export function TrustBadges({ s, variant }: Props) {
   return (
     <div className={`trust-badges trust-badges-${variant}`} aria-label={s.trustBadgesLabel}>
@@ -37,7 +35,7 @@ export function TrustBadges({ s, variant }: Props) {
           height={89}
         />
       </a>
-      <a href={DUNS_LOOKUP_URL} target="_blank" rel="noopener noreferrer" aria-label={s.dunsBadgeAlt}>
+      <a href={DUNS_PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={s.dunsBadgeAlt}>
         <Image src="/site/img/duns-badge.png" alt={s.dunsBadgeAlt} width={108} height={89} />
       </a>
     </div>
