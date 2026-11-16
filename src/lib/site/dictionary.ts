@@ -2,6 +2,7 @@ import type { Locale } from "@/lib/locale";
 import { V3_STRINGS } from "./dictionary.generated";
 import { V3_CONTENT } from "./content.generated";
 import { TEAM } from "./content";
+import { DUNS_NUMBER } from "./duns";
 
 // The site chrome + Home dictionary — extends the STRINGS/t(locale) pattern
 // already used for the blog (src/lib/strings.ts) with namespaces matching
@@ -119,10 +120,18 @@ function build(locale: Locale) {
       // v3 never had this affordance — so these are hand-authored literals,
       // same convention as STORY_ARIA_LABEL and insights.langToKo above.
       trustBadgesLabel: locale === "ko" ? "인증 및 신뢰 배지" : "Certifications & trust badges",
+      // WOS-380: the badge and the footer legal-line number both now open
+      // the W Labs D&B Business Directory profile — dunsBadgeAlt reworded
+      // from the retired "D&B lookup page" fallback, and dunsNumberLinkLabel
+      // added for the new legal-line anchor (Footer.tsx's linkDuns()).
       dunsBadgeAlt:
         locale === "ko"
-          ? "D-U-N-S® Registered 배지 — 새 탭에서 D&B 조회 페이지 열기"
-          : "D-U-N-S® Registered badge — opens the D&B lookup page in a new tab",
+          ? "D-U-N-S® Registered 배지 — 새 탭에서 W Labs D&B 프로필 열기"
+          : "D-U-N-S® Registered badge — opens W Labs' D&B profile in a new tab",
+      dunsNumberLinkLabel:
+        locale === "ko"
+          ? `D-U-N-S® ${DUNS_NUMBER} — 새 탭에서 W Labs D&B 프로필 열기`
+          : `D-U-N-S® ${DUNS_NUMBER} — opens W Labs' D&B profile in a new tab`,
       seBadgeAlt:
         locale === "ko"
           ? "Science Exchange Verified Supplier 배지 — 새 탭에서 W Labs 공급업체 페이지 열기"
