@@ -7,6 +7,7 @@ import { siteShare, siteShareCard } from "@/lib/site/share";
 import { siteBrand } from "@/lib/site/brand.server";
 import { Hero } from "@/components/site/home/Hero";
 import { ProofBand } from "@/components/site/home/ProofBand";
+import { TrustStrip } from "@/components/site/home/TrustStrip";
 import { ProductsPreview } from "@/components/site/home/ProductsPreview";
 import { Field } from "@/components/site/modules/Field";
 import { Band } from "@/components/site/modules/Band";
@@ -61,7 +62,13 @@ export default async function HomePage({ params }: Props) {
     <>
       <Hero locale={locale} s={s.home} pool={snippetPool} />
       <Field dark>
-        <ProofBand s={s.proof} />
+        <ProofBand s={s.proof}>
+          {/* WOS-381: the "Trusted and verified" strip — W Labs brand only
+              (the badges identify W Labs Inc. specifically), same gate as
+              Footer's TrustBadges. siteBrand is the build-time constant, so
+              this stays WOS-378-static-prerender-safe. */}
+          {siteBrand.id === "wlabs" && <TrustStrip locale={locale} s={s.proof} />}
+        </ProofBand>
       </Field>
       <Band locale={locale} s={s.band} />
       <ProductsPreview locale={locale} s={s.home} />

@@ -23,6 +23,7 @@ test.describe("site shell: routes", () => {
     "/ko/work/cases",
     "/ko/company/story",
     "/ko/company/team",
+    "/ko/company/certifications",
     "/ko/company/insights",
     "/ko/products/skinarch",
     "/ko/projects/yumtrack",

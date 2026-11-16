@@ -8,13 +8,14 @@ import { test, expect } from "@playwright/test";
 test.describe("WOS-375 company panel metadata (S01)", () => {
   // The duplicate-metadata defect: all three panels shared company.coH1 /
   // company.coLead2. Each panel now has its own title/description.
-  test("story/team/insights carry distinct titles, not company.coH1 repeated", async ({ page }) => {
+  test("story/team/certifications/insights carry distinct titles, not company.coH1 repeated", async ({ page }) => {
     const titles: string[] = [];
-    for (const panel of ["story", "team", "insights"]) {
+    // WOS-381 added the certifications panel — held to the same rule.
+    for (const panel of ["story", "team", "certifications", "insights"]) {
       await page.goto(`/ko/company/${panel}`);
       titles.push(await page.title());
     }
-    expect(new Set(titles).size, "all three panel titles differ").toBe(3);
+    expect(new Set(titles).size, "all four panel titles differ").toBe(4);
   });
 
   test("story panel title is its own storyH2, not the shared coH1", async ({ page }) => {

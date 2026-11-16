@@ -1,6 +1,7 @@
 import { V3_STRINGS } from "./dictionary.generated";
 import { listAisenPosts, type AisenPostCard } from "@/lib/aisen";
 import { insightPath } from "@/lib/site/insightPath";
+import { REGISTRATIONS, CERTIFICATES } from "./certifications";
 import {
   CHIP_TIPS,
   PROJECTS,
@@ -27,7 +28,16 @@ import {
 // — they used to follow the footer to /company, back when those pages
 // didn't exist).
 
-export type SearchKind = "project" | "product" | "service" | "team" | "story" | "insight" | "term" | "page";
+export type SearchKind =
+  | "project"
+  | "product"
+  | "service"
+  | "team"
+  | "story"
+  | "insight"
+  | "cert" // WOS-381: certifications (v3 db24915's own KIND addition)
+  | "term"
+  | "page";
 
 export type SearchIndexEntry = {
   kind: SearchKind;
@@ -162,6 +172,30 @@ export async function buildSearchIndex(): Promise<SearchIndexEntry[]> {
       body: { ko: en.excerpt ?? "", en: en.excerpt ?? "" },
       href: insightPath(en.slug),
       hrefByLocale: { ko: `/en${insightPath(en.slug)}`, en: `/en${insightPath(en.slug)}` },
+    });
+  }
+
+  // WOS-381: certifications — the registrations by issuer name, the
+  // certificates by English and Korean name (v3 db24915's own index rows;
+  // the Korean name rides in the body too so a Korean query matches even
+  // while the descriptions stay English pending translation).
+  for (const r of REGISTRATIONS) {
+    entries.push({
+      kind: "cert",
+      title: { en: r.searchTitle, ko: r.searchTitle },
+      body: r.body,
+      href: "/company/certifications",
+    });
+  }
+  for (const c of CERTIFICATES) {
+    entries.push({
+      kind: "cert",
+      title: { en: c.name, ko: c.koName },
+      body: {
+        en: `${c.body.en} ${c.koName}`,
+        ko: `${c.body.ko} ${c.koName}`,
+      },
+      href: "/company/certifications",
     });
   }
 

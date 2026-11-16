@@ -18,7 +18,8 @@ import path from "node:path";
 // `next build` in this working directory (true for any real CI run and for
 // the local `pnpm build && pnpm start` the default webServer already does).
 
-const PANELS = ["story", "team", "insights"] as const;
+// WOS-381 added the certifications panel — it must prerender like the rest.
+const PANELS = ["story", "team", "certifications", "insights"] as const;
 const DOCS = ["privacy", "terms"] as const;
 const LOCALES = ["ko", "en"] as const;
 

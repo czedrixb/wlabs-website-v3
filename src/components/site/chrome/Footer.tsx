@@ -93,6 +93,8 @@ export function Footer({ locale, brand }: Props) {
             </h4>
             <Link href={withLocale("/company/story", locale)}>{s.story}</Link>
             <Link href={withLocale("/company/team", locale)}>{s.team}</Link>
+            {/* WOS-381: Certifications between Team and Insights (MVP-694). */}
+            <Link href={withLocale("/company/certifications", locale)}>{s.certs}</Link>
             <Link href={withLocale("/company/insights", locale)}>{s.insights}</Link>
           </div>
           <div>

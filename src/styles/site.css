@@ -179,6 +179,33 @@ main{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){.proof .ok i{transform:none;opacity:1;transition:none}}
 .proof-foot{margin-top:var(--s2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .proof-foot a{color:var(--cyan)}
+/* trust strip under the proof band (WOS-381 / MVP-694): issuer badges sit on
+   white plates so they keep their own colours on the navy, as the issuers
+   ask. Ported from v3 db24915 with one rename — its badge-pair container is
+   .trust-plates here, because this port's footer/panel TrustBadges (WOS-373)
+   already owns .trust-badges with a flex layout that would fight these
+   rules. */
+.trust-strip{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid rgba(255,255,255,.08);display:grid;gap:var(--s3);align-items:center}
+.trust-copy{display:grid;gap:10px;justify-items:start;max-width:560px}
+.trust-copy h3{margin:4px 0 0;font:700 clamp(20px,5vw,24px)/1.3 var(--display);letter-spacing:-.01em;color:#fff}
+.trust-copy p{margin:0;font-size:14.5px;line-height:1.65;color:var(--on-navy-muted)}
+/* the pair takes the whole row on a phone and half the strip from 744 up.
+   The plates scale; the seals do not. Both are drawn at the D-U-N-S file's
+   own width (118px) -- D&B serves that seal at 118x97 and nothing larger, so
+   any bigger and it goes soft -- and the Science Exchange vector takes the
+   same width so the pair reads as one size. Swap in an original D&B file to
+   let them grow. */
+.trust-plates{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.trust-badge{display:grid;place-items:center;aspect-ratio:6/5;border-radius:16px;background:#fff;transition:transform .25s var(--ease)}
+a.trust-badge:hover{transform:translateY(-2px)}
+.trust-badge img{width:118px;max-width:72%;height:auto}
+.trust-link{color:var(--cyan);font-size:14px;font-weight:600;white-space:nowrap}
+@media (min-width:744px){
+  .trust-strip{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--s4)}
+  .trust-plates{gap:20px}
+  /* wide plates, so a 97px seal does not float in a tall white field */
+  .trust-badge{aspect-ratio:16/9}
+}
 
 /* service list */
 .svc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -553,6 +580,44 @@ ol.timeline p{font-size:15px;color:var(--ink-2);line-height:1.65}
 .ins-empty h3{position:relative;margin:0 0 8px;font-size:20px}
 .ins-empty p{position:relative;margin:0 auto var(--s2);max-width:56ch;color:var(--ink-2);font-size:15px;line-height:1.65}
 .ins-empty .btn{position:relative}
+
+/* certifications (WOS-381 / MVP-694) — ported from v3 db24915. One
+   deliberate divergence: v3's figure.card.cert is a flat #fff card, but this
+   port's .card carries the WOS-337 glass-panel treatment (gradient ground,
+   --pane-rest, hover lift) — intended, so no backgrounds are re-set here. */
+.cert-h{font:600 var(--fs-eyebrow)/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--s2)}
+.cert-grid{display:grid;gap:var(--s2);margin-bottom:var(--s4)}
+/* registrations: one panel of tiles, as the Inquiry page's project grid.
+   The dividers are the grid's 1px gap with the panel colour behind it, so
+   every line holds at one column or two; the tiles are opaque for it. */
+.cert-reg{display:grid;gap:1px;margin-bottom:var(--s4);border-radius:var(--r-l);overflow:hidden;
+  background:rgba(24,39,49,.12);box-shadow:var(--pane-rest)}
+.cert-reg-tile{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:20px;
+  padding:48px 20px 24px;color:inherit;background:linear-gradient(180deg,#FBFCFE,#EFF4F8);transition:background .25s var(--ease)}
+.cert-reg-tile:hover{background:linear-gradient(180deg,#FFFFFF,#F3F7FA)}
+.cert-reg-cat{position:absolute;top:0;left:0;margin:0;display:inline-flex;align-items:center;min-height:24px;padding:0 10px;
+  background:var(--cream-3);border-radius:0 0 var(--r-m) 0;
+  font:700 10px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+html:lang(ko) .cert-reg-cat{letter-spacing:0}
+.badge-plate{display:grid;place-items:center;width:112px;height:96px;border-radius:var(--r-m);background:#fff;border:1px solid var(--line)}
+.badge-plate img{width:84px;height:auto}   /* one width for both seals, under the D-U-N-S file's 118px */
+.cert-reg-tile h4,.cert h4{font:700 18px/1.3 var(--display);margin:0 0 6px;color:var(--ink)}
+.cert-reg-tile p,.cert p{font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0 0 8px}
+@media (max-width:479.98px){.cert-reg-tile{grid-template-columns:1fr;align-items:start}}
+.cert{margin:0;align-items:start}
+.cert-thumb{display:block;width:100%;max-width:220px;padding:0;border:1px solid var(--line);border-radius:var(--r-m);background:#fff;overflow:hidden;cursor:zoom-in}
+.cert-thumb img{display:block;width:100%;height:auto;transition:transform .3s var(--ease)}
+.cert-thumb:hover img{transform:scale(1.03)}
+.cert-ko{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.cert-facts{display:grid;gap:4px;margin:0;font-size:13.5px}
+.cert-facts div{display:flex;gap:8px}
+.cert-facts dt{min-width:84px;color:var(--muted)}
+.cert-facts dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+@media (min-width:744px){
+  .cert-reg,.cert-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cert{grid-template-columns:minmax(120px,40%) 1fr;gap:20px}
+}
+@media (prefers-reduced-motion:reduce){.cert-thumb img{transition:none}}
 
 /* The v3 design repo's shipped index.html sets WIRE_DEFAULT=true, so the
    checked-in copy actually renders in monochrome content-review mode by
@@ -2032,6 +2097,16 @@ html:lang(ko) .sp-faq2-item b{font-family:var(--body);word-break:keep-all}
   .seg button,.seg a{min-height:34px;padding:0 12px;font-size:13px}
 
   #company .sp-rail-tabs{padding-block:6px}
+  /* WOS-381: the Company row is four tabs now (Certifications landed
+     between Team and Insights) and at 12px padding they ran a few px past
+     a 390 phone, pushing the page wide. Closer to v3's own phone figures
+     (0 10px / 12px) for this one row — the 34px target height stays — and
+     the navrow becomes the scroll container .seg .wrap already is when it
+     stands alone (its max-width:none opt-out above defeats that here), so
+     a narrower phone scrolls the row instead of the page. */
+  #company .sp-rail-tabs .seg a{padding:0 10px;font-size:12px}
+  #company .sp-rail-tabs .sp-rail-navrow{overflow-x:auto;scrollbar-width:none}
+  #company .sp-rail-tabs .sp-rail-navrow::-webkit-scrollbar{display:none}
   #company .sp-rail-band{border-radius:22px}
   .sp-rail .sp-rail-filters{padding:6px var(--s1);gap:6px}
   .sp-rail .sp-rail-pill{min-height:30px;padding:0 10px;gap:5px;font-size:12px}

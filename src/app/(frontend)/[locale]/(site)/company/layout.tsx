@@ -20,6 +20,8 @@ export default async function CompanyLayout({ children, params }: Props) {
   const items = [
     { key: "story", href: withLocale("/company/story", locale), label: chrome.story },
     { key: "team", href: withLocale("/company/team", locale), label: chrome.team },
+    // WOS-381: Certifications sits between Team and Insights (MVP-694).
+    { key: "certifications", href: withLocale("/company/certifications", locale), label: chrome.certs },
     { key: "insights", href: withLocale("/company/insights", locale), label: chrome.insights },
   ];
 

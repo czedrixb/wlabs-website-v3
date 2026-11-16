@@ -136,6 +136,12 @@ function build(locale: Locale) {
         locale === "ko"
           ? "Science Exchange Verified Supplier 배지 — 새 탭에서 W Labs 공급업체 페이지 열기"
           : "Science Exchange Verified Supplier badge — opens W Labs' supplier page in a new tab",
+      // WOS-381: Company › Certifications nav entries (tab, header dropdown,
+      // footer). English in both locales until Joseph's translator returns
+      // the copy — v3 db24915 ships them the same way (its KO slots hold
+      // English), so there is no Korean source to harvest yet.
+      certs: "Certifications",
+      subCerts: "Registrations and certificates",
     },
     home: {
       ...v3.home,
@@ -169,6 +175,15 @@ function build(locale: Locale) {
       // own proof2 string, used verbatim in both languages (the year lives
       // in the <b data-count> above it, not in this sentence).
       stat2: v3.proof.stat2Template,
+      // WOS-381: the "Trusted and verified" trust strip appended to the dark
+      // proof band (TrustStrip.tsx). Literals from v3 db24915's string table,
+      // English in both locales until the translation returns — same deal as
+      // chrome.certs above.
+      trustEyebrow: "Trusted and verified",
+      trustH: "Proof that doesn’t rest on our word.",
+      trustP:
+        "Most teams meet W Labs for the first time, so independent bodies have done the checking for them. Science Exchange has vetted us as a supplier research organisations can contract through, and Dun & Bradstreet has verified our business registration, which shortens the vendor onboarding a procurement team would otherwise start from scratch. In Korea, our R&D centre is government-recognised and we are a certified venture enterprise.",
+      trustLink: "See certifications",
     },
     band: {
       ...v3.band,
@@ -214,6 +229,22 @@ function build(locale: Locale) {
       // the affordance, so there's no source key to harvest.
       langToKo: "한국어로 보기",
       langToEn: "View in English",
+    },
+    // WOS-381: the Company › Certifications panel's chrome strings
+    // (CertificationsPanel/CertGrid). The registration/certificate data
+    // itself lives in certifications.ts (duns.ts convention). English in
+    // both locales until the translation returns, except lightboxClose —
+    // the insights lightbox's existing label reused (same .lbox dialog).
+    certifications: {
+      certH2: "Checked by someone other than us.",
+      certLead:
+        "The registrations and certificates W Labs holds today, each with who issued it and how long it is valid.",
+      regH: "Registrations",
+      certH: "Certificates",
+      no: "No.",
+      issued: "Issued",
+      valid: "Valid until",
+      lightboxClose: v3.insights.lightboxClose,
     },
     // WOS-334: the /contact form. rcNote is the one markup-bearing string
     // in this slice — see parseRcNote above.
@@ -274,12 +305,20 @@ function build(locale: Locale) {
     // SearchClient gets one flat strings slice.
     search: {
       ...v3.search,
-      kinds: Object.fromEntries(
-        Object.entries(V3_CONTENT.searchKinds).map(([kind, [en, ko]]) => [
-          kind,
-          locale === "en" ? en : ko,
-        ]),
-      ) as Record<keyof typeof V3_CONTENT.searchKinds, string>,
+      kinds: {
+        ...(Object.fromEntries(
+          Object.entries(V3_CONTENT.searchKinds).map(([kind, [en, ko]]) => [
+            kind,
+            locale === "en" ? en : ko,
+          ]),
+        ) as Record<keyof typeof V3_CONTENT.searchKinds, string>),
+        // WOS-381: the certifications result group. v3 db24915 adds it to
+        // its KIND table as ['Certifications','Certifications'] — English in
+        // both locales by design — but content.generated.ts predates that
+        // commit and is a harvest artifact ("do not hand-edit"), so the key
+        // is composed here instead.
+        cert: "Certifications",
+      },
     },
     // WOS-336: the #sheet contact slide-over. Its form reuses the /contact
     // form's field labels, validation and status strings verbatim (v3's own
