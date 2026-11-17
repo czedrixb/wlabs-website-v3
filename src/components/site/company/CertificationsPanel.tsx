@@ -35,7 +35,15 @@ export function CertificationsPanel({ locale, s }: Props) {
           <a className="cert-reg-tile" key={r.id} href={r.href} target="_blank" rel="noopener noreferrer">
             <p className="cert-reg-cat">{r.cat[locale]}</p>
             <span className="badge-plate">
-              <img src={r.img.src} alt={r.img.alt} width={r.img.width} height={r.img.height} />
+              {/* Same badge as the footer/panel TrustBadges and the Home
+                  trust strip — reuse their already-localized alt text rather
+                  than a third, separately-maintained copy of the same label. */}
+              <img
+                src={r.img.src}
+                alt={r.id === "scix" ? chrome.seBadgeAlt : chrome.dunsBadgeAlt}
+                width={r.img.width}
+                height={r.img.height}
+              />
             </span>
             <div>
               <h4>{r.name}</h4>

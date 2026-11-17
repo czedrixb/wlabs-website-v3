@@ -67,7 +67,14 @@ export default async function HomePage({ params }: Props) {
               (the badges identify W Labs Inc. specifically), same gate as
               Footer's TrustBadges. siteBrand is the build-time constant, so
               this stays WOS-378-static-prerender-safe. */}
-          {siteBrand.id === "wlabs" && <TrustStrip locale={locale} s={s.proof} />}
+          {siteBrand.id === "wlabs" && (
+            <TrustStrip
+              locale={locale}
+              s={s.proof}
+              seBadgeAlt={s.chrome.seBadgeAlt}
+              dunsBadgeAlt={s.chrome.dunsBadgeAlt}
+            />
+          )}
         </ProofBand>
       </Field>
       <Band locale={locale} s={s.band} />

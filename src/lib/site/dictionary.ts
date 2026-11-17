@@ -137,11 +137,12 @@ function build(locale: Locale) {
           ? "Science Exchange Verified Supplier 배지 — 새 탭에서 W Labs 공급업체 페이지 열기"
           : "Science Exchange Verified Supplier badge — opens W Labs' supplier page in a new tab",
       // WOS-381: Company › Certifications nav entries (tab, header dropdown,
-      // footer). English in both locales until Joseph's translator returns
-      // the copy — v3 db24915 ships them the same way (its KO slots hold
-      // English), so there is no Korean source to harvest yet.
-      certs: "Certifications",
-      subCerts: "Registrations and certificates",
+      // footer). v3 db24915 ships these English in both locales (no Korean
+      // source to harvest) — Korean below is a provisional translation
+      // written for this pass, not Joseph's official copy; reconcile against
+      // his translation when it lands.
+      certs: locale === "ko" ? "인증 현황" : "Certifications",
+      subCerts: locale === "ko" ? "등록 정보와 인증서" : "Registrations and certificates",
     },
     home: {
       ...v3.home,
@@ -176,14 +177,19 @@ function build(locale: Locale) {
       // in the <b data-count> above it, not in this sentence).
       stat2: v3.proof.stat2Template,
       // WOS-381: the "Trusted and verified" trust strip appended to the dark
-      // proof band (TrustStrip.tsx). Literals from v3 db24915's string table,
-      // English in both locales until the translation returns — same deal as
-      // chrome.certs above.
-      trustEyebrow: "Trusted and verified",
-      trustH: "Proof that doesn’t rest on our word.",
+      // proof band (TrustStrip.tsx). English from v3 db24915's string table;
+      // Korean is a provisional translation for this pass, not Joseph's
+      // official copy — same caveat as chrome.certs above.
+      trustEyebrow: locale === "ko" ? "신뢰와 검증" : "Trusted and verified",
+      trustH:
+        locale === "ko"
+          ? "우리 말이 아니라 증거로 증명합니다."
+          : "Proof that doesn’t rest on our word.",
       trustP:
-        "Most teams meet W Labs for the first time, so independent bodies have done the checking for them. Science Exchange has vetted us as a supplier research organisations can contract through, and Dun & Bradstreet has verified our business registration, which shortens the vendor onboarding a procurement team would otherwise start from scratch. In Korea, our R&D centre is government-recognised and we are a certified venture enterprise.",
-      trustLink: "See certifications",
+        locale === "ko"
+          ? "대부분의 팀은 W Labs를 처음 만납니다. 그래서 독립된 기관들이 대신 검증을 마쳤습니다. Science Exchange는 연구 기관이 계약할 수 있는 공급업체로 저희를 검증했고, Dun & Bradstreet는 저희 사업자 등록을 확인했습니다. 이는 구매팀이 처음부터 새로 시작해야 했을 공급업체 등록 절차를 단축해 줍니다. 국내에서는 기업부설연구소로 정부 인정을 받았고, 벤처기업으로 확인받았습니다."
+          : "Most teams meet W Labs for the first time, so independent bodies have done the checking for them. Science Exchange has vetted us as a supplier research organisations can contract through, and Dun & Bradstreet has verified our business registration, which shortens the vendor onboarding a procurement team would otherwise start from scratch. In Korea, our R&D centre is government-recognised and we are a certified venture enterprise.",
+      trustLink: locale === "ko" ? "인증 현황 보기" : "See certifications",
     },
     band: {
       ...v3.band,
@@ -232,18 +238,22 @@ function build(locale: Locale) {
     },
     // WOS-381: the Company › Certifications panel's chrome strings
     // (CertificationsPanel/CertGrid). The registration/certificate data
-    // itself lives in certifications.ts (duns.ts convention). English in
-    // both locales until the translation returns, except lightboxClose —
-    // the insights lightbox's existing label reused (same .lbox dialog).
+    // itself lives in certifications.ts (duns.ts convention). Korean below
+    // is a provisional translation for this pass, not Joseph's official
+    // copy — reconcile when it lands. lightboxClose is the one exception:
+    // the insights lightbox's existing (already-localized) label, reused
+    // for the same .lbox dialog.
     certifications: {
-      certH2: "Checked by someone other than us.",
+      certH2: locale === "ko" ? "저희가 아닌, 제3자가 확인했습니다." : "Checked by someone other than us.",
       certLead:
-        "The registrations and certificates W Labs holds today, each with who issued it and how long it is valid.",
-      regH: "Registrations",
-      certH: "Certificates",
-      no: "No.",
-      issued: "Issued",
-      valid: "Valid until",
+        locale === "ko"
+          ? "W Labs가 현재 보유한 등록 정보와 인증서입니다. 발급 기관과 유효 기간을 함께 확인할 수 있습니다."
+          : "The registrations and certificates W Labs holds today, each with who issued it and how long it is valid.",
+      regH: locale === "ko" ? "등록 정보" : "Registrations",
+      certH: locale === "ko" ? "인증서" : "Certificates",
+      no: locale === "ko" ? "번호" : "No.",
+      issued: locale === "ko" ? "발급일" : "Issued",
+      valid: locale === "ko" ? "유효기간" : "Valid until",
       lightboxClose: v3.insights.lightboxClose,
     },
     // WOS-334: the /contact form. rcNote is the one markup-bearing string
@@ -313,11 +323,13 @@ function build(locale: Locale) {
           ]),
         ) as Record<keyof typeof V3_CONTENT.searchKinds, string>),
         // WOS-381: the certifications result group. v3 db24915 adds it to
-        // its KIND table as ['Certifications','Certifications'] — English in
-        // both locales by design — but content.generated.ts predates that
+        // its own KIND table as ['Certifications','Certifications'] — English
+        // in both locales there — but content.generated.ts predates that
         // commit and is a harvest artifact ("do not hand-edit"), so the key
-        // is composed here instead.
-        cert: "Certifications",
+        // is composed here instead, following every other kind's per-locale
+        // pattern rather than v3's flat one (provisional Korean, see
+        // chrome.certs above).
+        cert: locale === "ko" ? "인증 현황" : "Certifications",
       },
     },
     // WOS-336: the #sheet contact slide-over. Its form reuses the /contact

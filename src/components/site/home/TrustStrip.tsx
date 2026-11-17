@@ -5,7 +5,15 @@ import type { SiteStrings } from "@/lib/site/dictionary";
 import { DUNS_PROFILE_URL } from "@/lib/site/duns";
 import { SCIENCE_EXCHANGE_LINK_URL } from "@/lib/site/certifications";
 
-type Props = { locale: Locale; s: SiteStrings["proof"] };
+type Props = {
+  locale: Locale;
+  s: SiteStrings["proof"];
+  /** WOS-373's already-localized badge labels (chrome.seBadgeAlt/dunsBadgeAlt)
+      — reused here rather than a second, English-only alt for the same two
+      badges the footer/panel TrustBadges already describe. */
+  seBadgeAlt: string;
+  dunsBadgeAlt: string;
+};
 
 // WOS-381 (MVP-694): the "Trusted and verified" strip appended inside Home's
 // dark proof band — rendered as ProofBand's children so it shares the band's
@@ -20,9 +28,7 @@ type Props = { locale: Locale; s: SiteStrings["proof"] };
 // the public supplier-page URL (certifications.ts). Plain <img>, not
 // next/image — one's an SVG (the optimizer warns and can't improve it), and
 // the PNG is already the largest file D&B serves (118×97), drawn 1:1.
-// Alt texts are the issuers' own badge names, untranslated by design (the
-// same strings v3 ships in both languages).
-export function TrustStrip({ locale, s }: Props) {
+export function TrustStrip({ locale, s, seBadgeAlt, dunsBadgeAlt }: Props) {
   return (
     <div className="trust-strip">
       <div className="trust-copy">
@@ -40,15 +46,10 @@ export function TrustStrip({ locale, s }: Props) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img
-            src="/site/img/scix-verified.svg"
-            alt="Science Exchange Verified Supplier"
-            width={118}
-            height={110}
-          />
+          <img src="/site/img/scix-verified.svg" alt={seBadgeAlt} width={118} height={110} />
         </a>
         <a className="trust-badge" href={DUNS_PROFILE_URL} target="_blank" rel="noopener noreferrer">
-          <img src="/site/img/duns-badge.png" alt="D-U-N-S Registered" width={118} height={97} />
+          <img src="/site/img/duns-badge.png" alt={dunsBadgeAlt} width={118} height={97} />
         </a>
       </div>
     </div>
