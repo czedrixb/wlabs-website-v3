@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { SiteStrings } from "@/lib/site/dictionary";
 import { DUNS_PROFILE_URL } from "@/lib/site/duns";
+import { SCIENCE_EXCHANGE_SUPPLIER_URL } from "@/lib/site/certifications";
 
 type Props = { s: SiteStrings["chrome"]; variant: "footer" | "panel" };
 
@@ -10,11 +11,11 @@ type Props = { s: SiteStrings["chrome"]; variant: "footer" | "panel" };
 // `brand.id === "wlabs"` gates (D-U-N-S 696568010 and the Science Exchange
 // supplier status identify W Labs Inc. specifically, not UEducation).
 //
-// The Science Exchange storefront 302s to SSO login for an anonymous
-// visitor — that's correct for its actual audience (logged-in SE buyers),
-// not a bug in this link. See WOS-373's completion comment.
-const SCIENCE_EXCHANGE_SUPPLIER_URL =
-  "https://app.scienceexchange.com/s/account/001PK00000jaFORYA2/w-labs-inc";
+// WOS-381 moved SCIENCE_EXCHANGE_SUPPLIER_URL to certifications.ts — the
+// new Certifications surfaces link the SE homepage instead (the storefront
+// 302s to SSO login for an anonymous visitor; correct for its actual
+// audience, see WOS-373's completion comment), and this shipped surface
+// keeps the storefront link it has had since WOS-373.
 
 // WOS-380: v2/WOS-373's dunsregistered.com lookup-site fallback is retired
 // now that W Labs Inc. has a public D&B Business Directory profile —
