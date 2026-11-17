@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect } from "@playwright/test";
@@ -65,5 +66,94 @@ test.describe("site favicon matches the v3 design reference mark", () => {
 
     await expect(page.locator("img")).toHaveCount(4);
     await page.screenshot({ path: testInfo.outputPath("favicon-compare.png") });
+  });
+});
+
+// WOS-382: the SVG above (`rel="icon"`) was always correct — the bug was in
+// the .ico, which Safari/iOS fall back to because they don't support SVG
+// favicons at all. public/favicon.ico and public/site/brand/wlabs/favicon.ico
+// were both byte-identical copies of the stock Vercel/create-next-app
+// default (25,931 bytes, md5 c30c7d42707a47a3f4591831641e50dc — pinned below
+// so it can't silently drift back). scripts/wos382-build-icons.mjs
+// regenerates every file this block checks; rerun it if icon.svg changes.
+const VERCEL_DEFAULT_ICO_MD5 = "c30c7d42707a47a3f4591831641e50dc";
+const BRAND_ICO_PATH = path.resolve(__dirname, "../public/site/brand/wlabs/favicon.ico");
+const ROOT_ICO_PATH = path.resolve(__dirname, "../public/favicon.ico");
+
+function md5(buf: Buffer): string {
+  return crypto.createHash("md5").update(buf).digest("hex");
+}
+
+// Minimal ICO parser — just enough to assert the frame count/sizes without
+// pulling in an image-decoding dependency for a test.
+function parseIco(buf: Buffer): { count: number; sizes: number[] } {
+  expect(buf.readUInt16LE(0), "ICO reserved field").toBe(0);
+  expect(buf.readUInt16LE(2), "ICO type field").toBe(1);
+  const count = buf.readUInt16LE(4);
+  const sizes: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const entryOffset = 6 + i * 16;
+    const w = buf[entryOffset] || 256;
+    const dataOffset = buf.readUInt32LE(entryOffset + 12);
+    const dataSize = buf.readUInt32LE(entryOffset + 8);
+    expect(dataOffset + dataSize, `entry ${i} fits in the file`).toBeLessThanOrEqual(buf.length);
+    expect(
+      buf.subarray(dataOffset, dataOffset + 8).toString("hex"),
+      `entry ${i} is a PNG payload`,
+    ).toBe("89504e470d0a1a0a");
+    sizes.push(w);
+  }
+  return { count, sizes };
+}
+
+test.describe("WOS-382: favicon.ico is the W Labs mark, not the Vercel default", () => {
+  test("the committed .ico files are not the Vercel default", () => {
+    const brandIco = fs.readFileSync(BRAND_ICO_PATH);
+    const rootIco = fs.readFileSync(ROOT_ICO_PATH);
+    expect(md5(brandIco)).not.toBe(VERCEL_DEFAULT_ICO_MD5);
+    expect(md5(rootIco)).not.toBe(VERCEL_DEFAULT_ICO_MD5);
+    // public/favicon.ico is the implicit path a browser hits when no <link>
+    // applies (bookmarks/history) — it has to carry the same mark as the
+    // brand's own shortcut icon, not just "something non-default".
+    expect(md5(rootIco)).toBe(md5(brandIco));
+  });
+
+  test("the .ico container holds real 16/32/48 PNG frames", () => {
+    const { count, sizes } = parseIco(fs.readFileSync(BRAND_ICO_PATH));
+    expect(count).toBe(3);
+    expect(sizes.sort((a, b) => a - b)).toEqual([16, 32, 48]);
+  });
+
+  test("the brand's apple-touch-icon and manifest assets exist", () => {
+    const brandDir = path.resolve(__dirname, "../public/site/brand/wlabs");
+    for (const file of ["apple-touch-icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest"]) {
+      expect(fs.existsSync(path.join(brandDir, file)), `${file} should exist`).toBeTruthy();
+    }
+  });
+
+  test("the running server serves the real icon, not the Vercel default", async ({ request }) => {
+    for (const url of ["/favicon.ico", "/site/brand/wlabs/favicon.ico"]) {
+      const res = await request.get(url);
+      expect(res.status(), url).toBe(200);
+      expect(res.headers()["content-type"], url).toContain("image/x-icon");
+      expect(md5(await res.body()), `${url} body`).not.toBe(VERCEL_DEFAULT_ICO_MD5);
+    }
+    for (const url of [
+      "/site/brand/wlabs/apple-touch-icon.png",
+      "/site/brand/wlabs/icon-192.png",
+      "/site/brand/wlabs/icon-512.png",
+      "/site/brand/wlabs/manifest.webmanifest",
+    ]) {
+      const res = await request.get(url);
+      expect(res.status(), url).toBe(200);
+    }
+  });
+
+  test("the page head advertises the full icon set", async ({ page }) => {
+    await page.goto("/ko");
+    await expect(page.locator('link[rel="shortcut icon"][href*="wlabs/favicon.ico"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="icon"][href*="wlabs/icon.svg"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
   });
 });

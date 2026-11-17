@@ -46,16 +46,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     // WOS-366: siteOpenGraphDefaults() is now async — spreading a Promise
     // type-checks to `{}` with no TS error, so this has to be
     // `...(await ...)`, not `...siteOpenGraphDefaults(...)`.
+    // WOS-382: icons used to be set here too — moved into
+    // siteOpenGraphDefaults() itself, since this is one of its only two
+    // callers and both repeated the same block verbatim.
     ...(await siteOpenGraphDefaults({
       locale,
       description: chrome.legal2,
       share: siteShare(brand),
       ogImage: siteShareCard(locale, brand),
     })),
-    icons: {
-      icon: [brand.icon.icon],
-      shortcut: [brand.icon.shortcut],
-    },
   };
 }
 
