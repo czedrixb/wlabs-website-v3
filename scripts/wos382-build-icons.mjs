@@ -5,7 +5,7 @@
 //   node scripts/wos382-build-icons.mjs
 //
 // ---------------------------------------------------------------------------
-// WHAT WAS WRONG
+// WHAT WAS WRONG (round 1)
 //
 // public/favicon.ico and public/site/brand/wlabs/favicon.ico were both
 // byte-identical copies of the stock Next.js/Vercel triangle-in-a-circle icon
@@ -15,16 +15,37 @@
 // and fall back to the .ico, so every Safari tab and every iOS bookmark/home
 // screen icon showed the Vercel mark.
 //
+// WHAT WAS WRONG (round 2 — this version)
+//
+// The first fix for the above replaced the .ico/PNGs with an INVENTED
+// treatment: the mark forced to white on a #0A0D2E rounded-square tile. That
+// tile doesn't exist anywhere in the actual design — the v3 design reference
+// (D:\Submit\wlabs-website-v3\site\index.html) declares only the bare,
+// transparent, theme-aware SVG mark as its favicon, with no background and
+// no square canvas at all. This version stops inventing a tile and instead
+// rasterizes the literal reference artwork: the same bare mark, transparent
+// background, fixed to its light-mode ink color (the one fixed rendering a
+// static .ico/.png can actually produce, since neither format can evaluate
+// prefers-color-scheme the way the inline SVG does).
+//
+// Known, accepted trade-off: a dark-ink mark on a transparent background is
+// hard to see on a dark browser tab or a dark iOS home screen. The v3
+// reference has the exact same limitation for any non-SVG context (it ships
+// no apple-touch-icon or .ico at all) — this isn't an oversight, it's what
+// "use the same favicon as the reference" means once you can't cheat with
+// prefers-color-scheme. Do not "fix" this by reintroducing a background on
+// only some of the outputs; all four raster sizes below stay consistent.
+//
 // ---------------------------------------------------------------------------
 // WHAT THIS SCRIPT PRODUCES
 //
 // Source art: public/site/brand/wlabs/icon.svg, the W line-art mark (viewBox
-// 0 0 224 118). Its own <style> block makes the stroke theme-aware via
-// prefers-color-scheme — fine for an inline SVG, useless for a fixed-color
-// .ico/.png. So this script strips that style, forces the path fill to
-// white, and lays it over a #0A0D2E rounded square (brand.ts's own
-// og.gradient[0]) at a fixed padding — the one combination that stays
-// legible in both light- and dark-themed browser chrome.
+// 0 0 224 118, landscape). Its own <style> block makes the fill theme-aware
+// via prefers-color-scheme; this script keeps only the light-mode fill
+// (#111) and renders the bare SVG — unchanged viewBox, no background rect,
+// no padding tile — into each target size with sharp's `fit: "contain"`,
+// which is exactly how a browser fits this same SVG into a square favicon
+// slot: scaled to fit, centered, transparent letterboxing on the short axis.
 //
 // Rendered with sharp (already a Payload dependency, no new devDependency):
 //   public/site/brand/wlabs/favicon.ico        16/32/48 PNG frames, hand-packed
@@ -58,29 +79,26 @@ const brandDir = path.join(repoRoot, "public", "site", "brand", "wlabs");
 
 const SOURCE_SVG = path.join(brandDir, "icon.svg");
 const ICO_SIZES = [16, 32, 48];
-const BG = "#0A0D2E";
-const FG = "#FFFFFF";
-// Fraction of the 512 canvas given to padding on each side — keeps the mark
-// off the rounded corners at 16px.
-const PADDING = 0.17;
+// The reference's light-mode ink — icon.svg's own <style> default before the
+// prefers-color-scheme override. This is the one fixed color a static raster
+// can use to match what a browser shows today, in light mode, with no
+// background and no tile — see the file header for why.
+const INK = "#111";
 
-function tileSvg(markBody, canvas) {
-  const pad = Math.round(canvas * PADDING);
-  const innerW = canvas - pad * 2;
-  const scale = innerW / 224;
-  const innerH = 118 * scale;
-  const offsetY = (canvas - innerH) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas}" height="${canvas}" viewBox="0 0 ${canvas} ${canvas}">` +
-    `<rect width="${canvas}" height="${canvas}" rx="${Math.round(canvas * 0.1875)}" fill="${BG}"/>` +
-    `<g transform="translate(${pad}, ${offsetY}) scale(${scale})" fill="${FG}" fill-rule="evenodd" clip-rule="evenodd">` +
-    markBody +
-    `</g></svg>`;
+// Strip the dark-mode override so the path keeps its light-mode fill, but
+// otherwise leave the SVG exactly as authored: same viewBox, same aspect,
+// no injected background.
+function markOnly(rawSvg) {
+  return rawSvg.replace(/<style>[\s\S]*?<\/style>/, `<style>path{fill:${INK};fill-rule:evenodd;clip-rule:evenodd}</style>`);
 }
 
-async function render(markBody, size) {
-  const svg = tileSvg(markBody, 512);
+// High-density rasterize, then fit into a `size`x`size` square the same way
+// a browser fits this landscape (224x118) SVG into a square favicon slot:
+// scaled to fit, centered, transparent on the letterboxed axis. No rect, no
+// recoloring beyond the light-mode ink already baked into the source above.
+async function render(svg, size) {
   return sharp(Buffer.from(svg), { density: 600 })
-    .resize(size, size)
+    .resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png()
     .toBuffer();
 }
@@ -138,14 +156,11 @@ function assertValidIco(buf, expectedCount) {
 
 async function main() {
   const rawSvg = readFileSync(SOURCE_SVG, "utf-8");
-  const markBody = rawSvg
-    .replace(/<style>[\s\S]*?<\/style>/, "")
-    .replace(/<\/?svg[^>]*>/g, "")
-    .trim();
+  const svg = markOnly(rawSvg);
 
   const icoFrames = [];
   for (const size of ICO_SIZES) {
-    icoFrames.push({ size, png: await render(markBody, size) });
+    icoFrames.push({ size, png: await render(svg, size) });
   }
   const ico = buildIco(icoFrames);
   assertValidIco(ico, ICO_SIZES.length);
@@ -153,13 +168,13 @@ async function main() {
   writeFileSync(path.join(brandDir, "favicon.ico"), ico);
   writeFileSync(path.join(repoRoot, "public", "favicon.ico"), ico);
 
-  const appleTouch = await render(markBody, 180);
+  const appleTouch = await render(svg, 180);
   writeFileSync(path.join(brandDir, "apple-touch-icon.png"), appleTouch);
 
-  const icon192 = await render(markBody, 192);
+  const icon192 = await render(svg, 192);
   writeFileSync(path.join(brandDir, "icon-192.png"), icon192);
 
-  const icon512 = await render(markBody, 512);
+  const icon512 = await render(svg, 512);
   writeFileSync(path.join(brandDir, "icon-512.png"), icon512);
 
   console.log("Wrote:");

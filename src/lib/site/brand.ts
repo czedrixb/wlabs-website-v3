@@ -120,18 +120,23 @@ const WLABS: Brand = {
   // by scripts/wos382-build-icons.mjs — rerun that script if icon.svg
   // changes, don't hand-edit the binaries.
   //
-  // `?v=1` on the .ico: browsers keep a favicon cache that's largely
+  // `?v=` on the .ico: browsers keep a favicon cache that's largely
   // independent of normal HTTP caching (Cache-Control/ETag don't reliably
   // bust it), and this exact URL already served the wrong bytes for months —
   // a query string forces every visitor onto the new icon on next load
   // instead of only the ones who happen to hard-refresh or clear site data.
-  // Bump it again if the artwork changes. The implicit root /favicon.ico
-  // (bookmarks, history — no <link> involved) can't carry a query, so that
-  // path relies on the bytes alone; see scripts/wos382-build-icons.mjs.
+  // Bump it again if the artwork changes (v=2: round 1 invented a navy
+  // rounded-square tile with the mark forced to white — not what the actual
+  // design reference uses. Corrected to the literal reference artwork: the
+  // bare mark, transparent background, fixed to its light-mode ink color,
+  // since a static .ico/.png can't evaluate prefers-color-scheme the way the
+  // SVG `icon` below does). The implicit root /favicon.ico (bookmarks,
+  // history — no <link> involved) can't carry a query, so that path relies
+  // on the bytes alone; see scripts/wos382-build-icons.mjs.
   icon: {
     icon: { url: "/site/brand/wlabs/icon.svg", type: "image/svg+xml" },
     shortcut: {
-      url: "/site/brand/wlabs/favicon.ico?v=1",
+      url: "/site/brand/wlabs/favicon.ico?v=2",
       type: "image/x-icon",
       sizes: "16x16 32x32 48x48",
     },
