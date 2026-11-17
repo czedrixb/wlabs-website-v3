@@ -131,6 +131,35 @@ test.describe("WOS-382: favicon.ico is the W Labs mark, not the Vercel default",
     }
   });
 
+  // WOS-382 round 2: the first fix invented a #0A0D2E rounded-square tile
+  // behind the mark — not what the actual design reference
+  // (wlabs-website-v3/site/index.html) uses. That reference declares only
+  // the bare, transparent, theme-aware SVG mark; this asserts the generated
+  // rasters stay transparent (no reintroduced tile) at their corner pixel,
+  // which the mark never reaches since it's centered and letterboxed.
+  test("the generated raster icons have no invented background tile", async () => {
+    const sharp = (await import("sharp")).default;
+    const brandDir = path.resolve(__dirname, "../public/site/brand/wlabs");
+    const icoBuf = fs.readFileSync(BRAND_ICO_PATH);
+    const { count } = parseIco(icoBuf);
+    let frame16: Buffer | undefined;
+    for (let i = 0; i < count; i++) {
+      const entryOffset = 6 + i * 16;
+      const w = icoBuf[entryOffset] || 256;
+      if (w !== 16) continue;
+      const dataOffset = icoBuf.readUInt32LE(entryOffset + 12);
+      const dataSize = icoBuf.readUInt32LE(entryOffset + 8);
+      frame16 = icoBuf.subarray(dataOffset, dataOffset + dataSize);
+    }
+    expect(frame16, "favicon.ico should contain a 16x16 frame").toBeTruthy();
+
+    const icoCorner = await sharp(frame16!).ensureAlpha().raw().toBuffer();
+    expect(icoCorner[3], "favicon.ico corner pixel should be fully transparent, not a tile").toBe(0);
+
+    const appleCorner = await sharp(path.join(brandDir, "apple-touch-icon.png")).ensureAlpha().raw().toBuffer();
+    expect(appleCorner[3], "apple-touch-icon.png corner pixel should be fully transparent, not a tile").toBe(0);
+  });
+
   test("the running server serves the real icon, not the Vercel default", async ({ request }) => {
     for (const url of ["/favicon.ico", "/site/brand/wlabs/favicon.ico"]) {
       const res = await request.get(url);
