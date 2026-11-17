@@ -47,9 +47,13 @@ function animateRoll(el: HTMLElement) {
   requestAnimationFrame(step);
 }
 
-type Props = { s: SiteStrings["proof"] };
+// WOS-381: `children` is the "Trusted and verified" trust strip (a server
+// component, TrustStrip.tsx), slotted after .proof-foot so it shares this
+// band's .wrap — v3 db24915 places the strip inside the proof column, its
+// border-top spanning the same measure as the grid above.
+type Props = { s: SiteStrings["proof"]; children?: React.ReactNode };
 
-export function ProofBand({ s }: Props) {
+export function ProofBand({ s, children }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const ranRef = useRef(false);
 
@@ -128,6 +132,7 @@ export function ProofBand({ s }: Props) {
             Science Exchange ↗
           </a>
         </div>
+        {children}
       </div>
     </div>
   );

@@ -19,6 +19,7 @@ const STATIC_PATHS = [
   "/work/cases",
   "/company/story",
   "/company/team",
+  "/company/certifications",
   "/company/insights",
   "/legal/privacy",
   "/legal/terms",

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { TEAM } from "../src/lib/site/content";
 
 // WOS-314 Milestone 1: Home's real content — the scroll-driven hero deck,
 // mod-field's proof band (counters + verified rolls), mod-band's services
@@ -104,8 +105,12 @@ test.describe("home: company teaser (WOS-332)", () => {
     const avatars = page.locator(".company-teaser .avatars");
     await avatars.scrollIntoViewIfNeeded();
     await expect(avatars.locator("> img, > span.initial")).toHaveCount(6);
-    // WOS-341: 21-member roster − 6 shown = +15
-    await expect(avatars.getByText("+15")).toBeVisible();
+    // WOS-341: the chip is the roster minus the 6 shown. Derived from TEAM
+    // (CompanyTeaser.tsx's own arithmetic) rather than hardcoded — the "+15"
+    // this asserted went stale the moment the roster grew past 21, failing
+    // for a reason that had nothing to do with whatever branch ran it
+    // (caught stale on WOS-381 at 22 members).
+    await expect(avatars.getByText(`+${TEAM.length - 6}`)).toBeVisible();
   });
 });
 

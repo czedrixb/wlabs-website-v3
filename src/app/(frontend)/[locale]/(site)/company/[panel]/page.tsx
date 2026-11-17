@@ -12,12 +12,13 @@ import { TeamGrid } from "@/components/site/company/TeamGrid";
 import { InsightsList, type InsightListItem } from "@/components/site/company/InsightsList";
 import { StoryTimeline } from "@/components/site/company/StoryTimeline";
 import { StoryRail, type ResolvedRailEntry } from "@/components/site/company/StoryRail";
+import { CertificationsPanel } from "@/components/site/company/CertificationsPanel";
 import { CtaPanel } from "@/components/site/modules/CtaPanel";
 import { TrustBadges } from "@/components/site/chrome/TrustBadges";
 
 type Props = { params: Promise<{ locale: string; panel: string }> };
 
-const PANEL_KEYS = ["story", "team", "insights"] as const;
+const PANEL_KEYS = ["story", "team", "certifications", "insights"] as const;
 type PanelKey = (typeof PANEL_KEYS)[number];
 
 // WOS-375: the three panels are separately indexed, separately sitemapped
@@ -37,6 +38,11 @@ const PANEL_META: Record<
 > = {
   story: { title: (s) => s.company.storyH2, description: (s) => s.company.storyLead },
   team: { title: (s) => `${s.chrome.team} — ${s.company.coH1}`, description: (s) => s.company.teamLead },
+  // WOS-381: same convention — the panel's own visible section head.
+  certifications: {
+    title: (s) => s.certifications.certH2,
+    description: (s) => s.certifications.certLead,
+  },
   insights: { title: (s) => s.insights.insH2, description: (s) => s.insights.insLead },
 };
 
@@ -148,6 +154,12 @@ export default async function CompanyPanelPage({ params }: Props) {
   return (
     <>
       {key === "team" && <TeamGrid locale={locale} s={company} />}
+
+      {/* WOS-381: registrations + certificates. Not brand-gated like the
+          story panel's TrustBadges row: every UEducation-host request is
+          rewritten off /company/* before it reaches this route (see the
+          WOS-378 note above), the same reason the other panels aren't. */}
+      {key === "certifications" && <CertificationsPanel locale={locale} s={s} />}
 
       {key === "insights" && (
         <div className="panel wrap" style={{ paddingBlock: "var(--s3) var(--sec)" }}>

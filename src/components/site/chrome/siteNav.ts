@@ -32,6 +32,8 @@ export function buildNav(s: SiteStrings["chrome"]): NavItem[] {
       children: [
         { href: "/company/story", label: s.story, sub: s.subStory },
         { href: "/company/team", label: s.team, sub: s.subTeam },
+        // WOS-381: Certifications between Team and Insights (MVP-694).
+        { href: "/company/certifications", label: s.certs, sub: s.subCerts },
         { href: "/company/insights", label: s.insights, sub: s.subInsights },
       ],
     },
