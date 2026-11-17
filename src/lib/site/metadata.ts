@@ -162,8 +162,18 @@ export async function siteOpenGraphDefaults({
   share,
   ogImage,
 }: Pick<Props, "locale" | "description" | "share" | "ogImage">): Promise<Metadata> {
+  const brand = siteBrand;
   return {
     metadataBase: new URL(siteOrigin),
+    // WOS-382: was duplicated verbatim in (site)/layout.tsx and
+    // (blog)/layout.tsx's own generateMetadata — both call this function and
+    // nothing else does, so it lives here once instead.
+    icons: {
+      icon: [brand.icon.icon],
+      shortcut: [brand.icon.shortcut],
+      ...(brand.icon.apple ? { apple: [brand.icon.apple] } : {}),
+    },
+    ...(brand.icon.manifest ? { manifest: brand.icon.manifest } : {}),
     ...(await ogAndTwitter({ locale, description, share, ogImage })),
   };
 }

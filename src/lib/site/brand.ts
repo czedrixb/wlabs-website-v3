@@ -51,7 +51,12 @@ export type Brand = {
   logo: { primary: string; secondary: string; footer: string };
   icon: {
     icon: { url: string; type: string };
-    shortcut: { url: string; type: string };
+    shortcut: { url: string; type: string; sizes?: string };
+    /** iOS home-screen icon — optional because the uedu placeholder brand
+     * has no 180px asset of its own yet (WOS-382). */
+    apple?: { url: string; type: string };
+    /** Web app manifest path — optional for the same reason as `apple`. */
+    manifest?: string;
   };
   /** /og share-card palette. PLACEHOLDER for uedu — distinct from W Labs'
    * so the two brands are visually distinguishable before real brand colors
@@ -107,9 +112,31 @@ const WLABS: Brand = {
     secondary: "/site/logo/secondary-land.svg",
     footer: "/site/logo/land-dark.svg",
   },
+  // WOS-382: shortcut used to point at a byte-identical copy of the stock
+  // Vercel/create-next-app favicon.ico — nobody had ever swapped it for a
+  // W Labs asset, so Safari/iOS (which don't support the SVG `icon` below)
+  // always showed the Vercel triangle instead of the brand mark. favicon.ico,
+  // apple-touch-icon.png and manifest.webmanifest are generated from icon.svg
+  // by scripts/wos382-build-icons.mjs — rerun that script if icon.svg
+  // changes, don't hand-edit the binaries.
+  //
+  // `?v=1` on the .ico: browsers keep a favicon cache that's largely
+  // independent of normal HTTP caching (Cache-Control/ETag don't reliably
+  // bust it), and this exact URL already served the wrong bytes for months —
+  // a query string forces every visitor onto the new icon on next load
+  // instead of only the ones who happen to hard-refresh or clear site data.
+  // Bump it again if the artwork changes. The implicit root /favicon.ico
+  // (bookmarks, history — no <link> involved) can't carry a query, so that
+  // path relies on the bytes alone; see scripts/wos382-build-icons.mjs.
   icon: {
     icon: { url: "/site/brand/wlabs/icon.svg", type: "image/svg+xml" },
-    shortcut: { url: "/site/brand/wlabs/favicon.ico", type: "image/x-icon" },
+    shortcut: {
+      url: "/site/brand/wlabs/favicon.ico?v=1",
+      type: "image/x-icon",
+      sizes: "16x16 32x32 48x48",
+    },
+    apple: { url: "/site/brand/wlabs/apple-touch-icon.png", type: "image/png" },
+    manifest: "/site/brand/wlabs/manifest.webmanifest",
   },
   og: { gradient: ["#0A0D2E", "#12173F", "#1B2152"], accent: "#00D4FF", ink: "#FBF6EE" },
   email: { gradientFrom: "#2376E9", gradientTo: "#02C7D0" },

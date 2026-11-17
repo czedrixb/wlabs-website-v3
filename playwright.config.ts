@@ -73,8 +73,10 @@ export default defineConfig({
       // to the "wos375" project below, run explicitly. (wos375-fixes.spec.ts
       // is NOT excluded — it's an ordinary public-page regression lock,
       // exactly like wos351-fixes.spec.ts.)
+      // wos382-live.spec.ts is the WOS-382 post-deploy live favicon check —
+      // it belongs to the "wos382" project below, run explicitly.
       testIgnore:
-        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts|wos360-company-supabase\.spec\.ts|wos365-media-prefix\.spec\.ts|wos366-live-hosts\.spec\.ts|wos374-wlabs-live\.spec\.ts|wos375-audit\.spec\.ts/,
+        /editor-role\.spec\.ts|wos337-deploy-smoke\.spec\.ts|wos338-company-smtp\.spec\.ts|wos351-qa-sweep\.spec\.ts|wos356-wsoft-space\.spec\.ts|wos360-company-supabase\.spec\.ts|wos365-media-prefix\.spec\.ts|wos366-live-hosts\.spec\.ts|wos374-wlabs-live\.spec\.ts|wos375-audit\.spec\.ts|wos382-live\.spec\.ts/,
     },
     {
       name: "chromium-editor",
@@ -166,6 +168,30 @@ export default defineConfig({
       name: "wos375",
       use: { ...devices["Desktop Chrome"] },
       testMatch: /wos375-audit\.spec\.ts/,
+    },
+    {
+      // WOS-382: the favicon fix matters specifically because Safari/iOS
+      // ignore the SVG `icon` and fall back to the .ico — the "Chrome,
+      // Safari, mobile" acceptance criterion isn't actually exercised
+      // without a WebKit run. No storageState/dependency — the spec never
+      // logs in. Runs in the default suite (part of every `pnpm exec
+      // playwright test`), not gated behind an explicit --project flag.
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      testMatch: /site-favicon\.spec\.ts/,
+    },
+    {
+      name: "mobile-safari",
+      use: { ...devices["iPhone 13"] },
+      testMatch: /site-favicon\.spec\.ts/,
+    },
+    {
+      // WOS-382: the post-deploy live favicon check. Same shape as "wos374"
+      // above — unauthenticated, only ever run explicitly via
+      // --project=wos382 with E2E_BASE_URL=https://wlabs.space.
+      name: "wos382",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /wos382-live\.spec\.ts/,
     },
   ],
   webServer: process.env.E2E_BASE_URL
