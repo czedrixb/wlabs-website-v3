@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
@@ -81,8 +82,16 @@ export function ProjectGrid({ locale, cats, projects, filterLabel, limit, showSt
           <article className="pcard" key={p.id}>
             {/* WOS-336: no artwork here for now — the reference design's
                 dashed "Illustration" placeholder instead (ProjectArt stays
-                in use on the project detail pages). */}
-            <div className="pvis pvis-ph" aria-hidden="true" />
+                in use on the project detail pages). WOS-358 fills it in for
+                cases that do have a real capture (`p.shot`); the rest still
+                get the placeholder. */}
+            {p.shot ? (
+              <div className="pvis" aria-hidden="true">
+                <Image src={p.shot} alt="" fill sizes="(min-width: 900px) 360px, 100vw" style={{ objectFit: "contain" }} />
+              </div>
+            ) : (
+              <div className="pvis pvis-ph" aria-hidden="true" />
+            )}
             <div className="pbody">
               <span className="pcat">{locale === "en" ? p.tag.en : p.tag.ko}</span>
               <h3>{locale === "en" ? p.title.en : p.title.ko}</h3>
