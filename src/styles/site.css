@@ -320,6 +320,14 @@ footer{border-top:1px solid var(--line);padding-block:var(--s5) var(--s4);backgr
 .prod-head .cta{display:flex;flex-wrap:wrap;gap:10px}
 .prod-visual{border-radius:var(--r-l);overflow:hidden;position:relative;background:var(--cream-2);aspect-ratio:16/10}
 .prod-visual.pvis{height:auto}
+/* WOS-358: a hero that carries a real capture is a lightbox trigger
+   (ProjectShotHero.tsx) rather than the plain visual above — reset the
+   default button chrome and borrow .ins-fig-btn's borderless hover cue,
+   since this is a big full-bleed image, not a bordered card thumb like
+   .cert-thumb's. The dialog itself reuses .lbox/.lbox-close as-is. */
+.prod-visual-trigger{display:block;width:100%;padding:0;border:0;background:none;
+  text-align:inherit;cursor:zoom-in}
+.prod-visual-trigger:hover{box-shadow:var(--pane-lift)}
 .prod-sec{padding-block:var(--s5);border-top:1px solid var(--line)}
 /* WOS-351: "no border above the first section" (design QA §3, product/project
    detail) — v3 hides this edge under its full-bleed capture; our compact

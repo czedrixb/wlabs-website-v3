@@ -124,6 +124,15 @@ export type Project = {
   title: Bilingual;
   desc: Bilingual;
   list: Bilingual[];
+  shot: string | null;
+};
+
+// WOS-358: real case screenshots, applied the same way WOS341_PHOTOS applies
+// team photos — v3's own `SP_SHOT` capture map (site/index.html) only ever
+// covered products, so there is nothing for content.generated.ts's harvest
+// to carry over for a project case; this is the override layer instead.
+const WOS358_SHOTS: Record<string, string> = {
+  yumtrack: "/site/img/cases/yumtrack.webp",
 };
 
 export const PROJECTS: Project[] = V3_CONTENT.projects.map((p) => ({
@@ -134,6 +143,7 @@ export const PROJECTS: Project[] = V3_CONTENT.projects.map((p) => ({
   title: bi(p.title[0], p.title[1]),
   desc: bi(p.desc[0], p.desc[1]),
   list: p.list.map(([en, ko]) => bi(en, ko)),
+  shot: WOS358_SHOTS[p.id] ?? null,
 }));
 
 // A project's own category maps to one "home" service for cross-linking

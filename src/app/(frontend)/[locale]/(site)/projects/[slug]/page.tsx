@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/locale";
 import { resolveLocale, withLocale } from "@/lib/locale";
 import { PROJECTS, PROJECT_CATS, CATEGORY_SERVICE, CATEGORY_TOPIC, SERVICES } from "@/lib/site/content";
 import { ProjectArt } from "@/components/site/work/ProjectArt";
+import { ProjectShotHero } from "@/components/site/work/ProjectShotHero";
 import { siteMetadata } from "@/lib/site/metadata";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -86,6 +87,14 @@ const T = {
   otherProjectsNav: { en: "Other projects", ko: "다른 프로젝트" },
   previous: { en: "Previous", ko: "이전" },
   next: { en: "Next", ko: "다음" },
+  // WOS-358: the hero's zoom trigger/dialog labels, for the cases that
+  // carry a real capture (project.shot). Literal here rather than aliasing
+  // the dictionary's v3.insights.lightboxClose the way certifications.ts
+  // does — every other string on this page is already a literal pair for
+  // the same reason (see the header comment above), so staying consistent
+  // with this file's own convention wins over that one.
+  expandImage: { en: "View larger", ko: "확대 보기" },
+  lightboxClose: { en: "Close", ko: "닫기" },
 };
 
 // Each project's own 2-letter monogram for the "other projects in this
@@ -148,7 +157,20 @@ export default async function ProjectPage({ params }: Props) {
             </Link>
           </div>
         </div>
-        <ProjectArt art={project.art} />
+        {project.shot ? (
+          // WOS-358: a real case capture, when one exists, click-to-zoom —
+          // same lightbox mechanics as the Certifications page's CertGrid
+          // (ProjectShotHero.tsx), not the plain product-hero markup, since
+          // this surface is meant to be interactive.
+          <ProjectShotHero
+            src={project.shot}
+            title={en ? project.title.en : project.title.ko}
+            expandLabel={t("expandImage")}
+            closeLabel={t("lightboxClose")}
+          />
+        ) : (
+          <ProjectArt art={project.art} />
+        )}
       </header>
 
       <section className="prod-sec">
