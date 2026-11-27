@@ -1,5 +1,17 @@
 import { V3_CONTENT } from "./content.generated";
 import { V3_STRINGS } from "./dictionary.generated";
+import {
+  WOS383_PRODUCT_IDS,
+  WOS383_PRODUCTS,
+  WOS383_MEDIA,
+  WOS383_IMAGES,
+  WOS383_TEASER,
+  cardBlurb,
+  homeBlurb,
+  type Wos383ProductId,
+  type Bilingual2,
+  type RawRel,
+} from "./content.wos383";
 
 // The site's people/projects/products/services content — the typed
 // analogue of dictionary.ts, and the shape WOS-333's Payload collections
@@ -136,6 +148,8 @@ export const PROJECT_CATS: ProjectCat[] = V3_CONTENT.cats.map(([id, en, ko]) => 
 // generated).
 export type ArtKey = "cells" | "plate" | "grid" | "bubbles" | "translate" | "card" | "checklist" | "wave" | "layers";
 
+export type ProjectShot = { src: string; width: number; height: number };
+
 export type Project = {
   id: string;
   cat: ProjectCatId;
@@ -144,27 +158,79 @@ export type Project = {
   title: Bilingual;
   desc: Bilingual;
   list: Bilingual[];
-  shot: string | null;
+  shot: ProjectShot | null;
+  // WOS-383: links a project case to its product page (only `skin` →
+  // `skinarch`/UNDULIX today) — null for the other seven, which have no
+  // product of their own.
+  product: Wos383ProductId | null;
 };
 
-// WOS-358: real case screenshots, applied the same way WOS341_PHOTOS applies
-// team photos — v3's own `SP_SHOT` capture map (site/index.html) only ever
-// covered products, so there is nothing for content.generated.ts's harvest
-// to carry over for a project case; this is the override layer instead.
-const WOS358_SHOTS: Record<string, string> = {
-  yumtrack: "/site/img/cases/yumtrack.webp",
+// WOS-358/WOS-383: real case screenshots, applied the same way WOS341_PHOTOS
+// applies team photos — v3's own `SP_SHOT` capture map (site/index.html)
+// only ever covered products, so there is nothing for content.generated.ts's
+// harvest to carry over for a project case; this is the override layer
+// instead. Width/height are the asset's own intrinsic size (not a uniform
+// canvas — WOS-358's build script fixed every shot to 1600×1000, but the
+// WOS-383 handoff's captures vary), read by ProjectShotHero's lightbox
+// <Image>, which needs real dimensions rather than a hardcoded constant.
+//
+// `yumtrack` keeps its WOS-358 capture (1600×1000) rather than the handoff's
+// `proj-yumtrack.webp` (981×749, visibly softer at this hero's render width)
+// — flagged for Karlo in the PR; swap this entry once a larger capture
+// lands. `kindleup`/`todont` have no entry and keep today's placeholder, per
+// the README ("their only captures are too small to stay sharp").
+const WOS383_SHOTS: Record<string, ProjectShot> = {
+  skin: { src: "/site/img/cases/skin.webp", width: 1600, height: 1000 },
+  yumtrack: { src: "/site/img/cases/yumtrack.webp", width: 1600, height: 1000 },
+  ulms: { src: "/site/img/cases/ulms.webp", width: 1600, height: 592 },
+  pagoda: { src: "/site/img/cases/pagoda.webp", width: 1600, height: 1000 },
+  lingrid: { src: "/site/img/cases/lingrid.webp", width: 1600, height: 959 },
+  audiomint: { src: "/site/img/cases/audiomint.webp", width: 1600, height: 1000 },
 };
 
-export const PROJECTS: Project[] = V3_CONTENT.projects.map((p) => ({
-  id: p.id,
-  cat: p.cat as ProjectCatId,
-  art: p.art as ArtKey,
-  tag: bi(p.tag[0], p.tag[1]),
-  title: bi(p.title[0], p.title[1]),
-  desc: bi(p.desc[0], p.desc[1]),
-  list: p.list.map(([en, ko]) => bi(en, ko)),
-  shot: WOS358_SHOTS[p.id] ?? null,
-}));
+// WOS-383: Skin Optics rewritten as "UNDULIX — LC-OCT Skin Structure
+// Research", linked to the UNDULIX product page — the one project-row
+// content change in this pass (every other project keeps its harvested
+// copy, only gaining a `shot` above). Transcribed verbatim from the
+// handoff's content/projects.json; English carried into the Korean slot
+// exactly as that file ships it.
+const WOS383_PROJECT_OVERRIDES: Partial<
+  Record<string, { tag: Bilingual2; title: Bilingual2; desc: Bilingual2; list: Bilingual2[]; product: Wos383ProductId }>
+> = {
+  skin: {
+    tag: ["AI analysis / LC-OCT imaging", "AI analysis / LC-OCT imaging"],
+    title: ["UNDULIX — LC-OCT Skin Structure Research", "UNDULIX — LC-OCT Skin Structure Research"],
+    desc: [
+      "The research behind UNDULIX: AI that finds the dermal–epidermal junction (DEJ) in LC-OCT skin scans and turns it into measurements a research team can review and export.",
+      "The research behind UNDULIX: AI that finds the dermal–epidermal junction (DEJ) in LC-OCT skin scans and turns it into measurements a research team can review and export.",
+    ],
+    list: [
+      ["AI DEJ segmentation on LC-OCT scans", "AI DEJ segmentation on LC-OCT scans"],
+      ["DEJ measurements per subject, site and visit", "DEJ measurements per subject, site and visit"],
+      ["2D slice review before export", "2D slice review before export"],
+    ],
+    product: "skinarch",
+  },
+};
+
+export const PROJECTS: Project[] = V3_CONTENT.projects.map((p) => {
+  const override = WOS383_PROJECT_OVERRIDES[p.id];
+  const tag = override?.tag ?? p.tag;
+  const title = override?.title ?? p.title;
+  const desc = override?.desc ?? p.desc;
+  const list = override?.list ?? p.list;
+  return {
+    id: p.id,
+    cat: p.cat as ProjectCatId,
+    art: p.art as ArtKey,
+    tag: bi(tag[0], tag[1]),
+    title: bi(title[0], title[1]),
+    desc: bi(desc[0], desc[1]),
+    list: list.map(([en, ko]) => bi(en, ko)),
+    shot: WOS383_SHOTS[p.id] ?? null,
+    product: override?.product ?? null,
+  };
+});
 
 // A project's own category maps to one "home" service for cross-linking
 // (the product/project detail pages' "Related" rail) — v3's `CAT_SVC`
@@ -326,12 +392,20 @@ export const SERVICES: Service[] = [
 ];
 
 // ── Products ────────────────────────────────────────────────────────────
+//
+// WOS-383: widened from the harvested three to all five of Karlo's 27 Nov
+// handoff, and PRODUCTS below now builds from content.wos383.ts's
+// WOS383_PRODUCTS instead of V3_CONTENT.productPages — the handoff's own
+// products.json carries UNDULIX/WIZ/BrainArch's existing fields unchanged
+// (plus the rename) alongside familytree/willy's, so there is no longer a
+// reason to read two sources for one record.
 
-export type ProductId = "skinarch" | "brainarch" | "wiz";
+export type ProductId = Wos383ProductId;
 
 export type ProductFeature = { title: Bilingual; body: Bilingual };
 export type ProductStep = { title: Bilingual; body: Bilingual };
 export type ProductFact = { label: Bilingual; body: Bilingual };
+export type ProductFaqItem = { q: Bilingual; a: Bilingual };
 
 // v3's `rel[]` mixes two reference shapes: a project (`k:'proj'`, carrying
 // its own plain-string label — "Skin Optics" isn't translated either side
@@ -346,6 +420,9 @@ export type Product = {
   name: string;
   cat: Bilingual;
   ruo: boolean;
+  // WOS-383: Willy ships marked "In development" — its hero carries the
+  // chip and its closing CTA asks about a pilot instead of "Ask about …".
+  dev: boolean;
   topic: string;
   lead: Bilingual;
   feats: ProductFeature[];
@@ -355,21 +432,45 @@ export type Product = {
   facts: ProductFact[];
   note: Bilingual | null;
   rel: ProductRel[];
-  // The Work → Products panel's short card teaser: English-only chips (v3
-  // never translates these) and which price-line dictionary key applies.
-  // Hand-authored directly in that panel's markup, not part of
-  // PRODUCT_PAGES — see this file's header on that split.
+  // WOS-383: the five new product-page sections, in the README's render
+  // order (Overview → Capabilities → See it → Why it exists → How it fits
+  // → Getting started → Who it is for → Good to know). `media` governs
+  // whether "See it" (and Overview's image) renders at all — see
+  // content.wos383.ts's HELD for which assets this pass withholds.
+  about: Bilingual[];
+  goals: ProductFeature[];
+  setup: ProductStep[];
+  faq: ProductFaqItem[];
+  gallery: Bilingual[];
+  media: {
+    overview: { src: string; width: number; height: number } | null;
+    video: { src: string; poster: string; label: Bilingual } | null;
+    gallery: readonly { src: string; width: number; height: number }[];
+  };
+  cardImage: string;
+  heroImage: string;
+  // The Work → Products panel's short card teaser and Home's 3-card preview
+  // blurb (homeBlurb is null for the two products Home doesn't show), plus
+  // English-only chips (v3 never translates these) and which price-line
+  // dictionary key applies. Hand-authored directly in the panels' own
+  // markup, not part of PRODUCT_PAGES — see this file's header on that
+  // split, and content.wos383.ts's header on cardBlurb/homeBlurb/chips'
+  // provenance for the two new products.
+  cardBlurb: Bilingual;
+  homeBlurb: Bilingual | null;
   teaserChips: string[];
-  priceKey: "priceAsk" | "monthly";
+  priceKey: "priceAsk" | "monthly" | "dev";
 };
 
 const TEASER: Record<ProductId, { chips: string[]; priceKey: Product["priceKey"] }> = {
   skinarch: { chips: ["LC-OCT", "3D skin analysis", "Quantification"], priceKey: "priceAsk" },
   wiz: { chips: ["Website embed", "Q&A", "Document requests"], priceKey: "monthly" },
   brainarch: { chips: ["CT imaging", "Visualization", "AI analysis"], priceKey: "priceAsk" },
+  familytree: WOS383_TEASER.familytree,
+  willy: WOS383_TEASER.willy,
 };
 
-function toRel(r: (typeof V3_CONTENT.productPages)[ProductId]["rel"][number]): ProductRel {
+function toRel(r: RawRel): ProductRel {
   if (r.k === "proj") {
     return { kind: "project", id: r.id, abbr: r.ab, label: r.t as string };
   }
@@ -378,8 +479,10 @@ function toRel(r: (typeof V3_CONTENT.productPages)[ProductId]["rel"][number]): P
 }
 
 export const PRODUCTS: Record<ProductId, Product> = Object.fromEntries(
-  (Object.keys(V3_CONTENT.productPages) as ProductId[]).map((id) => {
-    const p = V3_CONTENT.productPages[id];
+  WOS383_PRODUCT_IDS.map((id) => {
+    const p = WOS383_PRODUCTS[id];
+    const media = WOS383_MEDIA[id];
+    const images = WOS383_IMAGES[id];
     return [
       id,
       {
@@ -387,6 +490,7 @@ export const PRODUCTS: Record<ProductId, Product> = Object.fromEntries(
         name: p.name,
         cat: bi(p.cat[0], p.cat[1]),
         ruo: p.ruo,
+        dev: p.dev ?? false,
         topic: p.topic,
         lead: bi(p.lead[0], p.lead[1]),
         feats: p.feats.map(([enT, koT, enB, koB]) => ({ title: bi(enT, koT), body: bi(enB, koB) })),
@@ -396,6 +500,23 @@ export const PRODUCTS: Record<ProductId, Product> = Object.fromEntries(
         facts: p.facts.map(([enL, koL, enB, koB]) => ({ label: bi(enL, koL), body: bi(enB, koB) })),
         note: p.note ? bi(p.note[0], p.note[1]) : null,
         rel: p.rel.map(toRel),
+        about: p.about.map(([en, ko]) => bi(en, ko)),
+        goals: p.goals.map(([enT, koT, enB, koB]) => ({ title: bi(enT, koT), body: bi(enB, koB) })),
+        setup: p.setup.map(([enT, koT, enB, koB]) => ({ title: bi(enT, koT), body: bi(enB, koB) })),
+        faq: p.faq.map(([enQ, koQ, enA, koA]) => ({ q: bi(enQ, koQ), a: bi(enA, koA) })),
+        gallery: p.gallery.map(([en, ko]) => bi(en, ko)),
+        media: {
+          overview: media.overview,
+          video: media.video ? { ...media.video, label: bi(p.video.label[0], p.video.label[1]) } : null,
+          gallery: media.gallery,
+        },
+        cardImage: images.card,
+        heroImage: images.hero,
+        cardBlurb: bi(cardBlurb(id)[0], cardBlurb(id)[1]),
+        homeBlurb:
+          id === "skinarch" || id === "willy" || id === "familytree"
+            ? bi(homeBlurb(id)[0], homeBlurb(id)[1])
+            : null,
         teaserChips: TEASER[id].chips,
         priceKey: TEASER[id].priceKey,
       },
@@ -403,7 +524,17 @@ export const PRODUCTS: Record<ProductId, Product> = Object.fromEntries(
   }),
 ) as Record<ProductId, Product>;
 
-export const PRODUCT_ORDER: ProductId[] = ["skinarch", "wiz", "brainarch"];
+// Work › Products panel order, from the handoff's after-work-products-new.jpg:
+// UNDULIX, WIZ, BrainArch, 우리家, Willy.
+export const PRODUCT_ORDER: ProductId[] = ["skinarch", "wiz", "brainarch", "familytree", "willy"];
+
+// Home's 3-card preview, from after-home-products.jpg — WIZ Assistant and
+// BrainArch stay Work-only, per the README.
+export const HOME_PRODUCT_ORDER: Extract<ProductId, "skinarch" | "willy" | "familytree">[] = [
+  "skinarch",
+  "willy",
+  "familytree",
+];
 
 // ── FAQ ─────────────────────────────────────────────────────────────────
 //
@@ -450,9 +581,19 @@ export const FAQ: FaqItem[] = [
 
 export type Topic = { id: string; label: Bilingual };
 
+// WOS-383: the harvested "skinarch" topic option is still labelled
+// "SkinArch" (v3's own TOPICS table predates the rename) — this is the
+// Contact sheet's topic <select>, mounted once in SiteChrome and present on
+// every page, so it's the one place a literal "SkinArch" would otherwise
+// survive the rest of this pass. Same override-map pattern as
+// WOS341_PHOTOS/WOS383_SHOTS, scoped to the one id that changed.
+const WOS383_TOPIC_LABELS: Record<string, Bilingual2> = {
+  skinarch: ["UNDULIX", "UNDULIX"],
+};
+
 export const TOPICS: Topic[] = V3_CONTENT.topics.map(([id, ko, en]) => ({
   id,
-  label: bi(en, ko),
+  label: WOS383_TOPIC_LABELS[id] ? bi(WOS383_TOPIC_LABELS[id][0], WOS383_TOPIC_LABELS[id][1]) : bi(en, ko),
 }));
 
 // ── Chip glossary (WOS-336) ─────────────────────────────────────────────

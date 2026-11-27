@@ -30,17 +30,24 @@ test.describe("work: services panel", () => {
 });
 
 test.describe("work: products panel", () => {
-  test("renders the 3 product teaser cards with RUO badges where due", async ({ page }) => {
+  // WOS-383: widened from 3 products to 5 (UNDULIX, WIZ, BrainArch,
+  // 우리家, Willy) and SkinArch renamed UNDULIX — see
+  // e2e/wos383-products-projects.spec.ts for the handoff's own coverage
+  // (card order, new sections, held media). This spec stays scoped to the
+  // pre-existing products-panel contract (card count, RUO badges, link
+  // resolution) with the renamed/widened reality reflected.
+  test("renders the 5 product teaser cards with RUO/In-development badges where due", async ({ page }) => {
     await page.goto("/ko/work/products");
     const cards = page.locator(".panel .cards .card");
-    await expect(cards).toHaveCount(3);
-    await expect(cards.filter({ hasText: "SkinArch" }).locator(".ruo")).toBeVisible();
+    await expect(cards).toHaveCount(5);
+    await expect(cards.filter({ hasText: "UNDULIX" }).locator(".ruo")).toBeVisible();
     await expect(cards.filter({ hasText: "WIZ Assistant" }).locator(".ruo")).toHaveCount(0);
+    await expect(cards.filter({ hasText: "Willy" }).locator(".chip-dev")).toBeVisible();
   });
 
   test("card links resolve to the product detail page", async ({ page }) => {
     await page.goto("/ko/work/products");
-    await page.locator(".card", { hasText: "SkinArch" }).getByRole("link", { name: "SkinArch" }).click();
+    await page.locator(".card", { hasText: "UNDULIX" }).getByRole("link", { name: "UNDULIX" }).click();
     await expect(page).toHaveURL(/\/ko\/products\/skinarch$/);
   });
 });

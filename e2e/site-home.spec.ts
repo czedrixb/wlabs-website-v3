@@ -89,13 +89,18 @@ test.describe("home: project strip (WOS-332)", () => {
     const track = page.locator("#home-projects .filters-track");
     await track.getByRole("button", { name: "헬스 & 웰니스" }).click();
     await expect(page.locator("#home-projects .pcard")).toHaveCount(2);
-    await expect(page.locator("#home-projects .pcard").first()).toContainText("피부");
+    // WOS-383: Skin Optics was rewritten as "UNDULIX — LC-OCT Skin Structure
+    // Research" — new copy ships English in both locale slots (pending
+    // Joseph's translator), so "UNDULIX" is the stable marker here now, not
+    // a Korean word.
+    await expect(page.locator("#home-projects .pcard").first()).toContainText("UNDULIX");
   });
 
   test("/en shows English project titles", async ({ page }) => {
     await page.goto("/en");
     await page.locator("#home-projects").scrollIntoViewIfNeeded();
-    await expect(page.locator("#home-projects .pcard").first()).toContainText("Skin Optics");
+    // WOS-383: Skin Optics → "UNDULIX — LC-OCT Skin Structure Research".
+    await expect(page.locator("#home-projects .pcard").first()).toContainText("UNDULIX");
   });
 });
 

@@ -9,9 +9,21 @@ type Props = { locale: Locale; product: Product; s: SiteStrings["work"] };
 // Work → Products panel's card — the short teaser, not the full detail
 // page (products/[slug], WOS-332 plan's M4). Ported from site/index.html's
 // `#panel-products` `.card`s.
+//
+// WOS-383: five products broke the positional pp1/pp2/pp3 dictionary blurb
+// (one per original product, by id) and the `/site/img/${id}.webp` image
+// template (Willy ships a different file for the card than the hero) — both
+// moved onto the product record itself (content.wos383.ts's cardBlurb/
+// cardImage), so this card now reads everything from `product`.
 export function ProductCard({ locale, product, s }: Props) {
-  const blurb = { skinarch: s.pp1, wiz: s.pp2, brainarch: s.pp3 }[product.id];
-  const price = product.priceKey === "monthly" ? s.monthly : s.priceAsk;
+  const price =
+    product.priceKey === "dev"
+      ? locale === "en"
+        ? "In development"
+        : "개발 중"
+      : product.priceKey === "monthly"
+        ? s.monthly
+        : s.priceAsk;
 
   return (
     <article className="card">
@@ -22,16 +34,17 @@ export function ProductCard({ locale, product, s }: Props) {
       <div
         className="art sp-shot sp-shot-made"
         aria-hidden="true"
-        style={{ "--shot": `url(/site/img/${product.id}.webp)` } as React.CSSProperties}
+        style={{ "--shot": `url(${product.cardImage})` } as React.CSSProperties}
       />
       <div className="tag">
         <span>{locale === "en" ? product.cat.en : product.cat.ko}</span>
         {product.ruo && <span className="ruo">{locale === "en" ? "Research use only" : "연구용"}</span>}
+        {product.dev && <span className="ruo chip-dev">{locale === "en" ? "In development" : "개발 중"}</span>}
       </div>
       <h3>
         <Link href={withLocale(`/products/${product.id}`, locale)}>{product.name}</Link>
       </h3>
-      <p>{blurb}</p>
+      <p>{locale === "en" ? product.cardBlurb.en : product.cardBlurb.ko}</p>
       <div className="chips">
         {/* data-tip + tabIndex opt each chip into the shared glossary
             tooltip (TipboxHost, WOS-336) — chip text IS the CHIP_TIPS term. */}

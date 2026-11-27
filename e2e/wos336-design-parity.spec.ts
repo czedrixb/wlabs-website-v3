@@ -162,24 +162,32 @@ test.describe("WOS-336: product captures (reference thumbnails)", () => {
 
   test("work → products cards get the injected-style slot too", async ({ page }) => {
     await page.goto("/ko/work/products");
+    // WOS-383: widened from 3 products to 5 (PRODUCT_ORDER, content.ts) —
+    // wiz is still index 1 (UNDULIX, WIZ, BrainArch, 우리家, Willy).
     const arts = page.locator(".panel .cards .card .art.sp-shot-made");
-    await expect(arts).toHaveCount(3);
+    await expect(arts).toHaveCount(5);
     const bg = await arts.nth(1).evaluate((el) => getComputedStyle(el).backgroundImage);
     expect(bg).toContain("/site/img/wiz.webp");
   });
 });
 
 test.describe("WOS-336: project placeholders", () => {
-  test("home strip and /work/cases show the dashed Illustration slot, no artwork", async ({
+  // WOS-358/WOS-383 gave six of the eight cases a real capture (see
+  // e2e/wos383-products-projects.spec.ts) — the Home strip's first four
+  // (skin, yumtrack, ulms, pagoda, in PROJECTS' own order) all have one now,
+  // so the dashed placeholder this test originally covered only survives on
+  // /work/cases' unlimited grid, for the two cases that still don't
+  // (kindleup, todont).
+  test("/work/cases still shows the dashed Illustration slot for untouched cases", async ({
     page,
   }) => {
     await page.goto("/ko");
     await page.locator("#home-projects").scrollIntoViewIfNeeded();
-    await expect(page.locator("#home-projects .pcard .pvis-ph")).toHaveCount(4);
+    await expect(page.locator("#home-projects .pcard .pvis-ph")).toHaveCount(0);
     await expect(page.locator("#home-projects .pcard .pvis svg")).toHaveCount(0);
 
     await page.goto("/ko/work/cases");
-    await expect(page.locator(".pgrid .pcard .pvis-ph")).toHaveCount(8);
+    await expect(page.locator(".pgrid .pcard .pvis-ph")).toHaveCount(2);
     // The ::after carries the dashed box + uppercase label.
     const label = await page
       .locator(".pgrid .pvis-ph")

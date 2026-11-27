@@ -76,8 +76,8 @@ test.describe("contact tuner", () => {
     await expect(faq.locator(".sp-faq2-item")).toHaveCount(8);
     await expect(faq.getByRole("button", { name: "한국어와 영어로 모두 일하나요?" })).toBeVisible();
     await expect(faq.locator(".sp-faq2-ctas")).toHaveCount(0);
-    // Q3 keeps its regulatory cap note.
-    await faq.getByRole("button", { name: "SkinArch와 BrainArch는 의료기기인가요?" }).click();
+    // Q3 keeps its regulatory cap note. WOS-383: SkinArch renamed UNDULIX.
+    await faq.getByRole("button", { name: "UNDULIX와 BrainArch는 의료기기인가요?" }).click();
     await expect(faq.locator(".sp-faq2-item.is-open .cap")).toContainText("공개된 성능 수치는 없습니다");
   });
 
@@ -86,7 +86,8 @@ test.describe("contact tuner", () => {
     await expect(page.getByRole("heading", { name: "Tune the wave to your problem." })).toBeVisible();
     await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="2"]').click(); // imaging / data analysis
     await expect(page.locator("#sp-tuner-ro-service-v")).toContainText("03 / Insight");
-    await expect(page.locator("#sp-tuner-ro-product-v")).toContainText("SkinArch (Research Use Only)");
+    // WOS-383: SkinArch renamed UNDULIX.
+    await expect(page.locator("#sp-tuner-ro-product-v")).toContainText("UNDULIX (Research Use Only)");
     await expect(page.locator("#c-topic")).toHaveValue("data");
   });
 });
