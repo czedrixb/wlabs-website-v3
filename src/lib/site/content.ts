@@ -71,6 +71,17 @@ const WOS341_JOINED: { after: string; member: TeamMember }[] = [
   },
 ];
 
+// WOS-384: Boss Matt's directive — Joseph, Ricky and Sing move from
+// Management to Developers with new titles. The v3 harvest predates it and
+// content.generated.ts must stay verbatim, so it's applied here. Order
+// matters: TEAM_GROUPS filters the flat array, so the flat-order move below
+// is also what puts them behind Hoon inside Developers.
+const WOS384_TO_DEV: Record<string, Bilingual> = {
+  Joseph: bi("Lead Full-Stack Developer", "풀스택 리드 개발책임"),
+  Ricky: bi("Full-Stack Developer", "풀스택 개발자"),
+  Sing: bi("AI Engineer", "AI 엔지니어"),
+};
+
 // Flat, source order — Home's six-face teaser is TEAM.slice(0, 6), same as
 // v3's own `TEAM.slice(0,6)` (site/index.html's renderTeam()).
 export const TEAM: TeamMember[] = V3_CONTENT.team
@@ -78,14 +89,23 @@ export const TEAM: TeamMember[] = V3_CONTENT.team
   .map(([name, nameKo, roleEn, roleKo, photo, group]) => ({
     name,
     nameKo: nameKo || null,
-    role: bi(roleEn, roleKo),
+    role: WOS384_TO_DEV[name] ?? bi(roleEn, roleKo),
     photo: WOS341_PHOTOS[name] ?? (photo || null),
-    group: group as TeamGroupId,
+    group: (WOS384_TO_DEV[name] ? "dev" : group) as TeamGroupId,
   }));
 
 for (const { after, member } of WOS341_JOINED) {
   TEAM.splice(TEAM.findIndex((m) => m.name === after) + 1, 0, member);
 }
+
+// Reposition Joseph/Ricky/Sing behind Hoon, in that order — same splice
+// trick WOS341_JOINED uses above, just moving existing members instead of
+// inserting new ones.
+const wos384Moved = ["Joseph", "Ricky", "Sing"].map(
+  (name) => TEAM[TEAM.findIndex((m) => m.name === name)],
+);
+for (const m of wos384Moved) TEAM.splice(TEAM.indexOf(m), 1);
+TEAM.splice(TEAM.findIndex((m) => m.name === "Hoon") + 1, 0, ...wos384Moved);
 
 // GROUPS order, with empty groups dropped — `tbc` ("role to be confirmed")
 // has no members in the current roster, so it never renders.
