@@ -104,6 +104,19 @@ function fixDunsNumber(s: string): string {
     .replace("D-U-N-S® number to be added once confirmed", "D-U-N-S® 696568010");
 }
 
+// WOS-383: the harvest predates the SkinArch → UNDULIX rename (product pages,
+// routes and ids stay "skinarch" — only visible copy changes, see content.ts's
+// PRODUCTS override). "SkinArch" turns up in nine harvested strings across
+// five namespaces (nav subtitle, two FAQ entries, the Work panel's RUO note,
+// the Company teaser and its 2026 timeline paragraph, the Contact tuner's
+// product name and RUO note, and the Home story rail's 2026 milestone) —
+// scoped to the literal word, same convention as fixLocation/fixTeamCount, so
+// a future harvested string that legitimately names the old SkinArch history
+// isn't silently rewritten everywhere.
+function fixSkinArch(s: string): string {
+  return s.replace(/SkinArch/g, "UNDULIX");
+}
+
 function build(locale: Locale) {
   const v3 = V3_STRINGS[locale];
 
@@ -111,6 +124,9 @@ function build(locale: Locale) {
     chrome: {
       ...v3.chrome,
       subTeam: fixTeamCount(v3.chrome.subTeam),
+      // WOS-383: the Work nav dropdown's product subtitle ("SkinArch · WIZ
+      // · BrainArch").
+      subProducts: fixSkinArch(v3.chrome.subProducts),
       // WOS-364: the footer's business-registration line named Seoul.
       // WOS-373: and now reveals the confirmed D-U-N-S number in place of
       // the harvest's placeholder clause.
@@ -211,15 +227,26 @@ function build(locale: Locale) {
       // it.
       a4: fixLocation(fixTeamCount(v3.faq.a4)),
       a5: fixLocation(fixTeamCount(v3.faq.a5)),
+      // WOS-383: "Are SkinArch and BrainArch medical devices?" / its answer —
+      // shown on both FAQ surfaces (Home's 4-item set and Contact's 8-item
+      // inquiry set, see Faq.tsx's header comment).
+      q3: fixSkinArch(v3.faq.q3),
+      a3: fixSkinArch(v3.faq.a3),
     },
-    // WOS-332: Work/Company panels + product/project detail pages. Plain
-    // passthroughs — no markup-bearing strings or cross-references in this
-    // slice the way home/proof/band/faq have above.
-    work: v3.work,
+    // WOS-332: Work/Company panels + product/project detail pages. Mostly
+    // plain passthroughs — no markup-bearing strings or cross-references in
+    // this slice the way home/proof/band/faq have above.
+    // WOS-383: ruoNote is the one exception, naming SkinArch directly.
+    work: { ...v3.work, ruoNote: fixSkinArch(v3.work.ruoNote) },
     company: {
       ...v3.company,
       // WOS-364: the Story panel's founding line named Seoul.
       storyLead: fixLocation(v3.company.storyLead),
+      // WOS-383: the company teaser's product list and the 2026 timeline
+      // entry ("...in August SkinArch and BrainArch become product lines of
+      // their own.") both name SkinArch directly.
+      coLead2: fixSkinArch(v3.company.coLead2),
+      tl5p: fixSkinArch(v3.company.tl5p),
     },
     // WOS-342: posts are no longer a separate "blog" chip — they carry the
     // same news/notes/research taxonomy as the static articles (Posts.ts's
@@ -268,6 +295,11 @@ function build(locale: Locale) {
     // data tables use (tunerData.ts) instead of string-assembling key names.
     tuner: {
       ...v3.tuner,
+      // WOS-383: the tuner's own product name + RUO note, independent of
+      // work.ruoNote/chrome.subProducts above — same harvested sentence,
+      // different namespace (SpTuner.tsx, tunerData.ts's nameField: "nmSkin").
+      nmSkin: fixSkinArch(v3.tuner.nmSkin),
+      ruoNote: fixSkinArch(v3.tuner.ruoNote),
       optionLabels: {
         ai: v3.tuner.o_ai,
         software: v3.tuner.o_software,
@@ -309,7 +341,17 @@ function build(locale: Locale) {
     // structural rows in content.ts (RAIL_ENTRIES); this slice carries the
     // rail's own chrome (scrubber, pills, counters, rule aside, chips).
     // WOS-341: the team milestone's title carries the headcount.
-    rail: { ...v3.rail, teamH: fixTeamCount(v3.rail.teamH) },
+    // WOS-383: the rail's own 2026 milestone (ruo/skinH/plineH/m2026P) names
+    // SkinArch too — StoryRail.tsx's Home surface, independent of (and
+    // byte-identical in source to) company.tl5p above.
+    rail: {
+      ...v3.rail,
+      teamH: fixTeamCount(v3.rail.teamH),
+      ruo: fixSkinArch(v3.rail.ruo),
+      skinH: fixSkinArch(v3.rail.skinH),
+      plineH: fixSkinArch(v3.rail.plineH),
+      m2026P: fixSkinArch(v3.rail.m2026P),
+    },
     // WOS-336: /search. The result-group labels come from v3's `KIND`
     // table (content.generated.ts), resolved per locale here so
     // SearchClient gets one flat strings slice.

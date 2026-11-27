@@ -15,12 +15,17 @@ import Image from "next/image";
 // shows one image, just small-inline vs. large-in-dialog.
 type Props = {
   src: string;
+  // WOS-383: the handoff's captures aren't a uniform canvas the way WOS-358's
+  // single build script guaranteed (see content.ts's WOS383_SHOTS) — the
+  // lightbox's full-size <Image> needs the asset's own intrinsic size.
+  width: number;
+  height: number;
   title: string;
   expandLabel: string;
   closeLabel: string;
 };
 
-export function ProjectShotHero({ src, title, expandLabel, closeLabel }: Props) {
+export function ProjectShotHero({ src, width, height, title, expandLabel, closeLabel }: Props) {
   const [open, setOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -69,9 +74,7 @@ export function ProjectShotHero({ src, title, expandLabel, closeLabel }: Props) 
             </svg>
           </button>
           <figure>
-            {/* the build script's canvas is always 1600x1000 — see
-                scripts/wos358-build-case-shots.mjs's CANVAS const */}
-            <Image src={src} width={1600} height={1000} alt="" sizes="94vw" />
+            <Image src={src} width={width} height={height} alt="" sizes="94vw" />
             <figcaption>{title}</figcaption>
           </figure>
         </div>

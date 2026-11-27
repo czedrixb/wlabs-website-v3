@@ -1,0 +1,1167 @@
+{
+  "skinarch": {
+    "name": "UNDULIX",
+    "cat": [
+      "Imaging",
+      "이미징"
+    ],
+    "ruo": true,
+    "topic": "skinarch",
+    "lead": [
+      "LC-OCT imaging and 3D skin-structure analysis software for research teams. Measure layers, segment regions and reconstruct in three dimensions — inside one workflow, with the numbers exported for your own analysis.",
+      "연구팀을 위한 LC-OCT 영상·3D 피부 구조 분석 소프트웨어. 층 구조 측정, 영역 분할, 3차원 재구성을 하나의 워크플로에서 수행하고 수치를 그대로 내보냅니다."
+    ],
+    "feats": [
+      [
+        "Layer measurement",
+        "층 구조 측정",
+        "Epidermal thickness and layer boundaries read from LC-OCT stacks, with every measurement reviewable and exportable.",
+        "LC-OCT 스택에서 표피 두께와 층 경계를 측정합니다. 모든 측정값은 검토·내보내기가 가능합니다."
+      ],
+      [
+        "Region segmentation",
+        "영역 분할",
+        "Mark and quantify structures across a stack; correct the result where the researcher disagrees.",
+        "스택 전체에서 구조를 표시하고 정량화합니다. 연구자가 직접 결과를 수정할 수 있습니다."
+      ],
+      [
+        "3D reconstruction",
+        "3D 재구성",
+        "Volumes built from image stacks — rotate, section and export views for papers and reports.",
+        "이미지 스택으로 볼륨을 구성해 회전·단면·내보내기를 지원합니다."
+      ],
+      [
+        "Batch & export",
+        "일괄 처리·내보내기",
+        "Process sets of scans with the same settings; results leave as CSV and images for your pipeline.",
+        "동일한 설정으로 스캔 세트를 처리하고 CSV와 이미지로 결과를 내보냅니다."
+      ]
+    ],
+    "steps": [
+      [
+        "Import",
+        "가져오기",
+        "Load LC-OCT stacks from your device software.",
+        "장비 소프트웨어의 LC-OCT 스택을 불러옵니다."
+      ],
+      [
+        "Analyse",
+        "분석",
+        "Automated measurement and segmentation, then researcher review.",
+        "자동 측정·분할 후 연구자가 검토합니다."
+      ],
+      [
+        "Export",
+        "내보내기",
+        "Quantified results and 3D views, ready for your study.",
+        "정량 결과와 3D 뷰를 연구에 바로 사용합니다."
+      ]
+    ],
+    "whoH": [
+      "Built for research teams working with LC-OCT.",
+      "LC-OCT를 다루는 연구팀을 위해."
+    ],
+    "who": [
+      "Cosmetic and dermatological research groups, CROs and imaging labs working with LC-OCT devices.",
+      "LC-OCT 장비를 사용하는 화장품·피부과학 연구 그룹, CRO, 영상 연구실."
+    ],
+    "facts": [
+      [
+        "Status",
+        "상태",
+        "Research Use Only. Not a medical device; not for diagnosis.",
+        "연구용(Research Use Only). 의료기기가 아니며 진단 목적이 아닙니다."
+      ],
+      [
+        "Pricing",
+        "가격",
+        "On request — scoped to your device setup and team size.",
+        "문의 — 장비 구성과 팀 규모에 맞춰 안내합니다."
+      ],
+      [
+        "Deployment",
+        "도입 방식",
+        "Discussed per project.",
+        "프로젝트별로 협의합니다."
+      ],
+      [
+        "Support",
+        "지원",
+        "Onboarding and implementation by the W Labs team.",
+        "W Labs 팀이 온보딩과 도입을 지원합니다."
+      ]
+    ],
+    "note": [
+      "UNDULIX is research software. Nothing on this page claims diagnostic, screening or assessment performance.",
+      "UNDULIX는 연구용 소프트웨어입니다. 이 페이지는 진단·선별·평가 성능을 주장하지 않습니다."
+    ],
+    "rel": [
+      {
+        "k": "proj",
+        "id": "skin",
+        "ab": "UR",
+        "t": "UNDULIX research"
+      },
+      {
+        "k": "svc",
+        "ab": "DI",
+        "t": [
+          "Data & Imaging Intelligence",
+          "데이터·이미징 인텔리전스"
+        ]
+      }
+    ],
+    "about": [
+      [
+        "UNDULIX is W Labs' analysis software for LC-OCT skin imaging. It finds the dermal–epidermal junction (DEJ), the undulating boundary between the epidermis and the dermis, in every slice of a scan, and turns it into measurements a research team can use.",
+        "UNDULIX is W Labs' analysis software for LC-OCT skin imaging. It finds the dermal–epidermal junction (DEJ), the undulating boundary between the epidermis and the dermis, in every slice of a scan, and turns it into measurements a research team can use."
+      ],
+      [
+        "An LC-OCT volume can hold around 500 cross-sections. Traced by hand, the junction takes hours and depends on who draws it: two readers rarely trace the same line. UNDULIX traces every slice the same way and marks where it is less certain, so reviewers spend their time where it matters.",
+        "An LC-OCT volume can hold around 500 cross-sections. Traced by hand, the junction takes hours and depends on who draws it: two readers rarely trace the same line. UNDULIX traces every slice the same way and marks where it is less certain, so reviewers spend their time where it matters."
+      ],
+      [
+        "Your lab keeps scanning exactly as it does today. Export the volume as a .tif stack, import it and run it with one click. A person accepts or excludes each run, and that decision is recorded with the result.",
+        "Your lab keeps scanning exactly as it does today. Export the volume as a .tif stack, import it and run it with one click. A person accepts or excludes each run, and that decision is recorded with the result."
+      ],
+      [
+        "What comes out: undulation, roughness (Rq, Ra) and surface area per scan and per region, overlays, and a PDF or HTML study report. Each export carries the model version and settings, so a figure can be compared or repeated later. UNDULIX is Research Use Only software and makes no diagnostic or screening claims.",
+        "What comes out: undulation, roughness (Rq, Ra) and surface area per scan and per region, overlays, and a PDF or HTML study report. Each export carries the model version and settings, so a figure can be compared or repeated later. UNDULIX is Research Use Only software and makes no diagnostic or screening claims."
+      ]
+    ],
+    "video": {
+      "label": [
+        "UNDULIX product film, 2 min",
+        "UNDULIX product film, 2 min"
+      ],
+      "pending": true
+    },
+    "gallery": [
+      [
+        "The 2D viewer: the junction traced on every slice, with low-confidence regions marked for review.",
+        "The 2D viewer: the junction traced on every slice, with low-confidence regions marked for review."
+      ],
+      [
+        "An LC-OCT B-scan as it leaves the lab's own device. Nothing about how your team scans changes.",
+        "An LC-OCT B-scan as it leaves the lab's own device. Nothing about how your team scans changes."
+      ],
+      [
+        "Export: metrics as CSV, slices and overlays as PNG, run metadata as JSON, and a PDF report.",
+        "Export: metrics as CSV, slices and overlays as PNG, run metadata as JSON, and a PDF report."
+      ],
+      [
+        "Illustrative 3D DEJ surface. A procedural render, not a measurement.",
+        "Illustrative 3D DEJ surface. A procedural render, not a measurement."
+      ]
+    ],
+    "goals": [
+      [
+        "Hundreds of slices per scan",
+        "Hundreds of slices per scan",
+        "A single LC-OCT volume can hold around 500 B-scans. Tracing the dermal–epidermal junction through each one by hand slows every study down.",
+        "A single LC-OCT volume can hold around 500 B-scans. Tracing the dermal–epidermal junction through each one by hand slows every study down."
+      ],
+      [
+        "Two readers, two answers",
+        "Two readers, two answers",
+        "Manual tracing depends on who does it, so the same scan can give different figures. UNDULIX traces every slice the same way.",
+        "Manual tracing depends on who does it, so the same scan can give different figures. UNDULIX traces every slice the same way."
+      ],
+      [
+        "Numbers you can repeat",
+        "Numbers you can repeat",
+        "Model version, settings and confidence are stored with each result, so a figure can be compared or repeated later.",
+        "Model version, settings and confidence are stored with each result, so a figure can be compared or repeated later."
+      ]
+    ],
+    "setup": [
+      [
+        "Scan as you do today",
+        "Scan as you do today",
+        "Your team scans the study site with its own LC-OCT device and exports the volume as a .tif stack.",
+        "Your team scans the study site with its own LC-OCT device and exports the volume as a .tif stack."
+      ],
+      [
+        "Import and run",
+        "Import and run",
+        "One click. The AI traces the junction slice by slice and flags where it is less certain.",
+        "One click. The AI traces the junction slice by slice and flags where it is less certain."
+      ],
+      [
+        "Review",
+        "Review",
+        "A person accepts or excludes each run, and that decision is recorded.",
+        "A person accepts or excludes each run, and that decision is recorded."
+      ],
+      [
+        "Export",
+        "Export",
+        "PDF or HTML report, CSV, PNG and JSON, each carrying the run's metadata.",
+        "PDF or HTML report, CSV, PNG and JSON, each carrying the run's metadata."
+      ]
+    ],
+    "faq": [
+      [
+        "Does UNDULIX change how we scan?",
+        "Does UNDULIX change how we scan?",
+        "No. UNDULIX comes in after your imaging: your lab measures with its own device, UNDULIX analyses the exported stack.",
+        "No. UNDULIX comes in after your imaging: your lab measures with its own device, UNDULIX analyses the exported stack."
+      ],
+      [
+        "What do we get out of it?",
+        "What do we get out of it?",
+        "Undulation (%), roughness Rq and Ra (µm) and surface area (mm²), per scan and per region, plus overlays and a study report.",
+        "Undulation (%), roughness Rq and Ra (µm) and surface area (mm²), per scan and per region, plus overlays and a study report."
+      ],
+      [
+        "Is it a medical device?",
+        "Is it a medical device?",
+        "No. UNDULIX is Research Use Only software. It is not for diagnosis and makes no diagnostic or screening claims.",
+        "No. UNDULIX is Research Use Only software. It is not for diagnosis and makes no diagnostic or screening claims."
+      ]
+    ],
+    "media": {
+      "video": "media/products/skinarch/video.mp4",
+      "poster": "media/products/skinarch/poster.webp",
+      "overview": "media/products/skinarch/overview.webp",
+      "gallery": [
+        "media/products/skinarch/g1.webp",
+        "media/products/skinarch/g2.webp",
+        "media/products/skinarch/g3.webp",
+        "media/products/skinarch/g4.webp"
+      ]
+    }
+  },
+  "brainarch": {
+    "name": "BrainArch",
+    "cat": [
+      "Imaging",
+      "이미징"
+    ],
+    "ruo": true,
+    "topic": "brainarch",
+    "lead": [
+      "Brain CT image analysis software for research. Pre-processing, visualisation and AI analysis in one research workflow — built to support researchers, not to replace clinical judgement.",
+      "연구용 뇌 CT 영상 분석 소프트웨어. 전처리, 시각화, AI 분석을 하나의 연구 워크플로로 연결합니다. 연구자를 돕는 도구이며 임상 판단을 대신하지 않습니다."
+    ],
+    "feats": [
+      [
+        "Pre-processing",
+        "전처리",
+        "Import CT series, normalise and window them consistently across a study.",
+        "CT 시리즈를 불러와 연구 전체에 일관된 정규화·윈도잉을 적용합니다."
+      ],
+      [
+        "Visualisation",
+        "시각화",
+        "Slice views with overlays, side-by-side comparison and annotation.",
+        "오버레이가 있는 단면 뷰, 비교 보기, 주석 기능."
+      ],
+      [
+        "AI analysis",
+        "AI 분석",
+        "Models highlight regions of interest for the researcher to review and confirm.",
+        "모델이 관심 영역을 표시하고 연구자가 검토·확정합니다."
+      ],
+      [
+        "Study management",
+        "연구 관리",
+        "Organise cases, keep annotations with their series, export for statistics.",
+        "케이스를 정리하고 주석을 시리즈와 함께 보관하며 통계용으로 내보냅니다."
+      ]
+    ],
+    "steps": [
+      [
+        "Import",
+        "가져오기",
+        "CT series into a study.",
+        "CT 시리즈를 연구에 추가합니다."
+      ],
+      [
+        "Review",
+        "검토",
+        "AI overlays alongside the original slices.",
+        "원본 단면과 AI 오버레이를 함께 검토합니다."
+      ],
+      [
+        "Export",
+        "내보내기",
+        "Findings and annotations for your analysis.",
+        "분석용 결과와 주석을 내보냅니다."
+      ]
+    ],
+    "whoH": [
+      "Built for neuroimaging research.",
+      "신경영상 연구를 위해."
+    ],
+    "who": [
+      "Neuroimaging research groups, hospital research units and AI research teams working with brain CT.",
+      "뇌 CT를 다루는 신경영상 연구 그룹, 병원 연구 부서, AI 연구팀."
+    ],
+    "facts": [
+      [
+        "Status",
+        "상태",
+        "Research Use Only. Not cleared as a medical device.",
+        "연구용(Research Use Only). 의료기기 허가를 받지 않았습니다."
+      ],
+      [
+        "Performance",
+        "성능",
+        "No performance figures are published. Results are shared under research agreements.",
+        "공개된 성능 수치가 없습니다. 결과는 연구 협약 하에 공유합니다."
+      ],
+      [
+        "Pricing",
+        "가격",
+        "On request.",
+        "문의."
+      ],
+      [
+        "Support",
+        "지원",
+        "Set-up and research support by the W Labs team.",
+        "W Labs 팀이 구축과 연구를 지원합니다."
+      ]
+    ],
+    "note": [
+      "BrainArch is research software. It does not replace clinical judgement and makes no diagnostic claims.",
+      "BrainArch는 연구용 소프트웨어입니다. 임상 판단을 대신하지 않으며 진단 성능을 주장하지 않습니다."
+    ],
+    "rel": [
+      {
+        "k": "svc",
+        "ab": "DI",
+        "t": [
+          "Data & Imaging Intelligence",
+          "데이터·이미징 인텔리전스"
+        ]
+      },
+      {
+        "k": "svc",
+        "ab": "AI",
+        "t": [
+          "AI & Intelligent Automation",
+          "AI·지능형 자동화"
+        ]
+      }
+    ],
+    "about": [
+      [
+        "BrainArch is W Labs' research software for brain CT. It brings pre-processing, visualisation and AI analysis into one workflow, so a research team can move through a study without juggling separate tools.",
+        "BrainArch is W Labs' research software for brain CT. It brings pre-processing, visualisation and AI analysis into one workflow, so a research team can move through a study without juggling separate tools."
+      ],
+      [
+        "A CT series runs to many slices. BrainArch localises: it marks candidate regions slice by slice, so the researcher knows where to look first.",
+        "A CT series runs to many slices. BrainArch localises: it marks candidate regions slice by slice, so the researcher knows where to look first."
+      ],
+      [
+        "The researcher then reviews each region against the original slices and confirms or rejects it. BrainArch does not diagnose, score or classify; the decision stays with the person reviewing.",
+        "The researcher then reviews each region against the original slices and confirms or rejects it. BrainArch does not diagnose, score or classify; the decision stays with the person reviewing."
+      ],
+      [
+        "Annotations stay with their series and export for statistics. A desktop client works with an inference service, set up with each research site. BrainArch is Research Use Only and is not cleared as a medical device.",
+        "Annotations stay with their series and export for statistics. A desktop client works with an inference service, set up with each research site. BrainArch is Research Use Only and is not cleared as a medical device."
+      ]
+    ],
+    "video": {
+      "label": [
+        "BrainArch introduction, 1 min",
+        "BrainArch introduction, 1 min"
+      ],
+      "pending": true
+    },
+    "gallery": [
+      [
+        "Load a CT series into a study.",
+        "Load a CT series into a study."
+      ],
+      [
+        "Localise: candidate regions are marked slice by slice.",
+        "Localise: candidate regions are marked slice by slice."
+      ],
+      [
+        "Review: the boundary drawn on the source CT slice, for the researcher to confirm.",
+        "Review: the boundary drawn on the source CT slice, for the researcher to confirm."
+      ],
+      [
+        "A desktop client working with an inference service.",
+        "A desktop client working with an inference service."
+      ]
+    ],
+    "goals": [
+      [
+        "Long series, one reader",
+        "Long series, one reader",
+        "A CT series runs to many slices. Finding where to look first takes time a research team rarely has.",
+        "A CT series runs to many slices. Finding where to look first takes time a research team rarely has."
+      ],
+      [
+        "The researcher stays in charge",
+        "The researcher stays in charge",
+        "BrainArch localises; a person reviews every region against the original slices and decides.",
+        "BrainArch localises; a person reviews every region against the original slices and decides."
+      ],
+      [
+        "One place for the study",
+        "One place for the study",
+        "Series, overlays and annotations stay together, ready to export for analysis.",
+        "Series, overlays and annotations stay together, ready to export for analysis."
+      ]
+    ],
+    "setup": [
+      [
+        "Import",
+        "Import",
+        "Add CT series to a study.",
+        "Add CT series to a study."
+      ],
+      [
+        "Localise",
+        "Localise",
+        "AI marks candidate regions slice by slice.",
+        "AI marks candidate regions slice by slice."
+      ],
+      [
+        "Review",
+        "Review",
+        "Check each region against the source slices and confirm or reject it.",
+        "Check each region against the source slices and confirm or reject it."
+      ],
+      [
+        "Export",
+        "Export",
+        "Take annotations and findings into your own analysis.",
+        "Take annotations and findings into your own analysis."
+      ]
+    ],
+    "faq": [
+      [
+        "Is BrainArch a diagnostic device?",
+        "Is BrainArch a diagnostic device?",
+        "No. BrainArch is Research Use Only and is not cleared as a medical device. It does not replace clinical judgement.",
+        "No. BrainArch is Research Use Only and is not cleared as a medical device. It does not replace clinical judgement."
+      ],
+      [
+        "Does it diagnose, score or classify?",
+        "Does it diagnose, score or classify?",
+        "No. It localises regions for a researcher to review. It gives no diagnosis, score or classification.",
+        "No. It localises regions for a researcher to review. It gives no diagnosis, score or classification."
+      ],
+      [
+        "How is it deployed?",
+        "How is it deployed?",
+        "A desktop client works with an inference service. The set-up is agreed with each research site.",
+        "A desktop client works with an inference service. The set-up is agreed with each research site."
+      ]
+    ],
+    "media": {
+      "video": "media/products/brainarch/video.mp4",
+      "poster": "media/products/brainarch/poster.webp",
+      "overview": "media/products/brainarch/overview.webp",
+      "gallery": [
+        "media/products/brainarch/g1.webp",
+        "media/products/brainarch/g2.webp",
+        "media/products/brainarch/g3.webp",
+        "media/products/brainarch/g4.webp"
+      ]
+    }
+  },
+  "willy": {
+    "name": "Willy",
+    "cat": [
+      "AI agent",
+      "AI agent"
+    ],
+    "ruo": false,
+    "dev": true,
+    "topic": "willy",
+    "lead": [
+      "Willy is W Labs' AI agent for teams, in development. It answers from what the team has written down and asks before it changes anything. If there is no record, it says so instead of guessing.",
+      "Willy is W Labs' AI agent for teams, in development. It answers from what the team has written down and asks before it changes anything. If there is no record, it says so instead of guessing."
+    ],
+    "feats": [
+      [
+        "Answers from your records",
+        "Answers from your records",
+        "Willy answers from the team's own tasks, schedules and notes, not the open web.",
+        "Willy answers from the team's own tasks, schedules and notes, not the open web."
+      ],
+      [
+        "Asks before it acts",
+        "Asks before it acts",
+        "It proposes a change and waits. Nothing moves until a person approves.",
+        "It proposes a change and waits. Nothing moves until a person approves."
+      ],
+      [
+        "Says when it doesn't know",
+        "Says when it doesn't know",
+        "No record means no answer, not a guess.",
+        "No record means no answer, not a guess."
+      ],
+      [
+        "Where the team is",
+        "Where the team is",
+        "Designed for the desk, phone, watch, meeting room and reception.",
+        "Designed for the desk, phone, watch, meeting room and reception."
+      ]
+    ],
+    "steps": [
+      [
+        "Ask",
+        "Ask",
+        "Ask in plain words, wherever you are.",
+        "Ask in plain words, wherever you are."
+      ],
+      [
+        "Check",
+        "Check",
+        "Willy answers from the records and shows what it found.",
+        "Willy answers from the records and shows what it found."
+      ],
+      [
+        "Approve",
+        "Approve",
+        "If something should change, you approve it first.",
+        "If something should change, you approve it first."
+      ]
+    ],
+    "whoH": [
+      "Built for teams that run on shared records.",
+      "Built for teams that run on shared records."
+    ],
+    "who": [
+      "Teams whose tasks, schedules and decisions live in many places, and who want answers from them without handing control to an AI.",
+      "Teams whose tasks, schedules and decisions live in many places, and who want answers from them without handing control to an AI."
+    ],
+    "facts": [
+      [
+        "Status",
+        "상태",
+        "In development. The screens shown are prototype concepts.",
+        "In development. The screens shown are prototype concepts."
+      ],
+      [
+        "Approval",
+        "Approval",
+        "Every change needs a person's approval.",
+        "Every change needs a person's approval."
+      ],
+      [
+        "Pilots",
+        "Pilots",
+        "Discussed with each team.",
+        "Discussed with each team."
+      ],
+      [
+        "Support",
+        "지원",
+        "Set-up with the W Labs team.",
+        "Set-up with the W Labs team."
+      ]
+    ],
+    "note": null,
+    "rel": [
+      {
+        "k": "svc",
+        "ab": "AI",
+        "t": [
+          "AI & Intelligent Automation",
+          "AI·지능형 자동화"
+        ]
+      },
+      {
+        "k": "svc",
+        "ab": "CS",
+        "t": [
+          "Custom Software Development",
+          "맞춤 소프트웨어 개발"
+        ]
+      }
+    ],
+    "about": [
+      [
+        "Willy is W Labs' AI agent for teams, now in development. It answers questions from what the team has already written down: tasks, schedules, notes and decisions.",
+        "Willy is W Labs' AI agent for teams, now in development. It answers questions from what the team has already written down: tasks, schedules, notes and decisions."
+      ],
+      [
+        "Two rules shape it. Willy asks before it acts: it proposes a change and waits, and only changes what a person approves. And it does not guess: when there is no record, it says so.",
+        "Two rules shape it. Willy asks before it acts: it proposes a change and waits, and only changes what a person approves. And it does not guess: when there is no record, it says so."
+      ],
+      [
+        "It is designed to be where the team is: at a desk, on a phone or a watch, in a meeting room, or at reception welcoming a guest. In meetings it tells everyone when it is listening, and it can be paused at any time.",
+        "It is designed to be where the team is: at a desk, on a phone or a watch, in a meeting room, or at reception welcoming a guest. In meetings it tells everyone when it is listening, and it can be paused at any time."
+      ],
+      [
+        "Willy is not available yet, and the screens on this page are prototype concepts. If your team runs on shared records and wants answers from them without handing control to an AI, talk to us about a pilot.",
+        "Willy is not available yet, and the screens on this page are prototype concepts. If your team runs on shared records and wants answers from them without handing control to an AI, talk to us about a pilot."
+      ]
+    ],
+    "video": {
+      "label": [
+        "Willy concept film, 88 s",
+        "Willy concept film, 88 s"
+      ],
+      "pending": true
+    },
+    "gallery": [
+      [
+        "At a desk: Willy proposes the change and waits for approval.",
+        "At a desk: Willy proposes the change and waits for approval."
+      ],
+      [
+        "At reception: welcoming a guest and letting the host know.",
+        "At reception: welcoming a guest and letting the host know."
+      ],
+      [
+        "On the move: asked who is late, it shows what is overdue instead.",
+        "On the move: asked who is late, it shows what is overdue instead."
+      ],
+      [
+        "In a meeting: it says when it is listening, and pauses when asked.",
+        "In a meeting: it says when it is listening, and pauses when asked."
+      ]
+    ],
+    "goals": [
+      [
+        "Answers trapped in chat threads",
+        "Answers trapped in chat threads",
+        "What a team knows is scattered across messages, files and people's memories. Willy answers from what is written down.",
+        "What a team knows is scattered across messages, files and people's memories. Willy answers from what is written down."
+      ],
+      [
+        "AI you can trust with changes",
+        "AI you can trust with changes",
+        "An agent that acts on its own is hard to trust. Willy asks first and only changes what a person approves.",
+        "An agent that acts on its own is hard to trust. Willy asks first and only changes what a person approves."
+      ],
+      [
+        "No record, no guess",
+        "No record, no guess",
+        "When there is nothing written, Willy says so instead of making something up.",
+        "When there is nothing written, Willy says so instead of making something up."
+      ]
+    ],
+    "setup": [
+      [
+        "Connect the records",
+        "Connect the records",
+        "Choose the team records Willy may read: tasks, schedules, notes.",
+        "Choose the team records Willy may read: tasks, schedules, notes."
+      ],
+      [
+        "Set what it may change",
+        "Set what it may change",
+        "Decide which updates Willy can propose. Every one still needs a person's approval.",
+        "Decide which updates Willy can propose. Every one still needs a person's approval."
+      ],
+      [
+        "Choose where it works",
+        "Choose where it works",
+        "Desk, phone, watch, meeting room or reception, wherever the team needs it.",
+        "Desk, phone, watch, meeting room or reception, wherever the team needs it."
+      ],
+      [
+        "Pilot with one team",
+        "Pilot with one team",
+        "Start small, see what the team asks, then widen.",
+        "Start small, see what the team asks, then widen."
+      ]
+    ],
+    "faq": [
+      [
+        "Is Willy available now?",
+        "Is Willy available now?",
+        "Not yet. Willy is in development, and the screens on this page are prototype concepts. Talk to us about a pilot.",
+        "Not yet. Willy is in development, and the screens on this page are prototype concepts. Talk to us about a pilot."
+      ],
+      [
+        "Does it change things on its own?",
+        "Does it change things on its own?",
+        "No. Willy proposes; a person approves. It only changes what you approve.",
+        "No. Willy proposes; a person approves. It only changes what you approve."
+      ],
+      [
+        "Does it listen all the time?",
+        "Does it listen all the time?",
+        "No. In a meeting it tells everyone it is listening, and it can be paused at any time.",
+        "No. In a meeting it tells everyone it is listening, and it can be paused at any time."
+      ]
+    ],
+    "media": {
+      "video": "media/products/willy/video.mp4",
+      "poster": "media/products/willy/poster.webp",
+      "overview": "media/products/willy/overview.webp",
+      "gallery": [
+        "media/products/willy/g1.webp",
+        "media/products/willy/g2.webp",
+        "media/products/willy/g3.webp",
+        "media/products/willy/g4.webp"
+      ]
+    }
+  },
+  "familytree": {
+    "name": "우리家",
+    "cat": [
+      "Family records",
+      "Family records"
+    ],
+    "ruo": false,
+    "topic": "familytree",
+    "lead": [
+      "우리家 turns the paper clan register (jokbo) into a family tree anyone can search. AI reads the Hanja register and records each person's source page. Characters it cannot read are left as ○: nothing is guessed.",
+      "우리家는 종이 족보를 누구나 찾아볼 수 있는 가계도로 바꿉니다. AI가 한자 족보를 읽어 인물마다 원문 쪽수까지 기록합니다. 읽을 수 없는 글자는 ○로 남깁니다. 추측하지 않습니다."
+    ],
+    "feats": [
+      [
+        "You at the centre",
+        "You at the centre",
+        "With you at the centre, the whole family tree opens at a glance.",
+        "나를 중심으로 우리 집안 가계도가 한눈에 펼쳐집니다."
+      ],
+      [
+        "A record for everyone",
+        "A record for everyone",
+        "Open a branch and each family member's record is right there.",
+        "가지를 펼치면 가족 한 사람 한 사람의 기록이 보입니다."
+      ],
+      [
+        "Search by name",
+        "Search by name",
+        "Type a name and the tree takes you straight to that ancestor.",
+        "이름만 입력하면 가계도에서 조상을 바로 찾아갑니다."
+      ],
+      [
+        "AI reading, with sources",
+        "AI reading, with sources",
+        "AI reads the Hanja register and keeps each person's source page. Unreadable characters stay ○, never guessed.",
+        "AI가 한자 족보를 읽어 인물마다 원문 쪽수까지 기록합니다. 읽을 수 없는 글자는 ○로 남깁니다."
+      ]
+    ],
+    "steps": [
+      [
+        "Read",
+        "Read",
+        "AI reads the paper register and records each person's source page.",
+        "AI가 한자 족보를 읽어 인물마다 원문 쪽수까지 기록합니다."
+      ],
+      [
+        "Approve",
+        "Approve",
+        "Once the clan approves you, you go straight into your family tree.",
+        "종중의 승인을 받으면 바로 가계도로 들어갑니다."
+      ],
+      [
+        "Share",
+        "Share",
+        "The whole family reads one tree, together.",
+        "온 가족이 함께 보는 우리 집안 이야기"
+      ]
+    ],
+    "whoH": [
+      "Built for clans with a paper jokbo.",
+      "Built for clans with a paper jokbo."
+    ],
+    "who": [
+      "Clan associations and families who want their register readable by every generation, not only the elders who can read Hanja.",
+      "Clan associations and families who want their register readable by every generation, not only the elders who can read Hanja."
+    ],
+    "facts": [
+      [
+        "Status",
+        "상태",
+        "Working prototype. Talk to us about your clan's register.",
+        "Working prototype. Talk to us about your clan's register."
+      ],
+      [
+        "Pricing",
+        "가격",
+        "On request.",
+        "문의."
+      ],
+      [
+        "Languages",
+        "언어",
+        "Korean and English.",
+        "한국어, 영어."
+      ],
+      [
+        "Support",
+        "지원",
+        "Set-up with the W Labs team.",
+        "Set-up with the W Labs team."
+      ]
+    ],
+    "note": null,
+    "rel": [
+      {
+        "k": "svc",
+        "ab": "AI",
+        "t": [
+          "AI & Intelligent Automation",
+          "AI·지능형 자동화"
+        ]
+      },
+      {
+        "k": "svc",
+        "ab": "CS",
+        "t": [
+          "Custom Software Development",
+          "맞춤 소프트웨어 개발"
+        ]
+      }
+    ],
+    "about": [
+      [
+        "우리家 turns a clan's paper register, the jokbo, into a family tree anyone can search. Many families keep their jokbo as thousands of pages of Hanja that fewer people can read each year; 우리家 makes it something the whole family can open.",
+        "우리家 turns a clan's paper register, the jokbo, into a family tree anyone can search. Many families keep their jokbo as thousands of pages of Hanja that fewer people can read each year; 우리家 makes it something the whole family can open."
+      ],
+      [
+        "AI reads the Hanja register and records each person's source page. Characters it cannot read are left as ○ rather than guessed, and every person links back to the page they came from, so the record can always be checked against the original.",
+        "AI reads the Hanja register and records each person's source page. Characters it cannot read are left as ○ rather than guessed, and every person links back to the page they came from, so the record can always be checked against the original."
+      ],
+      [
+        "Access follows the clan: a member requests access, the clan approves, and they go straight into the tree. With you at the centre, the family tree opens at a glance. Open a branch to see each person's record, or type a name to jump to an ancestor.",
+        "Access follows the clan: a member requests access, the clan approves, and they go straight into the tree. With you at the centre, the family tree opens at a glance. Open a branch to see each person's record, or type a name to jump to an ancestor."
+      ],
+      [
+        "The app works in Korean and English, so relatives abroad can read it too. 우리家 is a working prototype: talk to us about your clan's register.",
+        "The app works in Korean and English, so relatives abroad can read it too. 우리家 is a working prototype: talk to us about your clan's register."
+      ]
+    ],
+    "video": {
+      "label": [
+        "우리家 promo film, 68 s, in Korean",
+        "우리家 홍보 영상 (68초)"
+      ],
+      "pending": false
+    },
+    "gallery": [
+      [
+        "The way in: the register, opened like a door.",
+        "The way in: the register, opened like a door."
+      ],
+      [
+        "Open a branch and each family member's record is right there.",
+        "Open a branch and each family member's record is right there."
+      ],
+      [
+        "Search by name and jump straight to an ancestor.",
+        "Search by name and jump straight to an ancestor."
+      ],
+      [
+        "Every person links back to the page of the paper register they came from.",
+        "Every person links back to the page of the paper register they came from."
+      ]
+    ],
+    "goals": [
+      [
+        "Thousands of pages of Hanja",
+        "Thousands of pages of Hanja",
+        "A paper jokbo runs to thousands of pages in Hanja. Even finding your own name isn't easy.",
+        "한자로 가득한 수천 쪽, 내 이름 하나 찾기도 쉽지 않습니다"
+      ],
+      [
+        "Fewer readers every year",
+        "Fewer readers every year",
+        "The elders who can read the register are growing fewer.",
+        "족보를 읽을 수 있는 어르신은 점점 줄어들고 있습니다"
+      ],
+      [
+        "Shared by the whole family",
+        "Shared by the whole family",
+        "The family story, open to everyone in it, not kept in one bookcase.",
+        "온 가족이 함께 보는 우리 집안 이야기"
+      ]
+    ],
+    "setup": [
+      [
+        "Start from your volumes",
+        "Start from your volumes",
+        "Talk to us about your clan's paper register: which volumes, and who looks after them.",
+        "Talk to us about your clan's paper register: which volumes, and who looks after them."
+      ],
+      [
+        "Read",
+        "Read",
+        "AI reads the Hanja register and records each person's source page. Unreadable characters are left as ○.",
+        "AI가 한자 족보를 읽어 인물마다 원문 쪽수까지 기록합니다"
+      ],
+      [
+        "Approve",
+        "Approve",
+        "Once the clan approves a member, they go straight into the family tree.",
+        "종중의 승인을 받으면 바로 가계도로 들어갑니다"
+      ],
+      [
+        "Explore",
+        "Explore",
+        "Members open branches, search by name and follow each record back to its page.",
+        "Members open branches, search by name and follow each record back to its page."
+      ]
+    ],
+    "faq": [
+      [
+        "Will the AI get names wrong?",
+        "Will the AI get names wrong?",
+        "Characters it cannot read are left as ○. Nothing is guessed, and every person links to the source page so it can be checked.",
+        "읽을 수 없는 글자는 ○로 남깁니다. 추측하지 않습니다."
+      ],
+      [
+        "Who can see our tree?",
+        "Who can see our tree?",
+        "Members the clan approves. Access is requested and approved before anyone enters the tree.",
+        "Members the clan approves. Access is requested and approved before anyone enters the tree."
+      ],
+      [
+        "Is it only in Korean?",
+        "Is it only in Korean?",
+        "The app has Korean and English, so family members abroad can read the tree too.",
+        "The app has Korean and English, so family members abroad can read the tree too."
+      ]
+    ],
+    "media": {
+      "video": "media/products/familytree/video.mp4",
+      "poster": "media/products/familytree/poster.webp",
+      "overview": "media/products/familytree/overview.webp",
+      "gallery": [
+        "media/products/familytree/g1.webp",
+        "media/products/familytree/g2.webp",
+        "media/products/familytree/g3.webp",
+        "media/products/familytree/g4.webp"
+      ]
+    }
+  },
+  "wiz": {
+    "name": "WIZ Assistant",
+    "cat": [
+      "Conversational AI",
+      "대화형 AI"
+    ],
+    "ruo": false,
+    "topic": "wiz",
+    "lead": [
+      "An AI service assistant embedded in your website. It answers visitors' questions from your own content, guides them through application procedures and routes document requests to the right person.",
+      "웹사이트에 내장되는 AI 서비스 어시스턴트. 기관의 콘텐츠를 바탕으로 방문자의 질문에 답하고, 신청 절차를 안내하고, 문서 요청을 담당자에게 연결합니다."
+    ],
+    "feats": [
+      [
+        "Q&A from your content",
+        "콘텐츠 기반 Q&A",
+        "Answers grounded in your published pages and documents — not the open web.",
+        "공개된 페이지와 문서를 근거로 답합니다. 외부 웹이 아닙니다."
+      ],
+      [
+        "Guided procedures",
+        "절차 안내",
+        "Walks visitors step by step through applications and forms.",
+        "신청과 서식을 단계별로 안내합니다."
+      ],
+      [
+        "Document requests",
+        "문서 요청",
+        "Collects the request and hands it to the responsible staff member.",
+        "요청을 접수해 담당 직원에게 전달합니다."
+      ],
+      [
+        "Website embed",
+        "웹사이트 내장",
+        "One script tag; styled to your site; Korean and English.",
+        "스크립트 한 줄로 설치, 사이트에 맞춘 스타일, 한/영 지원."
+      ]
+    ],
+    "steps": [
+      [
+        "Connect",
+        "연결",
+        "Point WIZ at your pages and documents.",
+        "기관의 페이지와 문서를 연결합니다."
+      ],
+      [
+        "Configure",
+        "설정",
+        "Procedures, routing rules and tone.",
+        "절차, 라우팅 규칙, 말투를 설정합니다."
+      ],
+      [
+        "Embed",
+        "내장",
+        "Add the script and go live.",
+        "스크립트를 추가하고 서비스를 시작합니다."
+      ]
+    ],
+    "whoH": [
+      "Built for institutions with a busy service desk.",
+      "문의가 많은 기관을 위해."
+    ],
+    "who": [
+      "Public institutions, education service desks and any organisation with recurring \"how do I…\" enquiries.",
+      "공공기관, 교육기관 서비스 데스크, 반복되는 \"어떻게 하나요?\" 문의가 많은 조직."
+    ],
+    "facts": [
+      [
+        "Plan",
+        "요금제",
+        "Monthly subscription. Pricing shared on enquiry.",
+        "월 구독. 가격은 문의 시 안내합니다."
+      ],
+      [
+        "Handoff",
+        "상담 연결",
+        "A person is always one step away — WIZ hands over when it should.",
+        "필요할 때 언제든 담당자에게 연결됩니다."
+      ],
+      [
+        "Data",
+        "데이터",
+        "Hosting and data handling agreed per institution.",
+        "호스팅과 데이터 처리는 기관별로 협의합니다."
+      ],
+      [
+        "Languages",
+        "언어",
+        "Korean and English.",
+        "한국어, 영어."
+      ]
+    ],
+    "note": null,
+    "rel": [
+      {
+        "k": "svc",
+        "ab": "AI",
+        "t": [
+          "AI & Intelligent Automation",
+          "AI·지능형 자동화"
+        ]
+      },
+      {
+        "k": "svc",
+        "ab": "CS",
+        "t": [
+          "Custom Software Development",
+          "맞춤 소프트웨어 개발"
+        ]
+      }
+    ],
+    "about": [
+      [
+        "WIZ Assistant is an AI service assistant that lives inside your website. Visitors ask in their own words; WIZ answers from your published pages and documents, walks them through procedures, and passes document requests to the right person.",
+        "WIZ Assistant is an AI service assistant that lives inside your website. Visitors ask in their own words; WIZ answers from your published pages and documents, walks them through procedures, and passes document requests to the right person."
+      ],
+      [
+        "Most service desks hear the same questions every day: how to apply, which form to use, where to find the price. WIZ takes those first, around the clock, so staff can focus on the requests that need a person. It is built as a practical work assistant, not a scripted FAQ bot.",
+        "Most service desks hear the same questions every day: how to apply, which form to use, where to find the price. WIZ takes those first, around the clock, so staff can focus on the requests that need a person. It is built as a practical work assistant, not a scripted FAQ bot."
+      ],
+      [
+        "Setting it up is not an AI project. Together we agree what WIZ may answer and what it must not, its tone and your brand terms. W Labs configures it on your content, and one script embeds it on your site, styled to match.",
+        "Setting it up is not an AI project. Together we agree what WIZ may answer and what it must not, its tone and your brand terms. W Labs configures it on your content, and one script embeds it on your site, styled to match."
+      ],
+      [
+        "WIZ runs as a monthly subscription, with optional reports and suggestions for improvement. It suits companies, schools, associations and public bodies, online shops and customer centres, and hospitals for non-clinical administrative questions. Pricing is shared on enquiry.",
+        "WIZ runs as a monthly subscription, with optional reports and suggestions for improvement. It suits companies, schools, associations and public bodies, online shops and customer centres, and hospitals for non-clinical administrative questions. Pricing is shared on enquiry."
+      ]
+    ],
+    "video": {
+      "label": [
+        "WIZ Assistant promo, 48 s",
+        "WIZ Assistant promo, 48 s"
+      ],
+      "pending": false
+    },
+    "gallery": [
+      [
+        "WIZ greets visitors where they are, on your own site.",
+        "WIZ greets visitors where they are, on your own site."
+      ],
+      [
+        "Asked \"What is this service?\", it explains in plain words.",
+        "Asked \"What is this service?\", it explains in plain words."
+      ],
+      [
+        "Asked where the pricing is, it points the way.",
+        "Asked where the pricing is, it points the way."
+      ],
+      [
+        "One assistant, embedded across many sites.",
+        "One assistant, embedded across many sites."
+      ]
+    ],
+    "goals": [
+      [
+        "Answers at any hour",
+        "Answers at any hour",
+        "Visitors get an answer on your site 24/7, not after the service desk opens.",
+        "Visitors get an answer on your site 24/7, not after the service desk opens."
+      ],
+      [
+        "Less repetition for staff",
+        "Less repetition for staff",
+        "Repeat questions, usage guidance and document requests are handled first by WIZ, so people handle what needs a person.",
+        "Repeat questions, usage guidance and document requests are handled first by WIZ, so people handle what needs a person."
+      ],
+      [
+        "AI without an AI project",
+        "AI without an AI project",
+        "You get a working assistant on your site without building an AI system of your own.",
+        "You get a working assistant on your site without building an AI system of your own."
+      ]
+    ],
+    "setup": [
+      [
+        "Agree the scope",
+        "Agree the scope",
+        "What WIZ may answer, what it must not, its tone, your brand terms and the questions you hear most.",
+        "What WIZ may answer, what it must not, its tone, your brand terms and the questions you hear most."
+      ],
+      [
+        "We configure it",
+        "We configure it",
+        "W Labs sets WIZ up on your published content and procedures.",
+        "W Labs sets WIZ up on your published content and procedures."
+      ],
+      [
+        "Embed",
+        "Embed",
+        "One script on your site. WIZ is styled to match it.",
+        "One script on your site. WIZ is styled to match it."
+      ],
+      [
+        "Run monthly",
+        "Run monthly",
+        "Monthly subscription, with optional reports and suggestions for improvement.",
+        "Monthly subscription, with optional reports and suggestions for improvement."
+      ]
+    ],
+    "faq": [
+      [
+        "Is it just an FAQ chatbot?",
+        "Is it just an FAQ chatbot?",
+        "No. Beyond answering, WIZ guides people through procedures and takes document requests to the right staff member.",
+        "No. Beyond answering, WIZ guides people through procedures and takes document requests to the right staff member."
+      ],
+      [
+        "Who is it for?",
+        "Who is it for?",
+        "Companies, schools, associations and public bodies, online shops and customer centres, and hospitals for non-clinical administrative questions.",
+        "Companies, schools, associations and public bodies, online shops and customer centres, and hospitals for non-clinical administrative questions."
+      ],
+      [
+        "How is it priced?",
+        "How is it priced?",
+        "A monthly subscription, tiered by site size, expected usage and the features you need. Pricing is shared on enquiry.",
+        "A monthly subscription, tiered by site size, expected usage and the features you need. Pricing is shared on enquiry."
+      ]
+    ],
+    "media": {
+      "video": "media/products/wiz/video.mp4",
+      "poster": "media/products/wiz/poster.webp",
+      "overview": "media/products/wiz/overview.webp",
+      "gallery": [
+        "media/products/wiz/g1.webp",
+        "media/products/wiz/g2.webp",
+        "media/products/wiz/g3.webp",
+        "media/products/wiz/g4.webp"
+      ]
+    }
+  }
+}

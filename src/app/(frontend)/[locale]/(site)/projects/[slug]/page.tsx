@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { resolveLocale, withLocale } from "@/lib/locale";
-import { PROJECTS, PROJECT_CATS, CATEGORY_SERVICE, CATEGORY_TOPIC, SERVICES } from "@/lib/site/content";
+import { PROJECTS, PROJECT_CATS, CATEGORY_SERVICE, CATEGORY_TOPIC, SERVICES, PRODUCTS } from "@/lib/site/content";
 import { ProjectArt } from "@/components/site/work/ProjectArt";
 import { ProjectShotHero } from "@/components/site/work/ProjectShotHero";
 import { siteMetadata } from "@/lib/site/metadata";
@@ -135,7 +135,11 @@ export default async function ProjectPage({ params }: Props) {
         <span>/</span>
         <b>{en ? project.title.en : project.title.ko}</b>
       </nav>
-      <header className="prod-head">
+      {/* WOS-383: a real capture gets the handoff's full-bleed cover hero
+          (prod-head-cover, site.css) instead of the side-by-side card
+          layout — kindleup/todont have no capture yet and keep that layout
+          with ProjectArt's procedural SVG, unchanged. */}
+      <header className={project.shot ? "prod-head prod-head-cover" : "prod-head"}>
         <div style={{ display: "grid", gap: "var(--s2)" }}>
           <div className="tag">
             <span className="eyebrow">{en ? cat.label.en : cat.label.ko}</span>
@@ -158,12 +162,14 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </div>
         {project.shot ? (
-          // WOS-358: a real case capture, when one exists, click-to-zoom —
-          // same lightbox mechanics as the Certifications page's CertGrid
-          // (ProjectShotHero.tsx), not the plain product-hero markup, since
-          // this surface is meant to be interactive.
+          // WOS-358/WOS-383: a real case capture, when one exists, click-to-
+          // zoom — same lightbox mechanics as the Certifications page's
+          // CertGrid (ProjectShotHero.tsx), not the plain product-hero
+          // markup, since this surface is meant to be interactive.
           <ProjectShotHero
-            src={project.shot}
+            src={project.shot.src}
+            width={project.shot.width}
+            height={project.shot.height}
             title={en ? project.title.en : project.title.ko}
             expandLabel={t("expandImage")}
             closeLabel={t("lightboxClose")}
@@ -220,6 +226,17 @@ export default async function ProjectPage({ params }: Props) {
             </span>
             <span>{en ? svc.name.en : svc.name.ko}</span>
           </Link>
+          {/* WOS-383: Skin Optics' rewrite links back to the UNDULIX product
+              page it is the research behind (content.ts's project.product) —
+              the only project with this link today. */}
+          {project.product && (
+            <Link className="rel-item" href={withLocale(`/products/${project.product}`, locale)}>
+              <span className="initial" aria-hidden="true">
+                {initials(PRODUCTS[project.product].name)}
+              </span>
+              <span>{PRODUCTS[project.product].name}</span>
+            </Link>
+          )}
           {others.map((p) => (
             <Link className="rel-item" href={withLocale(`/projects/${p.id}`, locale)} key={p.id}>
               <span className="initial" aria-hidden="true">

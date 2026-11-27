@@ -1,5 +1,6 @@
 import { resolveLocale } from "@/lib/locale";
 import { siteFontVariables } from "@/lib/fonts";
+import { RestoreLangScroll } from "@/components/site/chrome/LangScrollRestore";
 
 // Hints Next's build-time optimizer at the two real locales; on its own it
 // does NOT reject anything else — dynamicParams: false only 404s params
@@ -50,7 +51,13 @@ export default async function LocaleRootLayout({ children, params }: Props) {
 
   return (
     <html lang={resolveLocale(locale)} className={siteFontVariables}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* WOS-383: EN/KO switch scroll restore — one instance for the whole
+            frontend, since both (site) and (blog) nest under this layout and
+            LangToggle itself renders on every route (SiteChrome). */}
+        <RestoreLangScroll />
+      </body>
     </html>
   );
 }

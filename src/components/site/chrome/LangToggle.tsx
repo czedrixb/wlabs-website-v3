@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/locale";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, withLocale } from "@/lib/locale";
 import type { SiteStrings } from "@/lib/site/dictionary";
 import { useLangTargets } from "./LangTargetContext";
+import { rememberAnchor } from "./LangScrollRestore";
 
 type Props = { locale: Locale; s: SiteStrings["chrome"] };
 
@@ -76,12 +77,23 @@ export function LangToggle({ locale, s }: Props) {
     return `/${target}${rel === "" ? "" : rel}`;
   };
 
+  // WOS-383: keep the reader's place across the switch — scroll={false}
+  // stops Next.js's default scroll-to-top, rememberAnchor records where to
+  // land, RestoreLangScroll (rendered once in the [locale] layout) reads it
+  // back once the other language has rendered. Only when the target is
+  // actually a different locale — switching to the language already shown
+  // is a no-op click, not a navigation.
+  const switchTo = (target: Locale) => {
+    rememberChoice(target);
+    if (target !== locale) rememberAnchor(hrefFor(target));
+  };
+
   return (
     <div ref={elRef} className="lang lang-float" role="group" aria-label={s.langGroup}>
-      <Link href={hrefFor("en")} aria-pressed={locale === "en"} lang="en" onClick={() => rememberChoice("en")}>
+      <Link href={hrefFor("en")} aria-pressed={locale === "en"} lang="en" scroll={false} onClick={() => switchTo("en")}>
         EN
       </Link>
-      <Link href={hrefFor("ko")} aria-pressed={locale === "ko"} lang="ko" onClick={() => rememberChoice("ko")}>
+      <Link href={hrefFor("ko")} aria-pressed={locale === "ko"} lang="ko" scroll={false} onClick={() => switchTo("ko")}>
         KO
       </Link>
     </div>

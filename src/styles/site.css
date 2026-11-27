@@ -223,7 +223,9 @@ a.trust-badge:hover{transform:translateY(-2px)}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:22px;display:grid;gap:12px;box-shadow:var(--shadow-1);transition:transform .25s var(--ease),box-shadow .25s}
 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-2)}
 .card .tag{display:inline-flex;gap:8px;align-items:center;font:600 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.card .tag .ruo{color:var(--teal);border:1px solid var(--teal-soft);background:var(--teal-soft);padding:4px 8px;border-radius:var(--r-pill);letter-spacing:.06em}
+/* .ruo's own pill styling now lives at .tag .ruo (WOS-383, this file's
+   wos383 section) — widened from .card .tag .ruo so the product hero's
+   bare .tag .ruo gets the same treatment, not just the card's. */
 .card h3{font-size:22px}
 .card p{font-size:15px;color:var(--ink-2);line-height:1.6}
 .card .art{height:140px;border-radius:var(--r-m);background:var(--cream-2);position:relative;overflow:hidden;display:grid;place-items:center}
@@ -3206,3 +3208,110 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
   .ins-body h2{font-size:17px}
   .ins-meta{font-size:11px}
 }
+
+/* ============================================================
+   MOD:wos383 — Karlo Perez's 27 Nov 2026 Projects & Products
+   handoff: the cover hero for project/product detail pages that carry a
+   real capture, and the five new product-page sections (Overview, See it,
+   Why it exists, Getting started, Good to know). Ported from the handoff's
+   own snippets/product-sections.css, mapped onto this file's existing
+   tokens (every one it names — --line, --line-strong, --muted, --ink,
+   --ink-2, --cream-2, --r-m, --s2..--s5, --body — already exists here, so
+   the port is a straight copy, not a translation) and rewritten mobile-
+   first per this file's own convention. Appended here rather than threaded
+   into the ≥744/≥1200 blocks above (site.css:911/932) to keep one pass's
+   worth of new rules together and easy to review as a unit; a future pass
+   can fold it in.
+   ============================================================ */
+
+/* WOS-383: .ruo's pill styling, moved here from .card .tag .ruo and widened
+   to .tag .ruo so the product hero's bare .tag (not inside .card) gets the
+   same treatment a card's badge always had. Plus "In development" (Willy),
+   a second color on the same pill shape — a different claim (availability,
+   not evidentiary status) that sits side by side with .ruo in a product's
+   .tag row (products/[slug]/page.tsx, ProductCard.tsx). */
+.tag .ruo{color:var(--teal);border:1px solid var(--teal-soft);background:var(--teal-soft);padding:4px 8px;border-radius:var(--r-pill);letter-spacing:.06em}
+.tag .ruo.chip-dev{color:var(--muted);border-color:var(--line-strong);background:var(--cream-2)}
+
+/* WOS-383: the cover hero (.prod-head-cover, added alongside .prod-head on
+   product pages always, and on project pages only when project.shot is
+   set — see each page's own comment). Deliberately appends AFTER
+   .prod-head's own rules (including the ≥744 grid-template-columns
+   override at site.css:912) so this equal-specificity, later-in-source
+   override wins at every width without needing its own breakpoint-matched
+   counter-rule.
+   WOS-383 PR note: the handoff's own build runs a lighter scrim
+   (after-project-yumtrack.jpg) that leaves the title sitting on busy image
+   detail and hard to read — this is deliberately stronger. Flagged for
+   Karlo to confirm. */
+/* No isolation:isolate here (on purpose): the lightbox ProjectShotHero/
+   ProductVideo/ProductGallery render is a DOM sibling of the trigger,
+   inside this header, not portalled to <body> — isolation would trap its
+   .lbox (position:fixed, z-index:200, site.css:3117-ish) inside this header's
+   own local stacking context, so the sticky .header (z-index:50, painted as
+   a normal positive-z-index layer in the OUTER context) would paint above
+   the "open" dialog instead of under it. Plain position:relative still
+   gives inset:0 children a containing block for the gradient/image/text
+   layering below, without creating that trap. */
+.prod-head-cover{display:flex;position:relative;overflow:hidden;border-radius:var(--r-l);
+  min-height:360px;padding:var(--s4);align-items:flex-end}
+.prod-head-cover .prod-visual,
+.prod-head-cover .prod-visual-trigger{position:absolute;inset:0;z-index:0;border-radius:0;aspect-ratio:auto;height:auto}
+.prod-head-cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,var(--cream) 0%,var(--cream) 32%,rgba(251,246,238,.82) 50%,rgba(251,246,238,.28) 70%,transparent 90%)}
+.prod-head-cover>div:first-child{position:relative;z-index:2;max-width:620px;pointer-events:none}
+/* the text block sits above the full-bleed trigger (so its own bounding box
+   doesn't shadow the trigger underneath it everywhere it overlaps), but its
+   real controls — the CTA buttons — stay clickable. */
+.prod-head-cover>div:first-child .cta{pointer-events:auto}
+@media (min-width:744px){
+  .prod-head-cover{min-height:520px;padding:var(--s5)}
+}
+
+/* Overview: text sets the row height, the image fills it and is cropped.
+   Mobile: image above the text at 4:3 (prod-about-img's own aspect-ratio). */
+.prod-about{max-width:760px}
+.prod-about-wrap{display:grid;gap:var(--s3)}
+.prod-about-img{margin:0;position:relative;border-radius:var(--r-m);overflow:hidden;background:var(--cream-2);aspect-ratio:4/3}
+.prod-about p{margin:0 0 1.1em;font-size:17px;line-height:1.75;color:var(--ink-2)}
+.prod-about p:last-child{margin-bottom:0}
+@media (min-width:900px){
+  .prod-about-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:var(--s5);align-items:stretch}
+  /* the paragraphs set the row height; the image fills it and is cropped */
+  .prod-about-img{aspect-ratio:auto;min-height:0}
+}
+
+/* See it: promo video + four captioned stills */
+.pg-video{margin:0 0 var(--s3)}
+.pg-video video{display:block;width:100%;aspect-ratio:16/9;border-radius:var(--r-m);background:#0b1220}
+.pg-video figcaption,.pg-item figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:8px}
+.pg-grid{display:grid;gap:var(--s2);grid-template-columns:1fr 1fr}
+.pg-item{margin:0}
+.pg-btn{display:block;position:relative;aspect-ratio:16/10;width:100%;padding:0;border:1px solid var(--line);
+  border-radius:var(--r-m);overflow:hidden;background:var(--cream-2);cursor:zoom-in}
+.pg-btn img{transition:transform .3s ease}
+.pg-btn:hover img{transform:scale(1.02)}
+@media (min-width:900px){.pg-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* Why it exists */
+.goals{display:grid;gap:var(--s2)}
+.goal{border-left:2px solid var(--line-strong);padding:4px 0 4px var(--s2)}
+.goal h3{margin:0 0 6px;font-size:18px}
+.goal p{margin:0;color:var(--muted);line-height:1.6}
+@media (min-width:900px){.goals{grid-template-columns:repeat(3,1fr)}}
+
+/* Getting started */
+.setup{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.setup li{display:grid;grid-template-columns:48px 1fr;gap:var(--s2);padding:18px 0;border-bottom:1px solid var(--line)}
+.setup .num{font:600 13px/1.6 var(--body);color:var(--muted)}
+.setup h3{margin:0 0 4px;font-size:17px}
+.setup p{margin:0;color:var(--muted);line-height:1.6}
+
+/* Good to know: FAQ accordion */
+.pfaq{border-top:1px solid var(--line)}
+.pfaq details{border-bottom:1px solid var(--line);padding:16px 0}
+.pfaq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.pfaq summary::-webkit-details-marker{display:none}
+.pfaq summary::after{content:"+";color:var(--muted);font-weight:400}
+.pfaq details[open] summary::after{content:"−"}
+.pfaq details p{margin:10px 0 0;color:var(--muted);line-height:1.6;max-width:760px}

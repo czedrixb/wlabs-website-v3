@@ -82,12 +82,15 @@ export function ProjectGrid({ locale, cats, projects, filterLabel, limit, showSt
           <article className="pcard" key={p.id}>
             {/* WOS-336: no artwork here for now — the reference design's
                 dashed "Illustration" placeholder instead (ProjectArt stays
-                in use on the project detail pages). WOS-358 fills it in for
-                cases that do have a real capture (`p.shot`); the rest still
-                get the placeholder. */}
+                in use on the project detail pages). WOS-358/WOS-383 fill it
+                in for cases that do have a real capture (`p.shot`); the rest
+                still get the placeholder. WOS-383: `cover`, not `contain` —
+                the handoff's own cards crop full-bleed (after-home-projects.
+                jpg), and `contain` would letterbox these new, differently-
+                proportioned captures (see content.ts's WOS383_SHOTS). */}
             {p.shot ? (
               <div className="pvis" aria-hidden="true">
-                <Image src={p.shot} alt="" fill sizes="(min-width: 900px) 360px, 100vw" style={{ objectFit: "contain" }} />
+                <Image src={p.shot.src} alt="" fill sizes="(min-width: 900px) 360px, 100vw" style={{ objectFit: "cover" }} />
               </div>
             ) : (
               <div className="pvis pvis-ph" aria-hidden="true" />

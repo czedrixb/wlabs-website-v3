@@ -4,11 +4,16 @@ import { PROJECTS } from "../src/lib/site/content";
 // WOS-358: YumTrack is the first project case to carry a real capture
 // (Project.shot, content.ts) instead of the procedural ProjectArt SVG / the
 // dashed .pvis-ph grid placeholder. Both surfaces — the /work/cases card
-// and the /projects/yumtrack detail hero — pick it up; every other case is
-// asserted to still render exactly as before (skin, used here, has no shot).
+// and the /projects/yumtrack detail hero — pick it up.
+//
+// WOS-383: six more cases (including `skin`) gained a shot of their own —
+// see e2e/wos383-products-projects.spec.ts for those. The regression guard
+// below now uses `kindleup`, one of the two cases the WOS-383 handoff
+// explicitly left untouched ("their only captures are too small to stay
+// sharp") — `skin` no longer qualifies as untouched.
 
 const yumtrack = PROJECTS.find((p) => p.id === "yumtrack")!;
-const skin = PROJECTS.find((p) => p.id === "skin")!;
+const kindleup = PROJECTS.find((p) => p.id === "kindleup")!;
 
 for (const locale of ["ko", "en"] as const) {
   test(`${locale}: the yumtrack card shows a real image, not the placeholder`, async ({ page }) => {
@@ -72,13 +77,13 @@ for (const locale of ["ko", "en"] as const) {
     await expect(page.locator(".lbox")).toHaveCount(0);
   });
 
-  test(`${locale}: an untouched case (skin) keeps its placeholder card and SVG hero`, async ({ page }) => {
+  test(`${locale}: an untouched case (kindleup) keeps its placeholder card and SVG hero`, async ({ page }) => {
     await page.goto(`/${locale}/work/cases`);
-    const card = page.locator(".pgrid .pcard", { hasText: locale === "en" ? skin.title.en : skin.title.ko });
+    const card = page.locator(".pgrid .pcard", { hasText: locale === "en" ? kindleup.title.en : kindleup.title.ko });
     await expect(card.locator(".pvis-ph")).toHaveCount(1);
     await expect(card.locator(".pvis img")).toHaveCount(0);
 
-    await page.goto(`/${locale}/projects/skin`);
+    await page.goto(`/${locale}/projects/kindleup`);
     const head = page.locator(".prod-head");
     await expect(head.locator("svg")).toHaveCount(1);
     await expect(head.locator("img")).toHaveCount(0);

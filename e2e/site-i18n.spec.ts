@@ -97,8 +97,12 @@ test.describe("site i18n: English Home", () => {
     // in a literal "안녕하세요!" opposite "Hello!" — it's depicting a
     // bilingual chat product, not translatable UI copy, and v3's own ART
     // table carries the same hardcoded Korean regardless of page language.
+    // WOS-383: 우리家's product name is never translated either side (the
+    // handoff's own README/products.json convention, same as "SkinArch"/
+    // "WIZ Assistant" before it) — it's a plain string, not a Bilingual, and
+    // appears twice (the card link and the home blurb).
     // Everything else must be Hangul-free.
-    const withoutKnownArt = bodyText.replace("더블유랩스", "").replace("안녕하세요!", "");
+    const withoutKnownArt = bodyText.replaceAll("더블유랩스", "").replaceAll("안녕하세요!", "").replaceAll("우리家", "");
     expect(withoutKnownArt).not.toMatch(/[가-힣]/);
   });
 
