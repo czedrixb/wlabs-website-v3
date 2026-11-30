@@ -96,23 +96,22 @@ for (const locale of ["ko", "en"] as const) {
       await expect(page.locator(".prod-head .btn-primary")).toHaveText(/pilot|파일럿/i);
     });
 
-    test("wiz renders a video with a poster; skinarch and brainarch render none", async ({ page }) => {
-      await page.goto(`/${locale}/products/wiz`);
-      const video = page.locator("video");
-      await expect(video).toBeVisible();
-      await expect(video).toHaveAttribute("poster", /.+/);
-
-      await page.goto(`/${locale}/products/skinarch`);
-      await expect(page.locator("video")).toHaveCount(0);
-
-      await page.goto(`/${locale}/products/brainarch`);
-      await expect(page.locator("video")).toHaveCount(0);
+    test("wiz, skinarch and brainarch all render a video with a poster", async ({ page }) => {
+      // WOS-386 lifted the skinarch/willy/brainarch media holds — all three
+      // now carry the same "See it" contract as wiz.
+      for (const id of ["wiz", "skinarch", "brainarch"] as const) {
+        await page.goto(`/${locale}/products/${id}`);
+        const video = page.locator("video");
+        await expect(video).toBeVisible();
+        await expect(video).toHaveAttribute("poster", /.+/);
+      }
     });
 
-    test("brainarch renders no gallery and no overview image — its media is still held", async ({ page }) => {
+    test("brainarch renders a gallery and an overview image — its media hold was lifted (WOS-386)", async ({ page }) => {
       await page.goto(`/${locale}/products/brainarch`);
-      await expect(page.locator(".pg-grid")).toHaveCount(0);
-      await expect(page.locator(".prod-about-img")).toHaveCount(0);
+      await expect(page.locator(".pg-grid")).toBeVisible();
+      await expect(page.locator(".pg-btn")).toHaveCount(4);
+      await expect(page.locator(".prod-about-img")).toBeVisible();
       // the rest of the page is unaffected
       await expect(page.locator(".prod-about p")).toHaveCount(4);
     });
