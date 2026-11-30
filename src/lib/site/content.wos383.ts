@@ -63,24 +63,17 @@ export const WOS383_PRODUCTS: Record<Wos383ProductId, RawProductPage> = rawProdu
 
 // ── Media clearance ────────────────────────────────────────────────────────
 //
-// The README's "Before going live: approvals" section holds three assets
-// back from this pass:
-//   - UNDULIX film (skinarch/video.mp4): awaiting review on AB-369
-//   - Willy film v1.2 (willy/video.mp4): awaiting approval on MVP-683
-//   - BrainArch video AND stills: held until the named compliance reviewer
-//     signs off — read as the whole media/products/brainarch/ batch (poster,
-//     overview and gallery are stills from the same shoot as the video), so
-//     BrainArch ships no "See it" section and no Overview image this pass
+// All three WOS-383 holds cleared 2026-11-30 (WOS-386):
+//   - UNDULIX film (skinarch/video.mp4)  — AB-369 Resolved
+//   - Willy film v1.2 (willy/video.mp4)  — MVP-683 Closed
+//   - BrainArch video and stills          — BA-6 Closed, compliance confirmed by Karlo
 // `HELD` is the only place this withholding is expressed — the handoff
 // JSON's own `video.pending` flag is video-only and says nothing about
-// BrainArch's stills, so the per-asset decision has to live here, not there.
-// Clearing an asset later (see the ticket's "Karlo will confirm when each is
-// cleared") is a one-line edit: drop its entry below and commit the file.
-const HELD: Partial<Record<Wos383ProductId, { video?: boolean; overviewAndGallery?: boolean }>> = {
-  skinarch: { video: true },
-  willy: { video: true },
-  brainarch: { video: true, overviewAndGallery: true },
-};
+// stills, so the per-asset decision has to live here, not there. Kept empty
+// (rather than removed) as the single place a future hold would be
+// expressed again: re-holding an asset is a one-line edit, adding its entry
+// back below.
+const HELD: Partial<Record<Wos383ProductId, { video?: boolean; overviewAndGallery?: boolean }>> = {};
 
 export type SizedImage = { src: string; width: number; height: number };
 
