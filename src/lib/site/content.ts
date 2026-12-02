@@ -177,8 +177,14 @@ export type Project = {
 // `yumtrack` keeps its WOS-358 capture (1600×1000) rather than the handoff's
 // `proj-yumtrack.webp` (981×749, visibly softer at this hero's render width)
 // — flagged for Karlo in the PR; swap this entry once a larger capture
-// lands. `kindleup`/`todont` have no entry and keep today's placeholder, per
-// the README ("their only captures are too small to stay sharp").
+// lands.
+//
+// WOS-385: `kindleup`/`todont` round out the set. The handoff README's
+// "their only captures are too small to stay sharp" only ever applied to
+// the ≤792px `public/images/revamp/` crops — the 1080px-tall captures under
+// `public/images/our-works/updated-*` are the same class of asset yumtrack
+// was derived from, so these two go through the same pipeline
+// (scripts/wos385-build-case-shots.mjs).
 const WOS383_SHOTS: Record<string, ProjectShot> = {
   skin: { src: "/site/img/cases/skin.webp", width: 1600, height: 1000 },
   yumtrack: { src: "/site/img/cases/yumtrack.webp", width: 1600, height: 1000 },
@@ -186,6 +192,8 @@ const WOS383_SHOTS: Record<string, ProjectShot> = {
   pagoda: { src: "/site/img/cases/pagoda.webp", width: 1600, height: 1000 },
   lingrid: { src: "/site/img/cases/lingrid.webp", width: 1600, height: 959 },
   audiomint: { src: "/site/img/cases/audiomint.webp", width: 1600, height: 1000 },
+  kindleup: { src: "/site/img/cases/kindleup.webp", width: 1600, height: 904 },
+  todont: { src: "/site/img/cases/todont.webp", width: 1518, height: 1080 },
 };
 
 // WOS-383: Skin Optics rewritten as "UNDULIX — LC-OCT Skin Structure

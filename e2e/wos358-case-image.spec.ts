@@ -7,13 +7,14 @@ import { PROJECTS } from "../src/lib/site/content";
 // and the /projects/yumtrack detail hero — pick it up.
 //
 // WOS-383: six more cases (including `skin`) gained a shot of their own —
-// see e2e/wos383-products-projects.spec.ts for those. The regression guard
-// below now uses `kindleup`, one of the two cases the WOS-383 handoff
-// explicitly left untouched ("their only captures are too small to stay
-// sharp") — `skin` no longer qualifies as untouched.
+// see e2e/wos383-products-projects.spec.ts for those.
+//
+// WOS-385: the last two cases (`kindleup`/`todont`) gained shots too, so
+// the "untouched case keeps its placeholder" guard that lived here has no
+// case left to point at — all eight now carry a capture. Its surface is
+// covered by e2e/wos385-case-images.spec.ts instead.
 
 const yumtrack = PROJECTS.find((p) => p.id === "yumtrack")!;
-const kindleup = PROJECTS.find((p) => p.id === "kindleup")!;
 
 for (const locale of ["ko", "en"] as const) {
   test(`${locale}: the yumtrack card shows a real image, not the placeholder`, async ({ page }) => {
@@ -75,19 +76,6 @@ for (const locale of ["ko", "en"] as const) {
     // click the dialog's own backdrop, not the figure/image inside it
     await page.locator(".lbox").click({ position: { x: 5, y: 5 } });
     await expect(page.locator(".lbox")).toHaveCount(0);
-  });
-
-  test(`${locale}: an untouched case (kindleup) keeps its placeholder card and SVG hero`, async ({ page }) => {
-    await page.goto(`/${locale}/work/cases`);
-    const card = page.locator(".pgrid .pcard", { hasText: locale === "en" ? kindleup.title.en : kindleup.title.ko });
-    await expect(card.locator(".pvis-ph")).toHaveCount(1);
-    await expect(card.locator(".pvis img")).toHaveCount(0);
-
-    await page.goto(`/${locale}/projects/kindleup`);
-    const head = page.locator(".prod-head");
-    await expect(head.locator("svg")).toHaveCount(1);
-    await expect(head.locator("img")).toHaveCount(0);
-    await expect(head.locator("button.prod-visual-trigger")).toHaveCount(0);
   });
 
   test(`${locale}: the /work/cases grid card stays a plain, non-interactive thumbnail`, async ({ page }) => {
