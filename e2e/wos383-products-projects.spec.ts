@@ -2,15 +2,14 @@ import { test, expect } from "@playwright/test";
 import { PROJECTS, PRODUCTS, PRODUCT_ORDER, HOME_PRODUCT_ORDER } from "../src/lib/site/content";
 
 // WOS-383: Karlo Perez's 27 Nov 2026 Projects & Products handoff — six of
-// eight project cases gain a real capture (kindleup/todont keep today's
-// placeholder, covered by wos358-case-image.spec.ts's regression guard),
+// eight project cases gain a real capture (kindleup/todont kept the
+// placeholder until WOS-385 — see e2e/wos385-case-images.spec.ts),
 // SkinArch is renamed UNDULIX everywhere, two products are added
 // (familytree/willy), and every product page gains five new sections.
 // Scope here is the handoff only — not a full regression of every existing
 // product-page section.
 
 const SHOT_PROJECT_IDS = ["skin", "yumtrack", "ulms", "pagoda", "lingrid", "audiomint"];
-const PLACEHOLDER_PROJECT_IDS = ["kindleup", "todont"];
 
 for (const locale of ["ko", "en"] as const) {
   test.describe(`${locale}: project cases`, () => {
@@ -22,17 +21,6 @@ for (const locale of ["ko", "en"] as const) {
         const card = page.locator(".pgrid .pcard", { hasText: title });
         await expect(card.locator(".pvis-ph")).toHaveCount(0);
         await expect(card.locator(".pvis img")).toBeVisible();
-      }
-    });
-
-    test("kindleup and todont still carry the placeholder", async ({ page }) => {
-      await page.goto(`/${locale}/work/cases`);
-      for (const id of PLACEHOLDER_PROJECT_IDS) {
-        const project = PROJECTS.find((p) => p.id === id)!;
-        const title = locale === "en" ? project.title.en : project.title.ko;
-        const card = page.locator(".pgrid .pcard", { hasText: title });
-        await expect(card.locator(".pvis-ph")).toHaveCount(1);
-        await expect(card.locator(".pvis img")).toHaveCount(0);
       }
     });
 
