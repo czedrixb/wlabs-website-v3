@@ -52,6 +52,33 @@ export function LangToggle({ locale, s }: Props) {
     };
   }, [pathname]);
 
+  // WOS-387: on mobile the toggle floats over the page's bottom-left — on
+  // /contact that is the single-column inquiry form, so it sat on top of the
+  // email input. While any page form is on screen the toggle yields (is-shy;
+  // the CSS acting on it lives in site.css's <744px block, so desktop keeps
+  // its toggle). Class-based, so it never fights place()'s inline bottom.
+  // `main form.form` is only the inquiry form — not the tuner's range dials
+  // and not the sheet, which renders outside <main> over the toggle anyway.
+  useEffect(() => {
+    const el = elRef.current;
+    if (!el) return;
+    const forms = document.querySelectorAll("main form.form");
+    if (forms.length === 0) return;
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (en.isIntersecting) seen.add(en.target);
+        else seen.delete(en.target);
+      }
+      el.classList.toggle("is-shy", seen.size > 0);
+    });
+    forms.forEach((f) => io.observe(f));
+    return () => {
+      io.disconnect();
+      el.classList.remove("is-shy");
+    };
+  }, [pathname]);
+
   const targets = useLangTargets();
 
   // WOS-362: a deliberate toggle click is the only thing that writes this —
