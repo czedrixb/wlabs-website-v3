@@ -97,21 +97,31 @@ export function ContactForm({ locale, s, topics, id, prefillTopic = null, prefil
         <label htmlFor="c-org">{s.fOrg}</label>
         <input id="c-org" name="org" autoComplete="organization" />
       </div>
-      <div className={`field req${errors.email ? " err" : ""}`}>
+      {/* WOS-389: email is no longer required on its own — either this or
+          phone below is enough, each validated if filled; errors.contact
+          covers the pair as one flag, cleared by typing in either. */}
+      <p className="field-note full">{s.contactEitherNote}</p>
+      <div className={`field${errors.contact ? " err" : ""}`}>
         <label htmlFor="c-email">{s.fEmail}</label>
         <input
           id="c-email"
           name="email"
           type="email"
           autoComplete="email"
-          required
-          onInput={() => setErrors((e) => ({ ...e, email: false }))}
+          onInput={() => setErrors((e) => ({ ...e, contact: false }))}
         />
-        <span className="ferr">{s.errEmail}</span>
+        <span className="ferr">{s.errContact}</span>
       </div>
-      <div className="field">
+      <div className={`field${errors.contact ? " err" : ""}`}>
         <label htmlFor="c-phone">{s.fPhone}</label>
-        <input id="c-phone" name="phone" type="tel" autoComplete="tel" />
+        <input
+          id="c-phone"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          onInput={() => setErrors((e) => ({ ...e, contact: false }))}
+        />
+        <span className="ferr">{s.errContact}</span>
       </div>
       <div className={`field full req${errors.topic ? " err" : ""}`}>
         <label htmlFor="c-topic">{s.fTopic}</label>

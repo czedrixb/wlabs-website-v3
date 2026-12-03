@@ -168,9 +168,13 @@ export async function siteOpenGraphDefaults({
     // WOS-382: was duplicated verbatim in (site)/layout.tsx and
     // (blog)/layout.tsx's own generateMetadata — both call this function and
     // nothing else does, so it lives here once instead.
+    // WOS-389: iconFallback used to render as `rel="shortcut icon"` — see
+    // brand.ts's icon comment for why that made Chrome/Edge/Firefox prefer
+    // the fixed-color .ico over the dark-mode-aware SVG. Both now emit
+    // plain `rel="icon"` links; order matters here (the SVG first) only in
+    // that the fallback is additive, not a replacement.
     icons: {
-      icon: [brand.icon.icon],
-      shortcut: [brand.icon.shortcut],
+      icon: [brand.icon.icon, ...(brand.icon.iconFallback ? [brand.icon.iconFallback] : [])],
       ...(brand.icon.apple ? { apple: [brand.icon.apple] } : {}),
     },
     ...(brand.icon.manifest ? { manifest: brand.icon.manifest } : {}),

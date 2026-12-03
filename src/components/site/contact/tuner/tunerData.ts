@@ -11,6 +11,11 @@ import type { SiteStrings } from "@/lib/site/dictionary";
 
 export type AxisId = "building" | "stage" | "pace";
 export type OptionId =
+  // WOS-389: the shared first stop on every axis. resolveTuner() never
+  // looks this id up in SP_TUNER_RESONANCE below — SpTuner.tsx's commit()
+  // maps it to state=null before it gets here, so "Other" behaves exactly
+  // like today's "nothing picked yet" and this table needs no "other" rows.
+  | "other"
   | "ai"
   | "software"
   | "imaging"
@@ -33,10 +38,13 @@ type TunerStrings = SiteStrings["tuner"];
 // dictionary fields by name, typechecked.
 export type TunerStringField = { [K in keyof TunerStrings]: TunerStrings[K] extends string ? K : never }[keyof TunerStrings];
 
+// WOS-389: "기타/Other" is the new first stop on every rail and the
+// default (def:0) — leaving a slider on it is the same as never having
+// touched it (see the OptionId comment above).
 export const SP_TUNER_AXES: { id: AxisId; qField: TunerStringField; options: OptionId[]; def: number }[] = [
-  { id: "building", qField: "q1", options: ["ai", "software", "imaging", "interface", "modernise"], def: 2 },
-  { id: "stage", qField: "q2", options: ["idea", "spec", "prototype", "production"], def: 1 },
-  { id: "pace", qField: "q3", options: ["exploring", "quarter", "urgent"], def: 1 },
+  { id: "building", qField: "q1", options: ["other", "ai", "software", "imaging", "interface", "modernise"], def: 0 },
+  { id: "stage", qField: "q2", options: ["other", "idea", "spec", "prototype", "production"], def: 0 },
+  { id: "pace", qField: "q3", options: ["other", "exploring", "quarter", "urgent"], def: 0 },
 ];
 
 type BuildingRule = { scores: Record<number, number>; product: TunerProductId; also?: TunerProductId };

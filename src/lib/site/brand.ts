@@ -33,6 +33,10 @@ export type Brand = {
    * rather than fabricates it. */
   ceo: { ko: string; en: string } | null;
   contactEmail: string;
+  /** WOS-389: the /contact inquiry form's own contact-details row (tel:
+   * link). Optional — UEducation has no published phone asset yet, so its
+   * render shows the email link alone (SpTuner.tsx's contactPhone prop). */
+  contactPhone?: { label: string; href: string };
   /** The one canonical absolute origin this brand's SEO surfaces (canonical,
    * og:url, sitemap, robots) always point at, regardless of which of its
    * aliased hosts served the request. */
@@ -51,7 +55,12 @@ export type Brand = {
   logo: { primary: string; secondary: string; footer: string };
   icon: {
     icon: { url: string; type: string };
-    shortcut: { url: string; type: string; sizes?: string };
+    /** WOS-389: also rendered as a plain `rel="icon"` link (not
+     * `rel="shortcut icon"`) — declaring it `sizes="32x32"` lets Chrome/
+     * Edge/Firefox pick the adaptive `icon` SVG above instead of this
+     * raster fallback, which only has the fixed light-mode mark. Browsers
+     * that can't use an SVG favicon (old Safari/iOS) still get this one. */
+    iconFallback: { url: string; type: string; sizes?: string };
     /** iOS home-screen icon — optional because the uedu placeholder brand
      * has no 180px asset of its own yet (WOS-382). */
     apple?: { url: string; type: string };
@@ -79,6 +88,7 @@ const WLABS: Brand = {
   // is unaffected by the apex move described below — don't "fix" it to
   // @wlabs.space without checking where the mailbox actually lives.
   contactEmail: "contact@wsoft.space",
+  contactPhone: { label: "070-7416-5937", href: "tel:+827074165937" },
   // WOS-377: the apex moved. wsoft.space and www.wsoft.space now resolve to
   // Vercel and serve SkinArch (confirmed 2026-11-06: `<title>SkinArch | …`,
   // Server: Vercel), NOT this app — only wlabs.space still reaches the VM.
@@ -133,12 +143,23 @@ const WLABS: Brand = {
   // SVG `icon` below does). The implicit root /favicon.ico (bookmarks,
   // history — no <link> involved) can't carry a query, so that path relies
   // on the bytes alone; see scripts/wos382-build-icons.mjs.
+  //
+  // WOS-389 (v=3): the .ico was declared `rel="shortcut icon" sizes="16x16
+  // 32x32 48x48"` — Chrome/Edge/Firefox prefer a `sizes` match over the
+  // adaptive SVG `icon` below, so they picked the .ico (fixed light-mode
+  // mark) over `icon.svg` (which already turns white in a dark-theme
+  // browser) and the tab mark stayed dark-on-dark. Declaring the .ico as a
+  // plain `rel="icon" sizes="32x32"` instead — no exact match to prefer —
+  // lets those browsers fall through to the SVG; only browsers that can't
+  // use an SVG favicon at all (old Safari/iOS) still resolve to the .ico.
+  // Same binaries, only the declared size/rel and the cache-buster change —
+  // no need to rerun wos382-build-icons.mjs for this.
   icon: {
-    icon: { url: "/site/brand/wlabs/icon.svg", type: "image/svg+xml" },
-    shortcut: {
-      url: "/site/brand/wlabs/favicon.ico?v=2",
+    icon: { url: "/site/brand/wlabs/icon.svg?v=3", type: "image/svg+xml" },
+    iconFallback: {
+      url: "/site/brand/wlabs/favicon.ico?v=3",
       type: "image/x-icon",
-      sizes: "16x16 32x32 48x48",
+      sizes: "32x32",
     },
     apple: { url: "/site/brand/wlabs/apple-touch-icon.png", type: "image/png" },
     manifest: "/site/brand/wlabs/manifest.webmanifest",
@@ -179,7 +200,7 @@ const UEDU: Brand = {
   },
   icon: {
     icon: { url: "/site/brand/uedu/favicon-256.png", type: "image/png" },
-    shortcut: { url: "/site/brand/uedu/favicon-32.png", type: "image/png" },
+    iconFallback: { url: "/site/brand/uedu/favicon-32.png", type: "image/png" },
   },
   og: { gradient: ["#1A0F2E", "#2A1240", "#3A1850"], accent: "#FF7A45", ink: "#FBF6EE" },
   email: { gradientFrom: "#C2410C", gradientTo: "#F59E0B" },

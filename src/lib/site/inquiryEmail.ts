@@ -20,7 +20,9 @@ export type InquiryEmailInput = {
   source: "contact-form" | "sheet-form";
   name?: string;
   org?: string;
-  email: string;
+  // WOS-389: a contact-form submission may be phone-only — email is no
+  // longer guaranteed present.
+  email?: string;
   phone?: string;
   topic: string;
   message?: string;
@@ -53,7 +55,10 @@ function field(label: string, value: string, fullWidth = false): string {
 }
 
 export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; html: string } {
-  const who = input.name?.trim() || input.email;
+  // WOS-389: email is no longer guaranteed (phone-only submissions exist),
+  // so the "who is this" fallback chain extends to phone, then the ref —
+  // same idea as the template's existing optional name/org/phone cards.
+  const who = input.name?.trim() || input.email || input.phone || input.ref;
   const topic = topicLabel(input.topic, input.locale);
 
   const subject = `[${topic}] ${who} — ${input.ref}`;
@@ -200,7 +205,7 @@ export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; 
 
       <div class="field-grid">
         ${input.name ? field("Name", esc(input.name)) : ""}
-        ${field("Email", esc(input.email))}
+        ${input.email ? field("Email", esc(input.email)) : ""}
         ${input.org ? field("Organization", esc(input.org)) : ""}
         ${input.phone ? field("Phone", esc(input.phone)) : ""}
         ${field("Topic", topic, true)}
@@ -220,9 +225,13 @@ export function buildInquiryEmail(input: InquiryEmailInput): { subject: string; 
         ${field("Marketing consent", input.consentMarketing ? "Yes" : "No")}
       </div>
 
-      <div class="cta">
+      ${
+        input.email
+          ? `<div class="cta">
         <a href="mailto:${esc(input.email)}">Reply to ${esc(who)}</a>
-      </div>
+      </div>`
+          : ""
+      }
     </div>
 
     <div class="footer">
