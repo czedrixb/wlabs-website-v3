@@ -1750,6 +1750,14 @@ html:lang(ko) .sp-faq2-item b{font-family:var(--body);word-break:keep-all}
 @media (min-width:900px){
   #contact .sp-tuner .sp-tuner-form{margin-top:var(--s5);padding:var(--s4)}
 }
+/* On a phone the "work out what you need, then say who you are" order
+   buried the form below the whole finder; the ask first, the finder as
+   the optional second step. .sp-tuner is a single-column grid and its
+   four blocks are siblings, so the form simply moves first — the
+   bottom-position margin goes with it (the grid gap already spaces it). */
+@media (max-width:743.98px){
+  #contact .sp-tuner .sp-tuner-form{order:-1;margin-top:0}
+}
 #contact .sp-tuner .sp-tuner-form-head{display:grid;gap:6px;margin-bottom:var(--s3)}
 #contact .sp-tuner .sp-tuner-form-head h3{font:700 var(--fs-h3)/1.3 var(--display);color:var(--ink)}
 #contact .sp-tuner .sp-tuner-form-head p{margin:0;font-size:var(--fs-small);color:var(--muted)}
@@ -2511,6 +2519,25 @@ body{background:var(--cream)}
      footer sits outside it -- so the last lines ended up behind the
      glass. The footer reserves the pill plus the gap it floats in. */
   footer{padding-bottom:calc(58px + 28px + env(safe-area-inset-bottom,0px))}
+  /* WOS-387: the pill occupies 12px gap + 58px bar from the bottom edge,
+     but --tabbar still said 64px from the old full-width slab -- every
+     bottom-anchored calc (main's reserve, the toggle's resting offset,
+     the toast) ran 6px short. Correct it where the pill is defined. */
+  :root{--tabbar:70px}
+  /* ...and reserve nav + toggle (40px pill + 12px gap) under every page
+     so each field and the submit button can scroll fully clear of the
+     bars. */
+  main{padding-bottom:calc(var(--tabbar) + 52px + env(safe-area-inset-bottom,0px))}
+  /* Focus-driven auto-scroll (keyboard open, first-invalid-field focus,
+     the status line's scrollIntoView) lands above the bars. */
+  html{scroll-padding-bottom:calc(var(--tabbar) + 64px + env(safe-area-inset-bottom,0px))}
+  /* The toggle yields while a page form is on screen (is-shy, set by
+     LangToggle's IntersectionObserver) and both bars yield while the
+     visitor types (is-typing on body, set by KeyboardChrome). Both
+     classes exist on desktop too; only this block acts on them. */
+  .lang-float.is-shy,
+  body.is-typing .lang-float,
+  body.is-typing .tabbar{opacity:0;visibility:hidden;pointer-events:none}
 }
 
 /* ── the services list is one pane ───────────────────────────────────

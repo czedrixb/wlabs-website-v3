@@ -7,6 +7,7 @@ import { Masthead } from "./Masthead";
 import { TabBar } from "./TabBar";
 import { Footer } from "./Footer";
 import { LangToggle } from "./LangToggle";
+import { KeyboardChrome } from "./KeyboardChrome";
 import { LangTargetProvider } from "./LangTargetContext";
 import { LogoSprite } from "./LogoSprite";
 import { Toaster } from "./Toaster";
@@ -65,6 +66,9 @@ export function SiteChrome({ locale, children }: Props) {
       <Footer locale={locale} brand={brand} />
       <TabBar locale={locale} s={chrome} />
       <LangToggle locale={locale} s={chrome} />
+      {/* WOS-387: body.is-typing while a page text control is focused, so
+          the mobile bars yield to the on-screen keyboard. */}
+      <KeyboardChrome />
       {/* WOS-336 singletons: the [data-contact] sheet, the toast, and the
           chip-glossary tooltip — one instance each for the whole page. */}
       <ContactSheet locale={locale} s={s.sheet} topics={TOPICS} />
