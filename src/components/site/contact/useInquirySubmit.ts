@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { showToast } from "@/lib/site/toastBus";
+import { isValidEmail, isValidPhone } from "@/lib/site/contactValidation";
 
 // WOS-336: the submit machinery both inquiry forms share — extracted from
 // ContactForm (WOS-334) so the #sheet slide-over doesn't fork it. Ports
@@ -27,7 +28,11 @@ export type InquiryStrings = {
   toastFailT: string;
 };
 
-export type InquiryFieldErrors = { name?: boolean; email?: boolean; topic?: boolean };
+// WOS-389: `email` stays the sheet-form's own required-email flag;
+// `contact` is the contact-form's combined email-or-phone flag (a single
+// invalid state covering both fields, cleared by typing in either —
+// ContactForm.tsx wires both onInput handlers to the same setter).
+export type InquiryFieldErrors = { name?: boolean; email?: boolean; contact?: boolean; topic?: boolean };
 export type InquiryStatus = { kind: "ok" | "err"; text: string } | null;
 
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
@@ -78,20 +83,33 @@ export function useInquirySubmit({ locale, s, source }: { locale: Locale; s: Inq
 
     const name = String(fd.get("name") ?? "").trim();
     const email = String(fd.get("email") ?? "").trim();
+    const phone = String(fd.get("phone") ?? "").trim();
     const topic = String(fd.get("topic") ?? "");
-    const emailOk = email !== "" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-    const nextErrors: InquiryFieldErrors = {
-      name: source === "contact-form" && name === "",
-      email: !emailOk,
-      topic: topic === "",
-    };
+    // WOS-389: the sheet form has no phone field and keeps its original
+    // "email required" rule; the full contact form accepts either, with
+    // whichever is filled validated.
+    const nextErrors: InquiryFieldErrors =
+      source === "sheet-form"
+        ? { email: !isValidEmail(email), topic: topic === "" }
+        : {
+            name: name === "",
+            contact:
+              (email === "" && phone === "") ||
+              (email !== "" && !isValidEmail(email)) ||
+              (phone !== "" && !isValidPhone(phone)),
+            topic: topic === "",
+          };
     setErrors(nextErrors);
 
     if (Object.values(nextErrors).some(Boolean) || !opts.consented) {
       setStatus({ kind: "err", text: s.invalid });
       showToast({ kind: "error", title: s.toastInvalidT, msg: s.invalid });
-      const firstBadField = nextErrors.name ? "name" : nextErrors.email ? "email" : "topic";
+      const firstBadField = nextErrors.name
+        ? "name"
+        : nextErrors.email || nextErrors.contact
+          ? "email"
+          : "topic";
       (form.querySelector(`[name="${firstBadField}"]`) as HTMLElement | null)?.focus();
       return false;
     }

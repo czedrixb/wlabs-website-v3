@@ -19,7 +19,9 @@ test.describe("contact tuner", () => {
 
   test("ko: setting the building dial resolves a service, reorders the grid and pre-fills the form", async ({ page }) => {
     await page.goto("/ko/contact");
-    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="0"]').click(); // AI 기능
+    // WOS-389: index 0 is now "기타" on every rail — every real option here
+    // shifts up by one.
+    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="1"]').click(); // AI 기능
 
     // Readout: 01 / Intelligence resonates, WIZ is the product match.
     await expect(page.locator("#sp-tuner-ro-service-v")).toContainText("01 / Intelligence");
@@ -36,9 +38,9 @@ test.describe("contact tuner", () => {
 
   test("ko: all three dials lock the scope and suggest a first step", async ({ page }) => {
     await page.goto("/ko/contact");
-    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="0"]').click(); // AI 기능
-    await page.locator('.sp-tuner-rail[data-sp-axis="stage"] button[data-sp-set="3"]').click(); // 운영 중
-    await page.locator('.sp-tuner-rail[data-sp-axis="pace"] button[data-sp-set="2"]').click(); // 급함
+    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="1"]').click(); // AI 기능
+    await page.locator('.sp-tuner-rail[data-sp-axis="stage"] button[data-sp-set="4"]').click(); // 운영 중
+    await page.locator('.sp-tuner-rail[data-sp-axis="pace"] button[data-sp-set="3"]').click(); // 급함
 
     await expect(page.locator("#sp-tuner-scope")).toHaveClass(/is-locked/, { timeout: 5_000 });
     // production × urgent → the staged migration plan.
@@ -52,7 +54,7 @@ test.describe("contact tuner", () => {
   test("ko: a visitor's own message is never overwritten by the tuner", async ({ page }) => {
     await page.goto("/ko/contact");
     await page.locator("#c-msg").fill("직접 작성한 문의 내용입니다.");
-    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="1"]').click(); // 맞춤 소프트웨어
+    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="2"]').click(); // 맞춤 소프트웨어
 
     await expect(page.locator("#c-topic")).toHaveValue("custom");
     await expect(page.locator("#c-msg")).toHaveValue("직접 작성한 문의 내용입니다.");
@@ -60,7 +62,7 @@ test.describe("contact tuner", () => {
 
   test("ko: Reset returns the dials, readout and message to idle", async ({ page }) => {
     await page.goto("/ko/contact");
-    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="0"]').click();
+    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="1"]').click();
     await expect(page.locator("#c-msg")).toHaveValue(/AI 기능/);
 
     await page.locator("#sp-tuner-reset").click();
@@ -84,7 +86,7 @@ test.describe("contact tuner", () => {
   test("en: the tuner translates", async ({ page }) => {
     await page.goto("/en/contact");
     await expect(page.getByRole("heading", { name: "Tune the wave to your problem." })).toBeVisible();
-    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="2"]').click(); // imaging / data analysis
+    await page.locator('.sp-tuner-rail[data-sp-axis="building"] button[data-sp-set="3"]').click(); // imaging / data analysis
     await expect(page.locator("#sp-tuner-ro-service-v")).toContainText("03 / Insight");
     // WOS-383: SkinArch renamed UNDULIX.
     await expect(page.locator("#sp-tuner-ro-product-v")).toContainText("UNDULIX (Research Use Only)");

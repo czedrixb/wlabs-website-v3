@@ -288,6 +288,13 @@ function build(locale: Locale) {
     contact: {
       ...v3.contact,
       rcNote: parseRcNote(v3.contact.rcNote),
+      // WOS-389: email-or-phone copy, from Matt via Karlo's handoff. Korean
+      // translation is pending from Joseph — the ticket calls for English
+      // in both locales until it lands, so these are literal, not
+      // locale-branched like the rest of this file. Swap in a
+      // `locale === "ko" ? "…" : "…"` ternary once the KO text arrives.
+      contactEitherNote: "Email or phone number: either one is enough.",
+      errContact: "Please enter a valid email or phone number.",
     },
     // WOS-336: the sp-tuner resonance finder. Besides the flat per-card
     // copy, the dial options / short forms / first steps are exposed as
@@ -301,6 +308,9 @@ function build(locale: Locale) {
       nmSkin: fixSkinArch(v3.tuner.nmSkin),
       ruoNote: fixSkinArch(v3.tuner.ruoNote),
       optionLabels: {
+        // WOS-389: "기타/Other", from Matt — already final copy, no
+        // translation pending (unlike contactEitherNote/errContact above).
+        other: locale === "ko" ? "기타" : "Other",
         ai: v3.tuner.o_ai,
         software: v3.tuner.o_software,
         imaging: v3.tuner.o_imaging,
@@ -315,6 +325,7 @@ function build(locale: Locale) {
         urgent: v3.tuner.o_urgent,
       },
       optionShorts: {
+        other: locale === "ko" ? "기타" : "Other",
         ai: v3.tuner.s_ai,
         software: v3.tuner.s_software,
         imaging: v3.tuner.s_imaging,

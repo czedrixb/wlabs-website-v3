@@ -20,6 +20,9 @@ type Props = {
   s: SiteStrings["tuner"];
   /** Fired whenever the tuning payload actually changes (JSON-stamp guarded, v3 :5197-5204). Null = nothing set. */
   onResult: (payload: TunerPayload | null) => void;
+  /** WOS-389: the contact-details row under the form heading — brand-sourced (ContactExperience → siteBrand), not hardcoded, so a UEducation render never shows W Labs' details. */
+  contactEmail: string;
+  contactPhone?: { label: string; href: string };
   /** The inquiry form, rendered inside the tuner card's .sp-tuner-form box (v3's groupInquiry, :5460-5478). */
   children: React.ReactNode;
 };
@@ -40,7 +43,7 @@ type Props = {
 // `.on-light`: the whole card counts as one light surface for the header's
 // contrast sampler, inner navy scope included (v3's groupInquiry adds the
 // same class, :5464-5467).
-export function SpTuner({ s, onResult, children }: Props) {
+export function SpTuner({ s, onResult, contactEmail, contactPhone, children }: Props) {
   const rootRef = useRef<HTMLElement>(null);
   const onResultRef = useRef(onResult);
   useEffect(() => {
@@ -123,7 +126,13 @@ export function SpTuner({ s, onResult, children }: Props) {
       const commit = (i: number) => {
         input.value = String(i);
         rail.dataset.touched = "true";
-        state[ax.id] = ax.options[i];
+        // WOS-389: "기타/Other" (always index 0) carries the same
+        // "nothing specified" meaning the unset state used to — mapping it
+        // to null here means every downstream consumer of `state`
+        // (resolveTuner, buildSummary/buildPayload, the reset button, the
+        // three flip() reorders, is-locked/is-neutral) needs no changes.
+        const picked = ax.options[i];
+        state[ax.id] = picked === "other" ? null : picked;
         applyTuning(true);
       };
       input.addEventListener("input", () => {
@@ -150,10 +159,13 @@ export function SpTuner({ s, onResult, children }: Props) {
         if (!rail) return;
         const input = q<HTMLInputElement>("input", rail)!;
         const i = Number(input.value);
-        const cur = state[ax.id];
+        // WOS-389: every index — including 0, "기타/Other" — now has a
+        // real label, so the readout always shows it; `s.unset` ("미설정")
+        // is no longer shown by the tuner (the dictionary field stays, just
+        // unread here).
         const label = s.optionShorts[ax.options[i]] || s.optionLabels[ax.options[i]];
-        input.setAttribute("aria-valuetext", cur ? label : `${s.unset} · ${label}`);
-        q<HTMLElement>(".sp-tuner-val", rail)!.textContent = cur ? label : s.unset;
+        input.setAttribute("aria-valuetext", label);
+        q<HTMLElement>(".sp-tuner-val", rail)!.textContent = label;
         qa<HTMLButtonElement>("[data-sp-set]", rail).forEach((b) =>
           b.setAttribute("aria-pressed", String(Number(b.dataset.spSet) === i)),
         );
@@ -309,9 +321,30 @@ export function SpTuner({ s, onResult, children }: Props) {
 
     applyTuning(false);
 
+    // WOS-389: with a 6th stop, 소프트웨어/인터페이스 can get narrow enough
+    // to break mid-word in row mode. fitLabels() is the fallback switch —
+    // row when every label's natural (min-content) width fits its column,
+    // else every rail wraps to a list of whole labels (site.css's
+    // .sp-tuner-dials[data-labels="wrap"] rules). Labels never change text
+    // mid-mount (a language switch is a different page load here), so this
+    // only needs to re-run when the dials' width changes.
+    const dials = q<HTMLElement>("#sp-tuner-dials");
+    function fitLabels() {
+      if (!dials) return;
+      dials.removeAttribute("data-labels");
+      const overflow = qa<HTMLElement>(".sp-tuner-rail-labels", dials).some(
+        (row) => row.scrollWidth > row.clientWidth + 0.5,
+      );
+      if (overflow) dials.dataset.labels = "wrap";
+    }
+    fitLabels();
+    const labelsRO = dials ? new ResizeObserver(() => fitLabels()) : null;
+    labelsRO?.observe(dials!);
+
     return () => {
       ac.abort();
       wave.destroy();
+      labelsRO?.disconnect();
       qa<GlidingInput>("input.sp-tuner-dial").forEach((input) => {
         if (input._spGlide) cancelAnimationFrame(input._spGlide);
       });
@@ -405,8 +438,12 @@ export function SpTuner({ s, onResult, children }: Props) {
                     <label className="sp-tuner-q" id={`sp-tuner-q-${ax.id}`} htmlFor={`sp-tuner-dial-${ax.id}`}>
                       {s[ax.qField]}
                     </label>
+                    {/* WOS-389: every rail opens on "기타/Other" (ax.def
+                        is 0), so the SSR/pre-hydration text is that label,
+                        not s.unset — renderRailLabels() keeps it in sync
+                        once the mount effect runs. */}
                     <span className="sp-tuner-val" id={`sp-tuner-val-${ax.id}`} aria-hidden="true">
-                      {s.unset}
+                      {s.optionShorts.other || s.optionLabels.other}
                     </span>
                   </div>
                   <div className="sp-tuner-track" style={{ "--n": ax.options.length } as React.CSSProperties}>
@@ -530,6 +567,27 @@ export function SpTuner({ s, onResult, children }: Props) {
           <div className="sp-tuner-form-head">
             <h3>{s.formHeadH}</h3>
             <p>{s.formHeadP}</p>
+            {/* WOS-389: mailto/tel contact-details row, under the form
+                heading. Icons: the mail glyph reuses TabBar.tsx's own
+                /contact tab icon (same visual language, nothing new
+                invented); the phone glyph is Lucide's standard `phone`. */}
+            <div className="sp-tuner-contact-row">
+              <a className="sp-tuner-contact-link" href={`mailto:${contactEmail}`}>
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+                <span>{contactEmail}</span>
+              </a>
+              {contactPhone && (
+                <a className="sp-tuner-contact-link" href={contactPhone.href}>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+                  </svg>
+                  <span>{contactPhone.label}</span>
+                </a>
+              )}
+            </div>
           </div>
           {children}
         </div>

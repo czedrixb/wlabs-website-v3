@@ -1422,6 +1422,8 @@ html:lang(ko) .sp-band-panel p{word-break:keep-all}
 .sp-tuner .sp-tuner-ticks i:nth-child(3){--i:2}
 .sp-tuner .sp-tuner-ticks i:nth-child(4){--i:3}
 .sp-tuner .sp-tuner-ticks i:nth-child(5){--i:4}
+/* WOS-389: the "기타/Other" stop makes `building` a 6-stop rail. */
+.sp-tuner .sp-tuner-ticks i:nth-child(6){--i:5}
 .sp-tuner .sp-tuner-dial{-webkit-appearance:none;appearance:none;display:block;height:44px;
   margin:0;width:100%;background:transparent;position:relative}
 .sp-tuner .sp-tuner-dial::-webkit-slider-runnable-track{height:4px;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--teal-2),var(--teal-soft))}
@@ -1443,22 +1445,34 @@ html:lang(ko) .sp-band-panel p{word-break:keep-all}
    from its own left edge. They cannot all start exactly on their stop --
    the last one would run off the end -- so the ticks carry the precise
    positions and the labels stay an evenly spaced row. */
+/* WOS-389: with a 6th stop, 소프트웨어/인터페이스 got narrow enough to
+   break mid-word ("소프트웨/어"). minmax(min-content,1fr) floors each
+   column at its longest word instead of 0, word-break:keep-all/
+   overflow-wrap:normal/hyphens:manual stop mid-word breaks, and min-width:0
+   on the row (not just the buttons) is what makes a row too wide to fit
+   measurable — SpTuner.tsx's fitLabels() reads that overflow and flips
+   .sp-tuner-dials to data-labels="wrap" below. */
 .sp-tuner .sp-tuner-rail-labels{display:grid;
-  grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px}
+  grid-template-columns:repeat(var(--n),minmax(min-content,1fr));gap:2px;min-width:0}
+@media (max-width:743.98px){.sp-tuner .sp-tuner-rail-labels{column-gap:8px}}
 /* A button centres its own content, so labels of one, two and three lines
    each sat on a different baseline and the row read as ragged. They are
    flex boxes instead: the text starts at the top-left of a cell that
    stretches to the tallest label, so every label begins on the same line
-   and the whole row is one block. Long words wrap rather than run past the
-   last column's edge. */
-.sp-tuner .sp-tuner-rail-labels button{min-height:44px;padding:6px;border:0;background:transparent;border-radius:var(--r-xs);
+   and the whole row is one block. */
+.sp-tuner .sp-tuner-rail-labels button{min-height:44px;padding:6px 2px;border:0;background:transparent;border-radius:var(--r-xs);
   font:inherit;font-size:var(--fs-cap);line-height:1.3;color:var(--muted);text-align:left;font-weight:500;cursor:pointer;min-width:0;
   display:flex;align-items:flex-start;justify-content:flex-start;height:100%;
-  overflow-wrap:anywhere;hyphens:auto}
+  word-break:keep-all;overflow-wrap:normal;hyphens:manual}
 .sp-tuner .sp-tuner-rail-labels button:hover{color:var(--teal);background:var(--cream-2)}
 .sp-tuner .sp-tuner-rail-labels button[aria-pressed="true"]{color:var(--teal);font-weight:700}
-.sp-tuner .sp-tuner-rail[data-touched="false"] .sp-tuner-rail-labels button[aria-pressed="true"]{color:var(--muted);font-weight:500}
 @media (min-width:744px){.sp-tuner .sp-tuner-rail-labels button{font-size:var(--fs-small)}}
+/* Fallback: when any rail's row is wider than the panel (fitLabels()'s
+   measurement), every rail switches to a wrapping list of whole labels in
+   stop order instead — no word ever breaks, at the cost of the even-row
+   layout. */
+.sp-tuner .sp-tuner-dials[data-labels="wrap"] .sp-tuner-rail-labels{display:flex;flex-wrap:wrap;gap:0 12px}
+.sp-tuner .sp-tuner-dials[data-labels="wrap"] .sp-tuner-rail-labels button{flex:0 0 auto;height:auto;white-space:nowrap}
 .sp-tuner .sp-tuner-dials-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
   border-top:1px solid var(--line);padding-top:16px}
 .sp-tuner .sp-tuner-cap{margin:0;font-size:var(--fs-small);color:var(--muted)}
@@ -1761,6 +1775,15 @@ html:lang(ko) .sp-faq2-item b{font-family:var(--body);word-break:keep-all}
 #contact .sp-tuner .sp-tuner-form-head{display:grid;gap:6px;margin-bottom:var(--s3)}
 #contact .sp-tuner .sp-tuner-form-head h3{font:700 var(--fs-h3)/1.3 var(--display);color:var(--ink)}
 #contact .sp-tuner .sp-tuner-form-head p{margin:0;font-size:var(--fs-small);color:var(--muted)}
+/* WOS-389: the mailto:/tel: contact-details row under the form heading. */
+#contact .sp-tuner .sp-tuner-contact-row{display:flex;flex-wrap:wrap;gap:24px;margin-top:4px}
+#contact .sp-tuner .sp-tuner-contact-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  font-weight:600;color:var(--ink);text-decoration:none}
+#contact .sp-tuner .sp-tuner-contact-link svg{width:18px;height:18px;stroke:var(--teal);fill:none;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#contact .sp-tuner .sp-tuner-contact-link:hover{color:var(--teal)}
+/* WOS-389: "either one is enough" note, directly above the email/phone pair. */
+#contact .sp-tuner .field-note{margin:0 0 -4px;font-size:var(--fs-small);color:var(--muted)}
 #contact .sp-tuner .field input,
 #contact .sp-tuner .field select,
 #contact .sp-tuner .field textarea{background-color:#fff;border-color:var(--line-strong);color:var(--ink)}
@@ -2178,9 +2201,10 @@ html:lang(ko) .sp-faq2-item b{font-family:var(--body);word-break:keep-all}
    the contrast it was designed against, and "what do you need" reads as a
    distinct step from "who are you". */
 .sp-tuner{margin-bottom:var(--sec)}
+/* WOS-389: 16px on all four sides, at every width — the 744px override
+   that used to grow this to --s5/--s4 is gone. */
 #contact .sp-tuner{background:var(--cream);color:var(--ink);
-  border-radius:var(--r-l);padding:var(--s4) var(--s3);margin-top:var(--s2)}
-@media (min-width:744px){#contact .sp-tuner{padding:var(--s5) var(--s4)}}
+  border-radius:var(--r-l);padding:16px;margin-top:var(--s2)}
 .sp-tuner-carried{scroll-margin-top:96px}
 
 

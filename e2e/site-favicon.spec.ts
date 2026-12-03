@@ -180,8 +180,15 @@ test.describe("WOS-382: favicon.ico is the W Labs mark, not the Vercel default",
 
   test("the page head advertises the full icon set", async ({ page }) => {
     await page.goto("/ko");
-    await expect(page.locator('link[rel="shortcut icon"][href*="wlabs/favicon.ico"]')).toHaveCount(1);
+    // WOS-389: the .ico is no longer `rel="shortcut icon"` — that let
+    // Chrome/Edge/Firefox prefer its exact `sizes` match over the
+    // dark-mode-aware SVG, which is exactly the bug this ticket fixes (see
+    // brand.ts's icon comment). It's declared `sizes="32x32"` so those
+    // browsers fall through to the SVG, and the link is a second
+    // `rel="icon"` entry instead.
+    await expect(page.locator('link[rel="icon"][href*="wlabs/favicon.ico"][sizes="32x32"]')).toHaveCount(1);
     await expect(page.locator('link[rel="icon"][href*="wlabs/icon.svg"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="shortcut icon"]')).toHaveCount(0);
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
   });

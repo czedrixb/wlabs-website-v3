@@ -13,6 +13,9 @@ type Props = {
   tuner: SiteStrings["tuner"];
   contact: SiteStrings["contact"];
   topics: Topic[];
+  /** WOS-389: the brand-sourced contact-details row SpTuner renders under the form heading. */
+  contactEmail: string;
+  contactPhone?: { label: string; href: string };
 };
 
 // WOS-336: the contact page's interactive half — the sp-tuner resonance
@@ -23,11 +26,11 @@ type Props = {
 // behavior (topic follows the tuner, the message carries the summary until
 // the visitor types their own, the placeholder invites them to the dials
 // until the tuning locks) without fighting React over the field values.
-export function ContactExperience({ locale, tuner, contact, topics }: Props) {
+export function ContactExperience({ locale, tuner, contact, topics, contactEmail, contactPhone }: Props) {
   const [payload, setPayload] = useState<TunerPayload | null>(null);
 
   return (
-    <SpTuner s={tuner} onResult={setPayload}>
+    <SpTuner s={tuner} onResult={setPayload} contactEmail={contactEmail} contactPhone={contactPhone}>
       <ContactForm
         locale={locale}
         s={contact}

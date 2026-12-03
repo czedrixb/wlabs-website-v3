@@ -5,6 +5,10 @@ import { siteT } from "@/lib/site/dictionary";
 import { TOPICS } from "@/lib/site/content";
 import { siteMetadata } from "@/lib/site/metadata";
 import { dictionaryShare } from "@/lib/site/share";
+// WOS-389: the build-time brand constant, not brand.server.ts's
+// request-scoped getBrand() — this route group is statically prerendered
+// (WOS-378), and a headers() read anywhere in its tree opts it back out.
+import { siteBrand } from "@/lib/site/brand.server";
 import { ContactExperience } from "@/components/site/contact/ContactExperience";
 import { Faq } from "@/components/site/modules/Faq";
 
@@ -49,7 +53,14 @@ export default async function ContactPage({ params }: Props) {
         <h1>{contact.contactH1}</h1>
         <p className="lead">{contact.contactLead}</p>
       </div>
-      <ContactExperience locale={locale} tuner={s.tuner} contact={contact} topics={TOPICS} />
+      <ContactExperience
+        locale={locale}
+        tuner={s.tuner}
+        contact={contact}
+        topics={TOPICS}
+        contactEmail={siteBrand.contactEmail}
+        contactPhone={siteBrand.contactPhone}
+      />
       <Faq locale={locale} s={s.faq} variant="inquiry" />
     </section>
   );

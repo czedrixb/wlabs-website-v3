@@ -4,6 +4,7 @@ import { resolveMailConfig, createTransporter, sendMailChecked } from "@/lib/sit
 import { buildInquiryEmail } from "@/lib/site/inquiryEmail";
 import { getBrand } from "@/lib/site/brand.server";
 import type { Brand } from "@/lib/site/brand";
+import { isValidEmail, isValidPhone } from "@/lib/site/contactValidation";
 
 // WOS-334: replaces v3's inquiry-form `localStorage` stub
 // (site/index.html:3481-3501) with a real submission endpoint. Called by
@@ -36,7 +37,7 @@ async function sendInquiryMail(input: {
   source: "contact-form" | "sheet-form";
   name?: string;
   org?: string;
-  email: string;
+  email?: string;
   phone?: string;
   topic: string;
   message?: string;
@@ -44,7 +45,9 @@ async function sendInquiryMail(input: {
   consentMarketing: boolean;
   brand: Brand;
 }): Promise<MailOutcome> {
-  if (RESERVED_TEST_DOMAINS.test(input.email)) return "skipped";
+  // WOS-389: a phone-only contact-form submission has no email to test
+  // against the reserved-domain list — it should still mail, not skip.
+  if (input.email && RESERVED_TEST_DOMAINS.test(input.email)) return "skipped";
 
   const config = resolveMailConfig(input.brand);
   if (!config) return "skipped";
@@ -74,7 +77,6 @@ async function sendInquiryMail(input: {
 
 const TOPIC_IDS = new Set(TOPICS.map((t) => t.id));
 const MAX_LEN = { name: 200, org: 200, email: 254, phone: 40, message: 4000 };
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // In-process only — resets on every deploy/cold start and is per-instance
 // on Vercel (Fluid compute can route a burst across several warm
@@ -183,8 +185,26 @@ export async function POST(request: NextRequest) {
   if (name !== undefined && typeof name === "string" && name.length > MAX_LEN.name) {
     return NextResponse.json({ ok: false, error: "invalid-name" }, { status: 400 });
   }
-  if (!isNonEmptyString(email, MAX_LEN.email) || !EMAIL_RE.test(email)) {
-    return NextResponse.json({ ok: false, error: "invalid-email" }, { status: 400 });
+  // WOS-389: sheet-form keeps its original "email required" rule.
+  // contact-form accepts email OR phone — at least one, whichever is
+  // present validated — so a phone-only submission (which the old
+  // single blanket email check above always 400'd) now passes.
+  const phoneStr = typeof phone === "string" ? phone.trim() : "";
+  if (source === "sheet-form") {
+    if (!isNonEmptyString(email, MAX_LEN.email) || !isValidEmail(email)) {
+      return NextResponse.json({ ok: false, error: "invalid-email" }, { status: 400 });
+    }
+  } else {
+    const emailStr = typeof email === "string" ? email.trim() : "";
+    if (emailStr === "" && phoneStr === "") {
+      return NextResponse.json({ ok: false, error: "invalid-contact" }, { status: 400 });
+    }
+    if (emailStr !== "" && (emailStr.length > MAX_LEN.email || !isValidEmail(emailStr))) {
+      return NextResponse.json({ ok: false, error: "invalid-email" }, { status: 400 });
+    }
+    if (phoneStr !== "" && (phoneStr.length > MAX_LEN.phone || !isValidPhone(phoneStr))) {
+      return NextResponse.json({ ok: false, error: "invalid-phone" }, { status: 400 });
+    }
   }
   if (typeof topic !== "string" || !TOPIC_IDS.has(topic)) {
     return NextResponse.json({ ok: false, error: "invalid-topic" }, { status: 400 });
@@ -194,9 +214,6 @@ export async function POST(request: NextRequest) {
   }
   if (org !== undefined && !isNonEmptyString(org, MAX_LEN.org) && org !== "") {
     return NextResponse.json({ ok: false, error: "invalid-org" }, { status: 400 });
-  }
-  if (phone !== undefined && typeof phone === "string" && phone.length > MAX_LEN.phone) {
-    return NextResponse.json({ ok: false, error: "invalid-phone" }, { status: 400 });
   }
   if (message !== undefined && typeof message === "string" && message.length > MAX_LEN.message) {
     return NextResponse.json({ ok: false, error: "invalid-message" }, { status: 400 });
@@ -214,6 +231,11 @@ export async function POST(request: NextRequest) {
 
   const trimmedName = typeof name === "string" && name.trim() !== "" ? name.trim() : undefined;
   const trimmedOrg = typeof org === "string" && org.trim() !== "" ? org.trim() : undefined;
+  // WOS-389: email is no longer guaranteed present (a contact-form
+  // submission may be phone-only) — follow the same undefined-when-blank
+  // pattern the other optional fields already use, instead of the old
+  // unconditional `email.trim()`.
+  const trimmedEmail = typeof email === "string" && email.trim() !== "" ? email.trim() : undefined;
   const trimmedPhone = typeof phone === "string" && phone.trim() !== "" ? phone.trim() : undefined;
   const trimmedMessage = typeof message === "string" && message.trim() !== "" ? message.trim() : undefined;
 
@@ -225,7 +247,7 @@ export async function POST(request: NextRequest) {
     topic,
     name: trimmedName,
     org: trimmedOrg,
-    email: email.trim(),
+    email: trimmedEmail,
     phone: trimmedPhone,
     message: trimmedMessage,
     consentMarketing: consentMarketing === true,
@@ -241,7 +263,7 @@ export async function POST(request: NextRequest) {
     source: source as "contact-form" | "sheet-form",
     name: trimmedName,
     org: trimmedOrg,
-    email: email.trim(),
+    email: trimmedEmail,
     phone: trimmedPhone,
     topic,
     message: trimmedMessage,
