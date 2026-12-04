@@ -12,51 +12,24 @@ import { rememberAnchor } from "./LangScrollRestore";
 type Props = { locale: Locale; s: SiteStrings["chrome"] };
 
 /**
- * The language toggle floats over the page, which is right everywhere
- * except the very bottom, where at its usual offset it would land on top
- * of the legal lines. Ported from langDock(): it docks into the footer's
- * own margin above .foot-legal's hairline instead, stopping exactly where
- * its own bottom edge would cross it.
+ * The language toggle floats over the page at a fixed resting offset.
+ * WOS-390: it used to dock itself above .foot-legal at the very bottom
+ * (langDock()'s scroll handler), but once WOS-373 put the trust-badge row
+ * right above the legal lines the docked pill landed on the badges — and
+ * above the badges sits the social row, so there is no slot inside the
+ * footer a 40px pill can dock into. The footer now reserves the pill's
+ * resting band in its own bottom padding instead (site.css, mobile +
+ * ≥744px footer rules), so the toggle never has to move at all.
  */
 export function LangToggle({ locale, s }: Props) {
   const pathname = usePathname();
   const elRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const el = elRef.current;
-    if (!el) return;
-    let queued = false;
-    function place() {
-      queued = false;
-      const leg = document.querySelector<HTMLElement>("footer .foot-legal");
-      el!.style.bottom = "";
-      if (!leg) return;
-      const rest = parseFloat(getComputedStyle(el!).bottom) || 0;
-      const top = leg.getBoundingClientRect().top;
-      const dock = window.innerHeight - top + 14;
-      if (dock > rest) el!.style.bottom = `${dock}px`;
-    }
-    function ask() {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(place);
-    }
-    ask();
-    const t = setTimeout(place, 400);
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => {
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
-      clearTimeout(t);
-    };
-  }, [pathname]);
-
   // WOS-387: on mobile the toggle floats over the page's bottom-left — on
   // /contact that is the single-column inquiry form, so it sat on top of the
   // email input. While any page form is on screen the toggle yields (is-shy;
   // the CSS acting on it lives in site.css's <744px block, so desktop keeps
-  // its toggle). Class-based, so it never fights place()'s inline bottom.
+  // its toggle).
   // `main form.form` is only the inquiry form — not the tuner's range dials
   // and not the sheet, which renders outside <main> over the toggle anyway.
   useEffect(() => {
