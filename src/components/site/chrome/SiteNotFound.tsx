@@ -61,7 +61,7 @@ export function SiteNotFound() {
               →
             </span>
           </Link>
-          <Link className="btn btn-ghost" href={`/${locale}/work/services`}>
+          <Link className="btn btn-ghost" href={`/${locale}/work/service-products`}>
             <span>{s.work}</span>
           </Link>
           <Link className="btn btn-ghost" href={`/${locale}/search`}>

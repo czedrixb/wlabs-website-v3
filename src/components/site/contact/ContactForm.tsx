@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/locale";
 import type { SiteStrings } from "@/lib/site/dictionary";
 import type { Topic } from "@/lib/site/content";
 import { loadRecaptcha, useInquirySubmit } from "./useInquirySubmit";
+import { SelectMenu } from "./SelectMenu";
 
 type Props = {
   locale: Locale;
@@ -125,25 +126,17 @@ export function ContactForm({ locale, s, topics, id, prefillTopic = null, prefil
       </div>
       <div className={`field full req${errors.topic ? " err" : ""}`}>
         <label htmlFor="c-topic">{s.fTopic}</label>
-        <select
+        <SelectMenu
           id="c-topic"
           name="topic"
           required
           value={topic}
-          onChange={(e) => {
-            setTopic(e.target.value);
+          onChange={(v) => {
+            setTopic(v);
             setErrors((prev) => ({ ...prev, topic: false }));
           }}
-        >
-          <option value="" disabled>
-            {" "}
-          </option>
-          {topics.map((t) => (
-            <option key={t.id} value={t.id}>
-              {locale === "en" ? t.label.en : t.label.ko}
-            </option>
-          ))}
-        </select>
+          options={topics.map((t) => ({ value: t.id, label: locale === "en" ? t.label.en : t.label.ko }))}
+        />
         <span className="ferr">{s.errTopic}</span>
       </div>
       <div className="field full">
