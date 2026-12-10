@@ -9,9 +9,10 @@ import { test, expect } from "@playwright/test";
 
 test.describe("WOS-336: segmented tabs", () => {
   test("seg labels render above the light thumb with the theme8 colors", async ({ page }) => {
-    await page.goto("/ko/work/services");
+    // WOS-392: Services and Products merged into Service Products.
+    await page.goto("/ko/work/service-products");
     const active = page.locator('.seg a[aria-current="page"]');
-    await expect(active).toHaveText("서비스");
+    await expect(active).toHaveText("서비스 상품");
     // The <a>s stack above the absolutely-positioned .track-pill — the bug
     // was z-index only on `>button`, which left every label painted over.
     const z = await active.evaluate((el) => getComputedStyle(el).zIndex);
@@ -19,7 +20,7 @@ test.describe("WOS-336: segmented tabs", () => {
     // Active label: navy on the light pill (was #fff-on-light = invisible).
     await expect(active).toHaveCSS("color", "rgb(21, 43, 59)");
     // Idle label: muted on-navy on the dark track.
-    await expect(page.locator(".seg a", { hasText: "제품" })).toHaveCSS(
+    await expect(page.locator(".seg a", { hasText: "프로젝트" })).toHaveCSS(
       "color",
       "rgb(157, 182, 198)",
     );
@@ -78,7 +79,8 @@ test.describe("WOS-336: segmented tabs", () => {
   test("the track (and its pill) survives panel navigation, so the slide can animate", async ({
     page,
   }) => {
-    await page.goto("/ko/work/services");
+    // WOS-392: Services and Products merged into Service Products.
+    await page.goto("/ko/work/service-products");
     await expect(page.locator(".seg .track-pill")).toHaveCount(1);
     // Tag the live pill node, navigate, and check the SAME node is still
     // there — the layout keeps SegNav mounted (the remount was what forced
@@ -86,10 +88,10 @@ test.describe("WOS-336: segmented tabs", () => {
     await page.evaluate(() => {
       document.querySelector(".seg .track-pill")!.setAttribute("data-e2e-pill", "kept");
     });
-    await page.locator(".seg a", { hasText: "제품" }).click();
-    await expect(page).toHaveURL(/\/ko\/work\/products$/);
+    await page.locator(".seg a", { hasText: "프로젝트" }).click();
+    await expect(page).toHaveURL(/\/ko\/work\/cases$/);
     await expect(page.locator('.seg .track-pill[data-e2e-pill="kept"]')).toHaveCount(1);
-    // And it moved to the new active segment (left offset follows 제품).
+    // And it moved to the new active segment (left offset follows 프로젝트).
     await expect
       .poll(async () =>
         page
@@ -147,27 +149,56 @@ test.describe("WOS-336: proof band", () => {
 });
 
 test.describe("WOS-336: product captures (reference thumbnails)", () => {
-  test("home product cards paint the real capture into a 16:10 slot", async ({ page }) => {
-    await page.goto("/ko");
-    const arts = page.locator(".cards .card .art.sp-shot");
-    await expect(arts).toHaveCount(3);
-    const bg = await arts.first().evaluate((el) => getComputedStyle(el).backgroundImage);
-    expect(bg).toContain("/site/img/skinarch.webp");
-    const ratio = await arts
-      .first()
-      .evaluate((el) => el.clientWidth / el.clientHeight);
-    expect(ratio).toBeGreaterThan(1.5);
-    expect(ratio).toBeLessThan(1.7);
+  // WOS-392 retired Home's products card grid and Work's standalone
+  // products panel (both used the `--shot` custom-property + `.art.sp-shot`
+  // background-image convention these two tests originally covered) — the
+  // 5 platforms now also appear in Work's compact "Our products" row
+  // (ServiceProductsPanel.tsx), which DOES carry its own `--shot` image
+  // slot (confirmed against the Figma file's Product component, which has
+  // an Image layer this row was initially missing). The mechanism also
+  // survives on a service product post's hero (ServiceProductPost.tsx) —
+  // repointed there too, as a full-bleed cover with a gradient fade behind
+  // the copy (the pre-existing generic `.prod-head.has-shot` rule, also
+  // confirmed against Figma — NOT a boxed 16:10 slot, despite what the
+  // handoff's own static screenshots show). Its own grid card
+  // (ServiceProductCard.tsx) uses a real <img> via next/image instead
+  // (snippets/service-products.css's `.spc-img img`, not `--shot`), so that
+  // half of the old coverage is folded in below rather than dropped.
+  test("a service product's hero paints the real capture full-bleed behind the copy", async ({ page }) => {
+    await page.goto("/ko/services/ai-document-image-automation");
+    const art = page.locator(".prod-visual.pvis.sp-shot");
+    await expect(art).toHaveCount(1);
+    const bg = await art.evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(bg).toContain("/site/media/service/891449.webp");
+    // Full-bleed cover, not a boxed 16:10 slot: the image fills the whole
+    // hero card (absolute, inset:0), and the card's own gradient-fade
+    // scrim sits over it.
+    const heroCard = page.locator(".prod-head.sp-hero.has-shot");
+    const [cardBox, artBox, scrimDisplay] = await Promise.all([
+      heroCard.boundingBox(),
+      art.boundingBox(),
+      heroCard.evaluate((el) => getComputedStyle(el, "::before").display),
+    ]);
+    expect(artBox?.width).toBeCloseTo(cardBox?.width ?? -1, 0);
+    expect(artBox?.height).toBeCloseTo(cardBox?.height ?? -1, 0);
+    expect(scrimDisplay).not.toBe("none");
   });
 
-  test("work → products cards get the injected-style slot too", async ({ page }) => {
-    await page.goto("/ko/work/products");
-    // WOS-383: widened from 3 products to 5 (PRODUCT_ORDER, content.ts) —
-    // wiz is still index 1 (UNDULIX, WIZ, BrainArch, 우리家, Willy).
-    const arts = page.locator(".panel .cards .card .art.sp-shot-made");
+  test("the 'Our products' row also carries each platform's own --shot image", async ({ page }) => {
+    await page.goto("/ko/work/service-products");
+    const arts = page.locator(".sp-ours-row .card .art.sp-shot");
     await expect(arts).toHaveCount(5);
-    const bg = await arts.nth(1).evaluate((el) => getComputedStyle(el).backgroundImage);
-    expect(bg).toContain("/site/img/wiz.webp");
+    const bg = await arts.first().evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(bg).toContain("/site/img/skinarch.webp");
+  });
+
+  test("its grid card renders a real <img>, not the --shot slot", async ({ page }) => {
+    await page.goto("/ko/work/service-products");
+    // next/image rewrites src through its optimizer (/_next/image?url=…),
+    // so check the encoded source path rather than the raw one.
+    const img = page.locator(".sp-grid .spc").first().locator(".spc-img img");
+    await expect(img).toHaveCount(1);
+    await expect(img).toHaveAttribute("src", /%2Fsite%2Fmedia%2Fservice%2F/);
   });
 });
 
@@ -214,12 +245,18 @@ test.describe("WOS-336: globe watermark", () => {
 });
 
 test.describe("WOS-336: related rail short names", () => {
-  test("the services rail shows YumTrack, not the full marketing title", async ({ page }) => {
-    await page.goto("/ko/work/services");
-    const firstRail = page.locator(".svc-detail").first().locator(".rel-item");
-    await expect(firstRail.first().locator("span").nth(1)).toHaveText("YumTrack");
-    await expect(firstRail.nth(1).locator("span").nth(1)).toHaveText("KindleUp");
-    await expect(firstRail.nth(2).locator("span").nth(1)).toHaveText("AudioMint");
+  // WOS-392 retired the Work › Services panel this test originally
+  // targeted (ServiceDetail.tsx is unreferenced now, so /work/services has
+  // no .svc-detail at all). The same "short display name, not the full
+  // marketing title" convention lives on in a service product post's own
+  // Related rail (content.wos392.serviceProducts.json's `rel` tuples carry
+  // the short name directly) — repointed there.
+  test("a service product's related rail shows YumTrack, not the full marketing title", async ({ page }) => {
+    await page.goto("/ko/services/ai-document-image-automation");
+    const rail = page.locator(".sp-rel .rel-item");
+    await expect(rail.first().locator("span").nth(1)).toHaveText("YumTrack");
+    await expect(rail.nth(1).locator("span").nth(1)).toHaveText("Lingrid");
+    await expect(rail.nth(2).locator("span").nth(1)).toHaveText("AudioMint");
   });
 });
 

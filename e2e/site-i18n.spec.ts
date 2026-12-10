@@ -14,7 +14,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("site i18n: English chrome", () => {
   test("header nav, tab bar, footer sitemap and skip link render in English", async ({ page }) => {
-    await page.goto("/en/work/services");
+    await page.goto("/en/work/service-products");
 
     await expect(page.locator("a.skip")).toHaveText("Skip to content");
 
@@ -32,8 +32,8 @@ test.describe("site i18n: English chrome", () => {
     await expect(tabbar).toContainText("Inquiry");
 
     const footer = page.locator("footer");
-    await expect(footer).toContainText("Services");
-    await expect(footer).toContainText("Products");
+    // WOS-392: Services and Products merged into one footer link.
+    await expect(footer).toContainText("Service Products");
     await expect(footer).toContainText("Projects");
     await expect(footer).toContainText("Our story");
     await expect(footer).toContainText("Team");
@@ -45,12 +45,12 @@ test.describe("site i18n: English chrome", () => {
 
   test("hovering a has-sub nav item reveals its English submenu", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/en/work/services");
+    await page.goto("/en/work/service-products");
     const workItem = page.locator("li.has-sub", { hasText: "Work" });
     await workItem.hover();
     await expect(workItem.locator(".sub")).toBeVisible();
-    await expect(workItem.locator(".sub")).toContainText("Services");
-    await expect(workItem.locator(".sub")).toContainText("Products");
+    // WOS-392: Services and Products merged into one dropdown entry.
+    await expect(workItem.locator(".sub")).toContainText("Service Products");
     await expect(workItem.locator(".sub")).toContainText("Projects");
   });
 });
@@ -122,23 +122,23 @@ test.describe("site i18n: English Home", () => {
 
 test.describe("site i18n: toggle round-trip", () => {
   // WOS-332 replaced /work/services' stub (an <h1> that just echoed the
-  // segment label "Services"/"서비스") with the real ServiceDetail panel —
-  // its own <h1> is now workH1 ("Services, products and what we've built."
-  // / "서비스, 제품, 그리고 만들어 온 것들."). The active SegNav link is the
-  // stable "says Services/서비스" signal now.
+  // segment label "Services"/"서비스") with the real ServiceDetail panel.
+  // WOS-392 then merged Services/Products into one Service Products panel
+  // at /work/service-products — its own SegNav link ("Service Products"/
+  // "서비스 상품") is the stable active-tab signal now.
   test("/ko -> EN -> KO keeps the same deep path and flips aria-pressed both ways", async ({ page }) => {
-    await page.goto("/ko/work/services");
+    await page.goto("/ko/work/service-products");
 
     await page.locator(".lang-float a[lang='en']").click();
-    await expect(page).toHaveURL(/\/en\/work\/services$/);
+    await expect(page).toHaveURL(/\/en\/work\/service-products$/);
     await expect(page.locator(".lang-float a[lang='en']")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".lang-float a[lang='ko']")).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator('.seg a[aria-current="page"]')).toHaveText("Services");
+    await expect(page.locator('.seg a[aria-current="page"]')).toHaveText("Service Products");
 
     await page.locator(".lang-float a[lang='ko']").click();
-    await expect(page).toHaveURL(/\/ko\/work\/services$/);
+    await expect(page).toHaveURL(/\/ko\/work\/service-products$/);
     await expect(page.locator(".lang-float a[lang='ko']")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".lang-float a[lang='en']")).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator('.seg a[aria-current="page"]')).toHaveText("서비스");
+    await expect(page.locator('.seg a[aria-current="page"]')).toHaveText("서비스 상품");
   });
 });

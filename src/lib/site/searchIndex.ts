@@ -12,6 +12,7 @@ import {
   TEAM_GROUPS,
   type Bilingual,
 } from "./content";
+import { SERVICE_PRODUCTS, spSlug, spProduct } from "./content.wos392";
 
 // WOS-336: the /search screen's client-side index — v3's build()
 // (site/index.html:3656-3665) assembled from the same data tables the rest
@@ -32,6 +33,7 @@ export type SearchKind =
   | "project"
   | "product"
   | "service"
+  | "serviceProduct" // WOS-392: the 11 priced Kmong packages
   | "team"
   | "story"
   | "insight"
@@ -106,10 +108,30 @@ export async function buildSearchIndex(): Promise<SearchIndexEntry[]> {
       kind: "service",
       title: svc.name,
       body: { en: `${workEn[dKey]} ${chips}`, ko: `${workKo[dKey]} ${chips}` },
-      href: "/work/services",
-      hash: svc.anchor,
+      // WOS-392: the Services panel these anchored is retired — the merged
+      // Work tab has no per-service anchor to land on, so this is a plain
+      // link to it now rather than a scroll target.
+      href: "/work/service-products",
     });
   });
+
+  // WOS-392: the 11 Kmong service-product posts, in both languages now
+  // that content.wos392.serviceProducts.ko.json carries a real Korean
+  // translation (spProduct resolves each id against the right locale file).
+  for (const { id } of SERVICE_PRODUCTS) {
+    const en = spProduct(id, "en");
+    const ko = spProduct(id, "ko");
+    if (!en || !ko) continue;
+    entries.push({
+      kind: "serviceProduct",
+      title: { en: en.title, ko: ko.title },
+      body: {
+        en: `${en.sum} ${en.chips.join(" ")} ${en.cat}`,
+        ko: `${ko.sum} ${ko.chips.join(" ")} ${ko.cat}`,
+      },
+      href: `/services/${spSlug(id)}`,
+    });
+  }
 
   for (const m of TEAM) {
     const group = TEAM_GROUPS.find((g) => g.id === m.group);
@@ -204,7 +226,7 @@ export async function buildSearchIndex(): Promise<SearchIndexEntry[]> {
       kind: "term",
       title: { en: t.term, ko: t.term },
       body: t.tip,
-      href: "/work/services",
+      href: "/work/service-products",
     });
   }
 

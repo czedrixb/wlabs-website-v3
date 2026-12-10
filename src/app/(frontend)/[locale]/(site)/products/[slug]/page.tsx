@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { resolveLocale, withLocale } from "@/lib/locale";
-import { PRODUCTS, SERVICES, type ProductId } from "@/lib/site/content";
+import { PRODUCTS, type ProductId } from "@/lib/site/content";
 import { siteMetadata } from "@/lib/site/metadata";
 import { ProductGallery } from "@/components/site/work/ProductGallery";
 import { ProductVideo } from "@/components/site/work/ProductVideo";
+import { StickyCrumbs } from "@/components/site/chrome/StickyCrumbs";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -45,7 +46,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // reason CTA_CARD is a literal in ProjectGrid.tsx.
 const T = {
   crumbWork: { en: "Work", ko: "하는 일" },
-  crumbProducts: { en: "Products", ko: "제품" },
+  // WOS-392: Products merged into Service Products (the crumb now lands on
+  // that panel, which carries these 5 platforms in its own "Our products"
+  // row) — relabelled to match, same convention as `allProducts` below.
+  crumbProducts: { en: "Service Products", ko: "서비스 상품" },
   ruo: { en: "Research use only", ko: "연구용" },
   // WOS-383: Willy's hero chip and CTA — its closing call to action asks
   // about a pilot instead of "Ask about Willy" (README item 4).
@@ -98,13 +102,18 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="wrap">
-      <nav className="crumbs" aria-label="breadcrumb">
-        <Link href={withLocale("/work", locale)}>{t("crumbWork")}</Link>
-        <span>/</span>
-        <Link href={withLocale("/work/products", locale)}>{t("crumbProducts")}</Link>
-        <span>/</span>
-        <b>{product.name}</b>
-      </nav>
+      <StickyCrumbs
+        locale={locale}
+        items={[
+          { href: "/work", label: t("crumbWork") },
+          // WOS-392: Products merged into Service Products — the old
+          // crumb's second segment now points at the merged panel. Label
+          // stays "Products"/"제품": this crumb is about where the reader
+          // came from, not a claim about the current tab layout.
+          { href: "/work/service-products", label: t("crumbProducts") },
+          { label: product.name },
+        ]}
+      />
       {/* WOS-383: every product hero now gets the handoff's full-bleed
           cover treatment (prod-head-cover, site.css) — unlike the project
           page, every product has an image (including BrainArch, unchanged
@@ -137,7 +146,7 @@ export default async function ProductPage({ params }: Props) {
                 ↗
               </span>
             </Link>
-            <Link className="btn btn-ghost" href={withLocale("/work/products", locale)}>
+            <Link className="btn btn-ghost" href={withLocale("/work/service-products", locale)}>
               {t("allProducts")}
             </Link>
           </div>
@@ -327,9 +336,10 @@ export default async function ProductPage({ params }: Props) {
                 </Link>
               );
             }
-            const svc = SERVICES.find((s) => s.abbr === r.abbr);
+            // WOS-392: the Services panel these anchored is retired — no
+            // per-service anchor exists on the merged panel to land on.
             return (
-              <Link className="rel-item" href={withLocale(svc ? `/work/services#${svc.anchor}` : "/work/services", locale)} key={r.abbr}>
+              <Link className="rel-item" href={withLocale("/work/service-products", locale)} key={r.abbr}>
                 <span className="initial" aria-hidden="true">
                   {r.abbr}
                 </span>
