@@ -1,30 +1,53 @@
 import { test, expect } from "@playwright/test";
 
-// WOS-332: Work's segmented panels, replacing the WOS-314 stub (a bare
-// <h1> echoing the segment label). Each segment is a real route (SegNav),
-// not a client-side tab.
-//
-// WOS-392: Services and Products merged into one Service Products panel —
-// ServiceDetail's 5 svc-detail articles and ProductCard's standalone
-// 5-product grid are both retired (the components stay in the tree,
-// unreferenced, per that ticket's plan). This file's "services panel" and
-// "products panel" describe blocks below were the old panels' own
-// coverage; they're replaced with the merged panel's equivalent here, and
-// e2e/wos392-service-products.spec.ts carries the rest of that panel's
-// coverage (the 11 service-product cards, the Work ↔ Home link, the post
-// template). The "cases panel" block is untouched by WOS-392.
+// WOS-332: Work's three segmented panels, replacing the WOS-314 stub
+// (a bare <h1> echoing the segment label). services/products/cases are
+// each a real route now (SegNav), not a client-side tab.
 
-test.describe("work: service products panel", () => {
-  test("SegNav marks Service Products active and links to Projects", async ({ page }) => {
-    await page.goto("/ko/work/service-products");
-    await expect(page.locator('.seg a[aria-current="page"]')).toHaveText("서비스 상품");
-    await page.locator(".seg a", { hasText: "프로젝트" }).click();
-    await expect(page).toHaveURL(/\/ko\/work\/cases$/);
+test.describe("work: services panel", () => {
+  test("renders 5 svc-detail articles with their own anchors", async ({ page }) => {
+    await page.goto("/ko/work/services");
+    const details = page.locator(".svc-detail");
+    await expect(details).toHaveCount(5);
+    await expect(page.locator("#svc-ai")).toBeVisible();
+    await expect(page.locator("#svc-ops")).toBeVisible();
+    await expect(details.first()).toContainText("AI·지능형 자동화");
   });
 
-  test("the 'Our products' row's card links resolve to the product detail page", async ({ page }) => {
-    await page.goto("/ko/work/service-products");
-    await page.locator(".sp-ours-row .card", { hasText: "UNDULIX" }).getByRole("link", { name: "UNDULIX" }).click();
+  test("each service's related rail links into the site", async ({ page }) => {
+    await page.goto("/ko/work/services");
+    const first = page.locator(".svc-detail").first();
+    const relLink = first.locator(".rel-item").first();
+    await expect(relLink).toHaveAttribute("href", /^\/ko\/(projects|products)\//);
+  });
+
+  test("SegNav marks Services active and links to Products/Projects", async ({ page }) => {
+    await page.goto("/ko/work/services");
+    await expect(page.locator('.seg a[aria-current="page"]')).toHaveText("서비스");
+    await page.locator(".seg a", { hasText: "제품" }).click();
+    await expect(page).toHaveURL(/\/ko\/work\/products$/);
+  });
+});
+
+test.describe("work: products panel", () => {
+  // WOS-383: widened from 3 products to 5 (UNDULIX, WIZ, BrainArch,
+  // 우리家, Willy) and SkinArch renamed UNDULIX — see
+  // e2e/wos383-products-projects.spec.ts for the handoff's own coverage
+  // (card order, new sections, held media). This spec stays scoped to the
+  // pre-existing products-panel contract (card count, RUO badges, link
+  // resolution) with the renamed/widened reality reflected.
+  test("renders the 5 product teaser cards with RUO/In-development badges where due", async ({ page }) => {
+    await page.goto("/ko/work/products");
+    const cards = page.locator(".panel .cards .card");
+    await expect(cards).toHaveCount(5);
+    await expect(cards.filter({ hasText: "UNDULIX" }).locator(".ruo")).toBeVisible();
+    await expect(cards.filter({ hasText: "WIZ Assistant" }).locator(".ruo")).toHaveCount(0);
+    await expect(cards.filter({ hasText: "Willy" }).locator(".chip-dev")).toBeVisible();
+  });
+
+  test("card links resolve to the product detail page", async ({ page }) => {
+    await page.goto("/ko/work/products");
+    await page.locator(".card", { hasText: "UNDULIX" }).getByRole("link", { name: "UNDULIX" }).click();
     await expect(page).toHaveURL(/\/ko\/products\/skinarch$/);
   });
 });
@@ -47,9 +70,12 @@ test.describe("work: cases panel", () => {
 });
 
 test.describe("work: /en translates", () => {
-  test("service-products and cases render English copy", async ({ page }) => {
-    await page.goto("/en/work/service-products");
-    await expect(page.locator(".sp-ours-row .card").first()).toContainText("Imaging");
+  test("services/products/cases render English copy", async ({ page }) => {
+    await page.goto("/en/work/services");
+    await expect(page.locator(".svc-detail").first()).toContainText("AI & Intelligent Automation");
+
+    await page.goto("/en/work/products");
+    await expect(page.locator(".card").first()).toContainText("Imaging");
 
     await page.goto("/en/work/cases");
     await expect(page.locator(".pgrid .pcard")).toHaveCount(8);

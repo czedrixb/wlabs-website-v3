@@ -7,25 +7,29 @@ import { test, expect } from "@playwright/test";
 // policy's "focus only on the changes").
 
 test.describe("home products preview + closing CTA", () => {
-  // WOS-392: replaced by the Service Products preview (3 cards from the
-  // handoff's homeFeatured, plus a "See all 11" link) — the old trio
-  // (UNDULIX/Willy/우리家) moved into Work's "Our products" row instead.
-  // Full coverage of the new section is
-  // e2e/wos392-service-products.spec.ts; this just keeps this file's own
-  // "between services and projects" placement check current. The product
-  // copy itself is now a real Korean translation
-  // (content.wos392.serviceProducts.ko.json), not English carried over.
-  test("ko: the service products preview renders three cards above the project strip", async ({ page }) => {
+  test("ko: the products preview renders three cards between services and projects", async ({ page }) => {
     await page.goto("/ko");
-    await expect(page.getByRole("heading", { name: "가격을 먼저 알려드리는 서비스 상품." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "현장의 문제에서 출발한 세 가지 제품." })).toBeVisible();
 
-    const cards = page.locator(".sp-grid .spc");
+    // WOS-383: still three cards (HOME_PRODUCT_ORDER, content.ts), but WIZ
+    // Assistant/BrainArch moved to Work-only and the trio is now
+    // UNDULIX (renamed from SkinArch) / Willy / 우리家.
+    const cards = page.locator(".cards .card");
     await expect(cards).toHaveCount(3);
-    await expect(cards.nth(0).getByRole("link", { name: /문서와 이미지를 위한 맞춤 AI 자동화/ }).first()).toHaveAttribute(
-      "href",
-      "/ko/services/ai-document-image-automation",
-    );
-    await expect(page.locator('a[href="/ko/work/service-products"]', { hasText: "모두 보기" })).toBeVisible();
+    await expect(cards.nth(0).getByRole("link", { name: "UNDULIX" })).toHaveAttribute("href", "/ko/products/skinarch");
+    await expect(cards.nth(1).getByRole("link", { name: "Willy" })).toHaveAttribute("href", "/ko/products/willy");
+    await expect(cards.nth(2).getByRole("link", { name: "우리家" })).toHaveAttribute("href", "/ko/products/familytree");
+    // UNDULIX keeps its Research-use-only badge; Willy carries the
+    // In-development chip instead (same .ruo pill shape, site.css).
+    await expect(cards.nth(0).locator(".ruo.chip-dev")).toHaveCount(0);
+    await expect(cards.nth(0).locator(".ruo")).toBeVisible();
+    await expect(cards.nth(1).locator(".ruo.chip-dev")).toBeVisible();
+    await expect(cards.nth(2).locator(".ruo")).toHaveCount(0);
+    await expect(cards.nth(0).locator(".foot .small")).toHaveText("가격은 문의");
+    await expect(cards.nth(1).locator(".foot .small")).toHaveText("In development");
+    await expect(cards.nth(2).locator(".foot .small")).toHaveText("가격은 문의");
+    // "See all products →" link, added alongside the trio (README item 5).
+    await expect(page.locator('.sp-ctas a[href="/ko/work/products"]')).toBeVisible();
   });
 
   test("ko: the closing CTA panel renders with watermark and sheet triggers", async ({ page }) => {
@@ -43,9 +47,9 @@ test.describe("home products preview + closing CTA", () => {
     await expect(page.locator("symbol#logo-icon-black")).toHaveCount(1);
   });
 
-  test("en: the service products preview and CTA panel translate", async ({ page }) => {
+  test("en: the products preview and CTA panel translate", async ({ page }) => {
     await page.goto("/en");
-    await expect(page.getByRole("heading", { name: "Service products, priced up front." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Three products that started with a real problem." })).toBeVisible();
     await expect(page.locator(".cta-panel").getByText("Next step")).toBeVisible();
   });
 

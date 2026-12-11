@@ -34,11 +34,11 @@ type Props = { locale: Locale; eyebrow: string; s: SiteStrings["search"]; index:
 // pool — unlike the static seed rows — already did).
 type ShortcutKind = "svc" | "prod" | "proj" | "page";
 const SHORTCUTS: { kind: ShortcutKind; en: string; ko: string; href: string }[] = [
-  { kind: "svc", en: "AI & Intelligent Automation", ko: "AI·지능형 자동화", href: "/work/service-products" },
-  { kind: "svc", en: "Custom Software Development", ko: "맞춤 소프트웨어 개발", href: "/work/service-products" },
-  { kind: "svc", en: "Data & Imaging Intelligence", ko: "데이터·이미징 인텔리전스", href: "/work/service-products" },
-  { kind: "svc", en: "UI/UX & Product Design", ko: "UI/UX·제품 디자인", href: "/work/service-products" },
-  { kind: "svc", en: "Modernization & Support", ko: "현대화·운영 지원", href: "/work/service-products" },
+  { kind: "svc", en: "AI & Intelligent Automation", ko: "AI·지능형 자동화", href: "/work/services" },
+  { kind: "svc", en: "Custom Software Development", ko: "맞춤 소프트웨어 개발", href: "/work/services" },
+  { kind: "svc", en: "Data & Imaging Intelligence", ko: "데이터·이미징 인텔리전스", href: "/work/services" },
+  { kind: "svc", en: "UI/UX & Product Design", ko: "UI/UX·제품 디자인", href: "/work/services" },
+  { kind: "svc", en: "Modernization & Support", ko: "현대화·운영 지원", href: "/work/services" },
   // WOS-383: SkinArch renamed UNDULIX everywhere, and Skin Optics rewritten
   // as "UNDULIX — LC-OCT Skin Structure Research" (content.ts's project
   // override) — both updated here so no stale name survives in this pool.

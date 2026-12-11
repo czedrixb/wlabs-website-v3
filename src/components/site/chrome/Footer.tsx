@@ -83,9 +83,8 @@ export function Footer({ locale, brand }: Props) {
             <h4>
               <Link href={withLocale("/work", locale)}>{s.tabWork}</Link>
             </h4>
-            {/* WOS-392: Services and Products merged into one Service
-                Products tab — one footer link replaces the old two. */}
-            <Link href={withLocale("/work/service-products", locale)}>{s.segServiceProducts}</Link>
+            <Link href={withLocale("/work/services", locale)}>{s.segServices}</Link>
+            <Link href={withLocale("/work/products", locale)}>{s.segProducts}</Link>
             <Link href={withLocale("/work/cases", locale)}>{s.segCases}</Link>
           </div>
           <div>

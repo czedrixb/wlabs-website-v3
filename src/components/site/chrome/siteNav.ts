@@ -19,10 +19,9 @@ export function buildNav(s: SiteStrings["chrome"]): NavItem[] {
       href: "/work",
       label: s.tabWork,
       subAriaLabel: s.workSeg,
-      // WOS-392: Services and Products merged into one Service Products
-      // entry — the dropdown drops from three rows to two.
       children: [
-        { href: "/work/service-products", label: s.segServiceProducts, sub: s.subServiceProducts },
+        { href: "/work/services", label: s.segServices, sub: s.subServices },
+        { href: "/work/products", label: s.segProducts, sub: s.subProducts },
         { href: "/work/cases", label: s.segCases, sub: s.subCases },
       ],
     },

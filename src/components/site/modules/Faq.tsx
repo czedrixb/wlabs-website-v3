@@ -1,7 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
 import type { SiteStrings } from "@/lib/site/dictionary";
-import { FaqList } from "./FaqList";
 
 // Real content + markup shape from site/index.html's sp-faq2 instances (a
 // plain accordion — "in the shell's plain list idiom, no canvas, nothing
@@ -21,11 +23,8 @@ function buildHomeItems(s: SiteStrings["faq"]): FaqItem[] {
       id: "what",
       question: s.q1,
       answer: s.a1,
-      // WOS-392: Services merged into Service Products — both of this
-      // item's CTAs used to point at the two halves of the old Work tab
-      // row (services, projects); the first now points at the merged panel.
       ctas: [
-        { href: "/work/service-products", label: s.ctaSeeAll },
+        { href: "/work/services", label: s.ctaSeeAll },
         { href: "/work/cases", label: s.ctaProjects },
       ],
     },
@@ -40,8 +39,7 @@ function buildHomeItems(s: SiteStrings["faq"]): FaqItem[] {
       question: s.q3,
       answer: s.a3,
       note: s.note3,
-      // WOS-392: Products merged into Service Products too.
-      ctas: [{ href: "/work/service-products", label: s.ctaProducts }],
+      ctas: [{ href: "/work/products", label: s.ctaProducts }],
     },
     {
       id: "vetted",
@@ -68,6 +66,7 @@ function buildInquiryItems(s: SiteStrings["faq"]): FaqItem[] {
 type Props = { locale: Locale; s: SiteStrings["faq"]; variant?: "home" | "inquiry" };
 
 export function Faq({ locale, s, variant = "home" }: Props) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const inquiry = variant === "inquiry";
   const faqItems = inquiry ? buildInquiryItems(s) : buildHomeItems(s);
   const idBase = inquiry ? "sp-faq2-inq" : "sp-faq2-home";
@@ -87,7 +86,40 @@ export function Faq({ locale, s, variant = "home" }: Props) {
             </a>
           )}
         </div>
-        <FaqList locale={locale} items={faqItems} idBase={idBase} />
+        <div className="sp-faq2-list">
+          {faqItems.map((item, i) => {
+            const isOpen = openIndex === i;
+            return (
+              <div key={item.id} className={isOpen ? "sp-faq2-item is-open" : "sp-faq2-item"}>
+                <button
+                  className="sp-faq2-q"
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`${idBase}-${i}`}
+                  onClick={() => setOpenIndex(isOpen ? null : i)}
+                >
+                  <b>{item.question}</b>
+                  <span className="sp-faq2-mark" aria-hidden="true" />
+                </button>
+                <div className="sp-faq2-body" id={`${idBase}-${i}`}>
+                  <div className="sp-collapse-in">
+                    <p>{item.answer}</p>
+                    {item.note && <p className="cap">{item.note}</p>}
+                    {item.ctas && (
+                      <div className="sp-faq2-ctas">
+                        {item.ctas.map((cta) => (
+                          <a key={cta.href} className="link" href={withLocale(cta.href, locale)}>
+                            {cta.label} →
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
     </div>
   );

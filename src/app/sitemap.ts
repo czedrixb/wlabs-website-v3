@@ -3,7 +3,6 @@ import { getPayload } from "@/lib/getPayload";
 import { withLocale } from "@/lib/locale";
 import { canonicalOrigin } from "@/lib/site/brand.server";
 import { PROJECTS, PRODUCT_ORDER } from "@/lib/site/content";
-import { SERVICE_PRODUCTS, SP_SLUG } from "@/lib/site/content.wos392";
 import { listAisenPosts, type AisenPostCard } from "@/lib/aisen";
 import { insightPath } from "@/lib/site/insightPath";
 
@@ -15,8 +14,8 @@ import { insightPath } from "@/lib/site/insightPath";
 // and per-article /insights/:slug pages are listed below.
 const STATIC_PATHS = [
   "/",
-  // WOS-392: Services and Products merged into one Service Products panel.
-  "/work/service-products",
+  "/work/services",
+  "/work/products",
   "/work/cases",
   "/company/story",
   "/company/team",
@@ -55,10 +54,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const project of PROJECTS) {
     entries.push(withAlternates(origin, `/projects/${project.id}`));
-  }
-  // WOS-392: the 11 Kmong service-product posts.
-  for (const p of SERVICE_PRODUCTS) {
-    entries.push(withAlternates(origin, `/services/${SP_SLUG[p.id] ?? p.id}`));
   }
   // WOS-346: AISEN insight posts. Unlike every other route, a language
   // version only exists once a writer publishes it, so hreflang comes from

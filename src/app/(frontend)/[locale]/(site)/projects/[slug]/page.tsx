@@ -7,7 +7,6 @@ import { PROJECTS, PROJECT_CATS, CATEGORY_SERVICE, CATEGORY_TOPIC, SERVICES, PRO
 import { ProjectArt } from "@/components/site/work/ProjectArt";
 import { ProjectShotHero } from "@/components/site/work/ProjectShotHero";
 import { siteMetadata } from "@/lib/site/metadata";
-import { StickyCrumbs } from "@/components/site/chrome/StickyCrumbs";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -129,14 +128,13 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <div className="wrap">
-      <StickyCrumbs
-        locale={locale}
-        items={[
-          { href: "/work", label: t("crumbWork") },
-          { href: "/work/cases", label: t("crumbProjects") },
-          { label: en ? project.title.en : project.title.ko },
-        ]}
-      />
+      <nav className="crumbs" aria-label="breadcrumb">
+        <Link href={withLocale("/work", locale)}>{t("crumbWork")}</Link>
+        <span>/</span>
+        <Link href={withLocale("/work/cases", locale)}>{t("crumbProjects")}</Link>
+        <span>/</span>
+        <b>{en ? project.title.en : project.title.ko}</b>
+      </nav>
       {/* WOS-383: a real capture gets the handoff's full-bleed cover hero
           (prod-head-cover, site.css) instead of the side-by-side card
           layout — kindleup/todont have no capture yet and keep that layout
@@ -222,9 +220,7 @@ export default async function ProjectPage({ params }: Props) {
           <h2>{t("relatedH2")}</h2>
         </div>
         <div className="prod-rel">
-          {/* WOS-392: the Services panel this anchored is retired — the
-              merged Service Products panel has no per-service anchor. */}
-          <Link className="rel-item" href={withLocale("/work/service-products", locale)}>
+          <Link className="rel-item" href={withLocale(`/work/services#${svc.anchor}`, locale)}>
             <span className="initial" aria-hidden="true">
               {svc.abbr}
             </span>

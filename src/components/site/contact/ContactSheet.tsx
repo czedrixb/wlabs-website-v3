@@ -5,7 +5,6 @@ import type { Locale } from "@/lib/locale";
 import type { SiteStrings } from "@/lib/site/dictionary";
 import type { Topic } from "@/lib/site/content";
 import { loadRecaptcha, useInquirySubmit } from "./useInquirySubmit";
-import { SelectMenu } from "./SelectMenu";
 
 type Props = { locale: Locale; s: SiteStrings["sheet"]; topics: Topic[] };
 
@@ -154,16 +153,13 @@ export function ContactSheet({ locale, s, topics }: Props) {
           </div>
           <div className="field req">
             <label htmlFor="s-topic">{s.fTopic}</label>
-            <SelectMenu
-              id="s-topic"
-              name="topic"
-              required
-              dark
-              selectRef={selectRef}
-              value={topic}
-              onChange={setTopic}
-              options={topics.map((t) => ({ value: t.id, label: locale === "en" ? t.label.en : t.label.ko }))}
-            />
+            <select id="s-topic" name="topic" required ref={selectRef} value={topic} onChange={(e) => setTopic(e.target.value)}>
+              {topics.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {locale === "en" ? t.label.en : t.label.ko}
+                </option>
+              ))}
+            </select>
           </div>
           <div className={`field req${errors.email ? " err" : ""}`}>
             <label htmlFor="s-email">{s.fEmail}</label>

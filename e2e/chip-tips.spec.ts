@@ -10,12 +10,8 @@ test.describe("chip glossary tooltips", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("ko: hovering a service chip shows the shared tooltip with the Korean definition", async ({ page }) => {
-    // WOS-392 retired the Work › Services panel these chips used to live
-    // on (ServiceDetail.tsx is unreferenced now) — the same term, same
-    // shared tooltip mechanism, still renders on the Contact tuner's own
-    // service cards (SpTuner.tsx's SVC_CARDS, all five shown by default).
-    await page.goto("/ko/contact");
-    const chip = page.locator('.sp-tuner-tags .chip[data-tip="Computer vision"]').first();
+    await page.goto("/ko/work/services");
+    const chip = page.locator('.chip[data-tip="Computer vision"]').first();
     await chip.hover();
 
     const tip = page.locator("#chip-tip");
@@ -27,9 +23,8 @@ test.describe("chip glossary tooltips", () => {
   });
 
   test("ko: chips are keyboard-focusable and Escape hides the tooltip", async ({ page }) => {
-    // WOS-392: see the comment on the test above.
-    await page.goto("/ko/contact");
-    const chip = page.locator('.sp-tuner-tags .chip[data-tip="NLP / LLM"]').first();
+    await page.goto("/ko/work/services");
+    const chip = page.locator('.chip[data-tip="NLP / LLM"]').first();
     await chip.focus();
     await expect(page.locator("#chip-tip")).toBeVisible();
 
@@ -48,9 +43,8 @@ test.describe("chip glossary tooltips", () => {
   });
 
   test("en: the definition follows the locale", async ({ page }) => {
-    // WOS-392: see the comment on the first test in this file.
-    await page.goto("/en/contact");
-    await page.locator('.sp-tuner-tags .chip[data-tip="SaaS"]').first().hover();
+    await page.goto("/en/work/services");
+    await page.locator('.chip[data-tip="SaaS"]').first().hover();
     await expect(page.locator("#chip-tip")).toContainText("Software as a service");
   });
 });

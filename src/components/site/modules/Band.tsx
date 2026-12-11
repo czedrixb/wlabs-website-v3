@@ -42,7 +42,7 @@ export function Band({ locale, s }: Props) {
     answer: <p>{svc.body}</p>,
     answerText: svc.body,
     ctas: [
-      { href: withLocale("/work/service-products", locale), label: s.ctaOpen },
+      { href: withLocale("/work/services", locale), label: s.ctaOpen },
       { href: withLocale("/contact", locale), label: s.ctaFind, ghost: true },
     ],
   }));
@@ -63,7 +63,7 @@ export function Band({ locale, s }: Props) {
         <SpectrogramStack items={items} />
       </section>
       <div className="sp-ctas">
-        <a className="link" href={withLocale("/work/service-products", locale)}>
+        <a className="link" href={withLocale("/work/services", locale)}>
           {s.ctaSeeAll} →
         </a>
       </div>

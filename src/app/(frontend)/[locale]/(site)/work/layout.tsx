@@ -16,10 +16,9 @@ export default async function WorkLayout({ children, params }: Props) {
   const locale: Locale = resolveLocale(localeParam);
   const { chrome, work } = siteT(locale);
 
-  // WOS-392: Services and Products merge into one Service Products tab —
-  // the tab row reads "Service Products · Projects" (two tabs, not three).
   const items = [
-    { key: "service-products", href: withLocale("/work/service-products", locale), label: chrome.segServiceProducts },
+    { key: "services", href: withLocale("/work/services", locale), label: chrome.segServices },
+    { key: "products", href: withLocale("/work/products", locale), label: chrome.segProducts },
     { key: "cases", href: withLocale("/work/cases", locale), label: chrome.segCases },
   ];
 

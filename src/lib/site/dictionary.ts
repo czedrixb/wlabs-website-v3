@@ -159,13 +159,6 @@ function build(locale: Locale) {
       // his translation when it lands.
       certs: locale === "ko" ? "인증 현황" : "Certifications",
       subCerts: locale === "ko" ? "등록 정보와 인증서" : "Registrations and certificates",
-      // WOS-392: Work's Services and Products tabs merge into one Service
-      // Products tab (the handoff's "Work menu item", snippets/markup.html).
-      // No v3 source for either string — same hand-authored-literal
-      // convention as certs/subCerts above (provisional Korean, not
-      // Joseph's official copy).
-      segServiceProducts: locale === "ko" ? "서비스 상품" : "Service Products",
-      subServiceProducts: locale === "ko" ? "11개의 고정 범위 패키지" : "11 fixed-scope packages",
     },
     home: {
       ...v3.home,
@@ -390,12 +383,6 @@ function build(locale: Locale) {
         // pattern rather than v3's flat one (provisional Korean, see
         // chrome.certs above).
         cert: locale === "ko" ? "인증 현황" : "Certifications",
-        // WOS-392: the 11 priced Kmong packages' own search-result group,
-        // same provisional-Korean convention as chrome.certs above (not
-        // Joseph's official copy — this label isn't held for the
-        // translator pass the way the product records themselves are,
-        // since it's UI chrome, not WOS-391's body copy).
-        serviceProduct: locale === "ko" ? "서비스 상품" : "Service products",
       },
     },
     // WOS-336: the #sheet contact slide-over. Its form reuses the /contact

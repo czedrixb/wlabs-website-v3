@@ -8,7 +8,7 @@ import { siteBrand } from "@/lib/site/brand.server";
 import { Hero } from "@/components/site/home/Hero";
 import { ProofBand } from "@/components/site/home/ProofBand";
 import { TrustStrip } from "@/components/site/home/TrustStrip";
-import { ServiceProductsPreview } from "@/components/site/home/ServiceProductsPreview";
+import { ProductsPreview } from "@/components/site/home/ProductsPreview";
 import { Field } from "@/components/site/modules/Field";
 import { Band } from "@/components/site/modules/Band";
 import { Faq } from "@/components/site/modules/Faq";
@@ -78,10 +78,7 @@ export default async function HomePage({ params }: Props) {
         </ProofBand>
       </Field>
       <Band locale={locale} s={s.band} />
-      {/* WOS-392: replaces the old Products 3-card preview — the 5
-          platforms (UNDULIX/WIZ/BrainArch/우리家/Willy) stay reachable via
-          the Work panel's own "Our products" row instead of Home. */}
-      <ServiceProductsPreview locale={locale} />
+      <ProductsPreview locale={locale} s={s.home} />
       <ProjectStrip locale={locale} s={s.home} />
       <CompanyTeaser locale={locale} s={s.home} />
       <Faq locale={locale} s={s.faq} />

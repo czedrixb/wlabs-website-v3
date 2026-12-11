@@ -38,8 +38,7 @@ test.describe("site shell: routes", () => {
 
   test("/work and /company redirect to their default panel", async ({ page }) => {
     await page.goto("/ko/work");
-    // WOS-392: Services and Products merged into one Service Products panel.
-    expect(page.url()).toMatch(/\/ko\/work\/service-products$/);
+    expect(page.url()).toMatch(/\/ko\/work\/services$/);
     await page.goto("/ko/company");
     expect(page.url()).toMatch(/\/ko\/company\/story$/);
   });
@@ -95,11 +94,9 @@ test.describe("site shell: mobile chrome (393px)", () => {
 
 test.describe("site shell: language toggle", () => {
   test("switches locale while staying on the same page", async ({ page }) => {
-    // WOS-392: /work/services now redirects to /work/service-products —
-    // go there directly so this test exercises the toggle, not the redirect.
-    await page.goto("/ko/work/service-products");
+    await page.goto("/ko/work/services");
     await page.locator(".lang-float a[lang='en']").click();
-    await expect(page).toHaveURL(/\/en\/work\/service-products$/);
+    await expect(page).toHaveURL(/\/en\/work\/services$/);
     await expect(page.locator(".lang-float a[lang='en']")).toHaveAttribute("aria-pressed", "true");
   });
 });
