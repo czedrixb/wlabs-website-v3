@@ -33,7 +33,7 @@ export type SearchKind =
   | "project"
   | "product"
   | "service"
-  | "serviceProduct" // WOS-392: the 11 priced Kmong packages
+  | "serviceProduct" // WOS-392: the 11 fixed-scope service packages
   | "team"
   | "story"
   | "insight"

@@ -23,6 +23,9 @@ test.describe("contact sheet", () => {
 
     await page.locator('footer [data-contact="partnership"]').click();
     await expect(sheet).toBeVisible();
+    // The page under the sheet must not navigate to /contact (triggers are
+    // plain <a>, so the sheet's preventDefault cancels the fallback href).
+    await expect(page).toHaveURL(/\/ko$/);
     await expect(sheet.getByRole("heading", { name: "읽던 화면을 떠나지 않고, 바로 물어보세요." })).toBeVisible();
     await expect(sheet.locator("#s-topic")).toHaveValue("partnership");
     // v3 focuses the topic select 50ms after opening. WOS-392: the select

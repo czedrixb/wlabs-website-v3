@@ -17,7 +17,8 @@ test.describe("home products preview + closing CTA", () => {
   // (content.wos392.serviceProducts.ko.json), not English carried over.
   test("ko: the service products preview renders three cards above the project strip", async ({ page }) => {
     await page.goto("/ko");
-    await expect(page.getByRole("heading", { name: "가격을 먼저 알려드리는 서비스 상품." })).toBeVisible();
+    // WOS-394: heading reworded — no price wording anywhere.
+    await expect(page.getByRole("heading", { name: "범위가 정해진 서비스 상품." })).toBeVisible();
 
     const cards = page.locator(".sp-grid .spc");
     await expect(cards).toHaveCount(3);
@@ -45,7 +46,7 @@ test.describe("home products preview + closing CTA", () => {
 
   test("en: the service products preview and CTA panel translate", async ({ page }) => {
     await page.goto("/en");
-    await expect(page.getByRole("heading", { name: "Service products, priced up front." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Service products with a set scope." })).toBeVisible();
     await expect(page.locator(".cta-panel").getByText("Next step")).toBeVisible();
   });
 

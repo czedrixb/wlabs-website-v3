@@ -102,15 +102,15 @@ export function Footer({ locale, brand }: Props) {
             <h4>
               <Link href={withLocale("/contact", locale)}>{s.tabContact}</Link>
             </h4>
-            <Link href={withLocale("/contact", locale)} data-contact="general">
+            <a href={withLocale("/contact", locale)} data-contact="general">
               {s.ctaDiscuss}
-            </Link>
-            <Link href={withLocale("/contact", locale)} data-contact="partnership">
+            </a>
+            <a href={withLocale("/contact", locale)} data-contact="partnership">
               {s.partner}
-            </Link>
-            <Link href={withLocale("/contact", locale)} data-contact="newsletter">
+            </a>
+            <a href={withLocale("/contact", locale)} data-contact="newsletter">
               {strings.home.ctaNews}
-            </Link>
+            </a>
           </div>
           <div>
             <h4>{s.legalHead}</h4>

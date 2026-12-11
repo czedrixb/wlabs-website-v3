@@ -3,9 +3,8 @@ import { test, expect } from "@playwright/test";
 // WOS-392: Service Products on wlabs.space — the Work tab merge, Home's
 // preview section, and the single reusable post template. Scoped to this
 // change only, per the handoff (handoff-service-products-2026-12-10.zip,
-// WOS-391 design ticket): a live gig (891449) and a draft one still in
-// Kmong review (902790, via its slug ai-food-calorie-analysis) exercise the
-// two "View on Kmong" link states.
+// WOS-391 design ticket; revised 11 Dec for WOS-394 — no prices and no
+// links to Kmong anywhere, so the post's only CTA is the inquiry button).
 
 test.describe("WOS-392: Work › Service Products panel", () => {
   test("renders 11 cards and both legacy tabs redirect there", async ({ page }) => {
@@ -40,14 +39,15 @@ test.describe("WOS-392: Home › Service Products preview", () => {
 });
 
 test.describe("WOS-392: service product post", () => {
-  test("a live gig renders every section and links out to its real Kmong gig", async ({ page }) => {
+  test("a live product renders every section with the inquiry CTA as its only button", async ({ page }) => {
     await page.goto("/en/services/ai-document-image-automation");
     await expect(page.locator("h1")).toHaveText(/Custom AI automation/);
     await expect(page.getByRole("link", { name: "Inquire about this package" }).first()).toBeVisible();
-    const kmongLink = page.getByRole("link", { name: "View on Kmong" }).first();
-    await expect(kmongLink).toHaveAttribute("href", "https://kmong.com/gig/891449");
+    // WOS-394: no Kmong links anywhere — the hero and closing CTA carry
+    // only the inquiry button.
+    await expect(page.locator('a[href*="kmong.com"]')).toHaveCount(0);
 
-    // Packages & pricing — three tiers, Premium carries the gold treatment.
+    // Packages — three tiers, Premium carries the gold treatment.
     await expect(page.locator(".sp-tier")).toHaveCount(3);
     await expect(page.locator(".sp-tier.is-premium")).toHaveCount(1);
 
@@ -73,18 +73,23 @@ test.describe("WOS-392: service product post", () => {
     await expect(page.locator(".sp-grid").last().locator(".spc")).toHaveCount(3);
   });
 
-  test("a draft gig (still in Kmong review) points at the seller page", async ({ page }) => {
+  test("a draft product carries no Kmong link either", async ({ page }) => {
     await page.goto("/en/services/ai-food-calorie-analysis");
-    const kmongLink = page.getByRole("link", { name: "View on Kmong" }).first();
-    await expect(kmongLink).toHaveAttribute("href", "https://kmong.com/@WLabs");
+    await expect(page.getByRole("link", { name: "Inquire about this package" }).first()).toBeVisible();
+    await expect(page.locator('a[href*="kmong.com"]')).toHaveCount(0);
   });
 
-  test("Inquire opens the contact sheet with the product's topic preselected", async ({ page }) => {
+  test("Inquire opens the contact sheet in place — no navigation to /contact", async ({ page }) => {
     await page.goto("/en/services/ai-document-image-automation");
     await page.getByRole("link", { name: "Inquire about this package" }).first().click();
     const sheet = page.locator("#sheet");
     await expect(sheet).toBeVisible();
     await expect(sheet.locator(".dd-btn")).toContainText(/AI/);
+    // The trigger is a plain <a>, not next/link — Link runs router.push from
+    // its own onClick before the sheet's document-level preventDefault can
+    // stop it, which used to navigate the page under the sheet to /contact
+    // (breaking the sheet's own "without leaving what you were reading").
+    await expect(page).toHaveURL(/\/en\/services\/ai-document-image-automation$/);
   });
 
   test("no console errors and no horizontal scroll, desktop and mobile", async ({ page }) => {

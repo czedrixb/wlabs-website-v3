@@ -231,12 +231,12 @@ export function SearchClient({ locale, eyebrow, s, index }: Props) {
               <p>{s.emptyP1}</p>
               <p>{s.emptyP2}</p>
               <div className="cta">
-                <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact="general">
+                <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact="general">
                   <span>{s.ctaAsk}</span>
                   <span className="arr" aria-hidden="true">
                     ↗
                   </span>
-                </Link>
+                </a>
                 <Link className="btn btn-ghost" href={withLocale("/work", locale)}>
                   {s.ctaBrowse}
                 </Link>

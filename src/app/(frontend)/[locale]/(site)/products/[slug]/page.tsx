@@ -132,7 +132,7 @@ export default async function ProductPage({ params }: Props) {
                 pages use the product's own topic id (index.html:3578);
                 href is the no-JS fallback (WOS-336). WOS-383: Willy's CTA
                 asks about a pilot instead. */}
-            <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={product.topic}>
+            <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={product.topic}>
               <span>
                 {product.dev
                   ? en
@@ -145,7 +145,7 @@ export default async function ProductPage({ params }: Props) {
               <span className="arr" aria-hidden="true">
                 ↗
               </span>
-            </Link>
+            </a>
             <Link className="btn btn-ghost" href={withLocale("/work/service-products", locale)}>
               {t("allProducts")}
             </Link>
@@ -366,7 +366,7 @@ export default async function ProductPage({ params }: Props) {
           </p>
         </div>
         <div className="cta">
-          <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={product.topic}>
+          <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={product.topic}>
             <span>
               {product.dev
                 ? en
@@ -379,7 +379,7 @@ export default async function ProductPage({ params }: Props) {
             <span className="arr" aria-hidden="true">
               ↗
             </span>
-          </Link>
+          </a>
         </div>
       </aside>
     </div>
