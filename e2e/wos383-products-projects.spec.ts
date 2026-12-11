@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PROJECTS, PRODUCTS, PRODUCT_ORDER, HOME_PRODUCT_ORDER } from "../src/lib/site/content";
+import { PROJECTS, PRODUCTS, PRODUCT_ORDER } from "../src/lib/site/content";
 
 // WOS-383: Karlo Perez's 27 Nov 2026 Projects & Products handoff — six of
 // eight project cases gain a real capture (kindleup/todont kept the
@@ -39,26 +39,38 @@ for (const locale of ["ko", "en"] as const) {
   });
 
   test.describe(`${locale}: products panel`, () => {
-    test("Work › Products lists all five products in the handoff's order", async ({ page }) => {
-      await page.goto(`/${locale}/work/products`);
-      const names = await page.locator(".pgrid .pcard h3, .cards .card h3").allTextContents();
+    // WOS-392 merged Work's standalone Products panel into Service
+    // Products — the 5 platforms now render in that panel's own "Our
+    // products" row (ServiceProductsPanel.tsx's `.sp-ours-row`), not
+    // `.cards`/`.pgrid`.
+    test("Work › Service Products' 'Our products' row lists all five products in the handoff's order", async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/work/service-products`);
+      const names = await page.locator(".sp-ours-row .card h3").allTextContents();
       expect(PRODUCT_ORDER.map((id) => PRODUCTS[id].name).every((n) => names.includes(n))).toBe(true);
       expect(PRODUCT_ORDER).toEqual(["skinarch", "wiz", "brainarch", "familytree", "willy"]);
     });
 
-    test("Home shows exactly the three-product trio plus a See all products link", async ({ page }) => {
+    // WOS-392 also replaced Home's products trio with the Service Products
+    // preview (e2e/wos392-service-products.spec.ts covers that section) —
+    // none of the 5 platforms render on Home any more, by design.
+    test("Home's old products preview grid is gone (the 5 platforms moved to Work only)", async ({ page }) => {
       await page.goto(`/${locale}`);
-      expect(HOME_PRODUCT_ORDER).toEqual(["skinarch", "willy", "familytree"]);
-      for (const id of HOME_PRODUCT_ORDER) {
-        await expect(page.locator(".card", { hasText: PRODUCTS[id].name })).toBeVisible();
+      // Scoped to `.cards` — the old ProductsPreview.tsx's own wrapper
+      // class, which ServiceProductsPreview (`.sp-grid`) doesn't use. NOT
+      // scoped to "any link on the page": the Hero's snippet pool
+      // (snippetPool.ts) has always linked to all 5 products among its
+      // randomly-dealt node tips, pre-dating this ticket entirely, and a
+      // bare `a[href$="/products/<id>"]` check flakes on whichever product
+      // the pool happens to deal that load.
+      for (const id of PRODUCT_ORDER) {
+        await expect(page.locator(`.cards a[href$="/products/${id}"]`)).toHaveCount(0);
       }
-      await expect(page.locator(".card", { hasText: PRODUCTS.wiz.name })).toHaveCount(0);
-      await expect(page.locator(".card", { hasText: PRODUCTS.brainarch.name })).toHaveCount(0);
-      await expect(page.locator(`.sp-ctas a[href$="/work/products"]`)).toBeVisible();
     });
 
-    test("no visible SkinArch remains on Home, Work › Products, or the UNDULIX page", async ({ page }) => {
-      for (const path of ["", "/work/products", "/products/skinarch"]) {
+    test("no visible SkinArch remains on Home, Work › Service Products, or the UNDULIX page", async ({ page }) => {
+      for (const path of ["", "/work/service-products", "/products/skinarch"]) {
         await page.goto(`/${locale}${path}`);
         await expect(page.locator("body")).not.toContainText("SkinArch");
       }

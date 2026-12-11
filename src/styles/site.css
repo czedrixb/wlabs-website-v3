@@ -803,18 +803,22 @@ html:lang(ko) .cert-reg-cat{letter-spacing:0}
      header takes the same cream ground as the sticky tab row, so the two
      sticky rows merge into a single surface with one edge underneath —
      v3's body:has(#work)/body:has(#company) rule (index.html:6654). */
-  body:has(#main .seg) .header{background:var(--cream)}
+  /* WOS-392: single pages (product/project/service) take the same solid
+     ground via their own `.crumbs-sticky` sticky breadcrumb band — they
+     render no `.seg`, so each `:has()` below is extended with that class
+     rather than duplicated wholesale. */
+  body:has(#main .seg, .crumbs-sticky) .header{background:var(--cream)}
   /* ...and the contrast inversion is pinned off with it: the sampler reads
      whatever paints behind the bar (e.g. the dark seg track pinned under
      it), which is underneath an opaque cream ground the reader can no
      longer see — so it would invert the bar over nothing (v3 :6656-6677). */
-  body:has(#main .seg) .header.is-dark .wrap,
-  body:has(#main .seg) .header.is-dark .sub,
-  body:has(#main .seg) .header.is-dark .lockup{filter:none}
-  body:has(#main .seg) .header.is-dark nav>ul::before{
+  body:has(#main .seg, .crumbs-sticky) .header.is-dark .wrap,
+  body:has(#main .seg, .crumbs-sticky) .header.is-dark .sub,
+  body:has(#main .seg, .crumbs-sticky) .header.is-dark .lockup{filter:none}
+  body:has(#main .seg, .crumbs-sticky) .header.is-dark nav>ul::before{
     -webkit-backdrop-filter:blur(16px) saturate(150%);
     backdrop-filter:blur(16px) saturate(150%)}
-  body:has(#main .seg) .header.is-dark .sp-navpane::before{
+  body:has(#main .seg, .crumbs-sticky) .header.is-dark .sp-navpane::before{
     background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(223,236,245,.48));
     box-shadow:inset 0 1px 0 rgba(255,255,255,.95),
                inset 0 0 0 1px rgba(24,39,49,.07)}
@@ -827,7 +831,7 @@ html:lang(ko) .cert-reg-cat{letter-spacing:0}
      behind the bar — the is-dark inversion above pairs with it, light
      contents on the navy ground. At the top of the page the bar stays
      transparent, as the template defines. The tabbed screens are unaffected:
-     body:has(#main .seg) carries an ID so its cream (above) outranks both
+     body:has(#main .seg, .crumbs-sticky) carries an ID so its cream (above) outranks both
      rules, and the ground sits on .header itself, never inside .wrap —
      whose invert(1) filter creates a containing block (see the navpane note
      below). */
@@ -1718,11 +1722,18 @@ html:lang(ko) .sp-faq2-item b{font-family:var(--body);word-break:keep-all}
   .sp-faq2-q::after{inset:-26px -22px -34px -22px}
   .sp-faq2-item.is-open .sp-faq2-q::after{bottom:-10px}
 }
-.sp-faq2-mark{flex:none;width:11px;height:11px;position:relative;opacity:.55}
+/* WOS-392: the +/− mark is 16px with 1.5px lines everywhere the house FAQ
+   is used (Home, Contact's inquiry set, and now product + service posts
+   via .pfaq2 below) — bumped from the original 11px/1px per the Service
+   Products handoff (item 4). */
+.sp-faq2-mark{flex:none;width:16px;height:16px;position:relative;opacity:.7;align-self:center}
 .sp-faq2-mark::before,.sp-faq2-mark::after{content:"";position:absolute;background:currentColor}
-.sp-faq2-mark::before{inset:5px 0 5px 0;height:1px}
-.sp-faq2-mark::after{inset:0 5px 0 5px;width:1px;transition:transform 300ms ease-out}
+.sp-faq2-mark::before{inset:auto 0;top:calc(50% - .75px);height:1.5px}
+.sp-faq2-mark::after{inset:0 auto;left:calc(50% - .75px);width:1.5px;transition:transform 300ms ease-out}
 .sp-faq2-item.is-open .sp-faq2-mark::after{transform:scaleY(0)}
+/* WOS-392: product + service FAQs (FaqList's `pfaq2` className) bump the
+   question itself to 17px, one size up from the house default. */
+.sp-faq2-list.pfaq2 .sp-faq2-item b{font-size:17px}
 /* the answer eases open on its own row track -- 0fr to 1fr over 300ms --
    rather than switching display, so the list reflows smoothly. The wiring
    wraps the body's children in .sp-collapse-in, which does the clipping. */
@@ -2073,8 +2084,8 @@ html:lang(ko) .sp-faq2-item b{font-family:var(--body);word-break:keep-all}
      sampler says, the same tabbed guard the desktop header has (the #main
      ID inside :has() outranks the .on-dark rules above). Masthead.tsx gates
      the artwork swap by the same route check. */
-  body:has(#main .seg) .sp-mhead{background:var(--cream)}
-  body:has(#main .seg) .sp-mhead .lockup{color:var(--ink)}
+  body:has(#main .seg, .crumbs-sticky) .sp-mhead{background:var(--cream)}
+  body:has(#main .seg, .crumbs-sticky) .sp-mhead .lockup{color:var(--ink)}
   /* It takes no height of its own: the strip it used to occupy showed the
      page's ground above the first section, which on the navy screens read
      as a white band under the logo. Pulling the following content up by
@@ -3373,3 +3384,257 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
 .pfaq summary::after{content:"+";color:var(--muted);font-weight:400}
 .pfaq details[open] summary::after{content:"−"}
 .pfaq details p{margin:10px 0 0;color:var(--muted);line-height:1.6;max-width:760px}
+
+/* ═══════════════════ WOS-392: Service Products ═══════════════════
+   Karlo's 10 Dec 2026 handoff (handoff-service-products-2026-12-10.zip,
+   WOS-391 design ticket) — built and checked against the local static
+   build; every rule below is snippets/service-products.css verbatim,
+   carried over in source order, with two re-scopings for this Next.js
+   port (noted inline where they happen): the sticky breadcrumb band
+   targets this app's own `.crumbs-sticky` class (StickyCrumbs.tsx)
+   instead of the static build's `#product-root`/`#project-root` ids, and
+   the dropdown's dark/light split is a `dark` prop (SelectMenu.tsx)
+   rather than the ancestor-only rule the snippet shipped. Tokens used:
+   --body, --cream-2, --display, --ease, --gutter, --ink, --ink-2, --line,
+   --line-navy, --line-strong, --muted, --muted-2, --navy-2, --on-navy,
+   --r-l, --r-m, --r-pill, --r-s, --s2, --s3, --s4, --s5, --sec,
+   --sp-mhead-h, --teal, --teal-3, --teal-soft, plus --edge-h/--edge-line/
+   --edge-fade (already defined above for the Work tabs' own fall-off
+   edge, :2724). */
+.step{align-content:start;row-gap:16px} /* number, then title + text right below it, same on every step in a row */
+
+/* ───────────── service products cards + lists ───────────── */
+.sp-arr{width:18px;height:18px;flex:none}
+.sp-list-head .section-head,.sp-ours .section-head,.sp-post .section-head{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;justify-items:start;text-align:left}
+.sp-list-head .section-head>*,.sp-ours .section-head>*,.sp-post .section-head>*{grid-column:1;margin:0}
+.spc{display:flex;flex-direction:column}
+.spc>*{flex:none}
+.spc .foot{margin-top:auto}
+.spc .foot b{font:700 16px/1 var(--display);color:var(--ink);margin-left:4px}
+.spc>p{font-size:15px;line-height:1.65;color:var(--ink-2)}
+.spc h3{font-size:20px;line-height:1.2}
+.spc .chips{display:flex;flex-wrap:wrap;gap:8px}
+/* WOS-393: position:relative is not in the handoff snippet — the static
+   build used a plain <img>, but the port renders next/image `fill`
+   (position:absolute), which without a positioned ancestor escaped this
+   16/10 media box and covered the whole card's body. */
+.spc-img{display:block;position:relative;aspect-ratio:16/10;border-radius:var(--r-m);overflow:hidden;background:var(--cream-2)}
+.spc-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
+.spc:hover .spc-img img{transform:scale(1.02)}
+.spc-ph{display:grid;place-items:center;width:100%;height:100%;font:600 11px/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2,var(--muted))}
+.sp-grid{display:grid;gap:var(--s2)}
+.sp-list-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s3)}
+.sp-list-head .section-head{margin:0;max-width:640px}
+/* WOS-393: the list-page heads follow the Figma source (Service Products,
+   nodes 4:39 "Section Head", 4:296 Our Products "Intro", 18:5257 mobile),
+   which the handoff's static build overshot: a one-line 32px/38px h2
+   (24px/30px on phones), 12px rows inside the head, a 24px gap under the
+   Our-products intro, and a 15px Kmong link with an 8px gap to its arrow.
+   Post-page heads (.sp-post) keep the regular --fs-h2 — their Figma h2
+   is the 40px/46px token size (e.g. node 12:642). */
+.sp-list-head .section-head,.sp-ours .section-head{gap:12px}
+.sp-list-head .section-head h2,.sp-ours .section-head h2{font-size:32px;line-height:38px;letter-spacing:-.02em}
+.sp-ours .section-head{margin-bottom:var(--s3)}
+.sp-kmong{display:inline-flex;align-items:center;gap:8px;width:max-content;font:600 15px/1.4 var(--body);color:var(--teal);text-decoration:none;white-space:nowrap}
+.sp-kmong:hover{text-decoration:underline;text-underline-offset:4px}
+#panel-sp .sp-ours,.sp-ours{margin-top:var(--sec)}
+.sp-ours-row{display:grid;gap:var(--s2);grid-template-columns:1fr 1fr}
+.sp-ours-row .card{gap:10px;padding:18px}
+.sp-ours-row .card .tag{font-size:10px}
+.sp-ours-row .card h3{font-size:18px}
+.sp-ours-row .card h3 a{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sp-ours-row .card .art{height:auto;aspect-ratio:16/10}
+/* post */
+.sp-post .section-head{gap:16px;margin-bottom:var(--s3)}
+.sp-post .section-head .lead{max-width:760px}
+.sp-meta{display:flex;flex-wrap:wrap;align-items:end;gap:var(--s2) var(--s4);margin:4px 0 8px}
+.sp-meta dt{font:600 11px/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sp-meta dd{margin:4px 0 0;font:600 14px/1.4 var(--body);color:var(--ink)}
+.sp-meta .sp-from dd{font:700 32px/1 var(--display);letter-spacing:-.02em}
+.sp-post .sp-hero h1{font-size:clamp(32px,3.4vw,48px);line-height:1.08}
+.sp-hero .tag .ruo{font:600 11px/1 var(--body);text-transform:uppercase;color:var(--teal);border:1px solid var(--teal-soft);background:var(--teal-soft);padding:4px 8px;border-radius:var(--r-pill);letter-spacing:.06em}
+/* phone: the cover sits on top, full-bleed in the card, copy below it (Figma mobile hero) */
+@media (max-width:899.98px){
+  .prod-head.sp-hero.has-shot{display:grid;padding:0;min-height:0;align-items:start;background:var(--cream-2)}
+  .prod-head.sp-hero.has-shot::before{display:none}
+  .prod-head.sp-hero.has-shot>.prod-visual{position:relative;inset:auto;order:-1;aspect-ratio:16/10;height:auto;border-radius:0}
+  .prod-head.sp-hero.has-shot>div:first-of-type{align-self:start;max-width:none;padding:24px}
+}
+/* Desktop (≥900px): no override needed here — the pre-existing generic
+   `.prod-head.has-shot` rule above (:2428) already IS the correct
+   treatment, confirmed against the actual Figma file (Service Products,
+   node 12:609): the cover bleeds full-width behind the copy with a
+   left-to-right gradient fade, text sitting on top — not the boxed
+   two-column layout the handoff's own static screenshots show.
+   "has-shot" is the exact class renderServiceProduct() conditionally adds
+   (`p.img?' has-shot':''`), so it was already wired to this rule; an
+   earlier pass here fought it based on the handoff's screenshot instead
+   of the Figma source and has since been reverted. */
+.sp-hero .pvis:not(.sp-shot){background:var(--cream-2)!important;display:grid;place-items:center}
+.sp-hero .pvis:not(.sp-shot)::after{display:none!important}
+.sp-who .goal p{color:var(--ink-2);font-size:16px;line-height:1.6}
+.sp-video{margin:0}
+.sp-video-box{position:relative;display:grid;place-items:center;align-content:center;gap:14px;aspect-ratio:16/9;border-radius:16px;background:linear-gradient(135deg,#152B3B,#24404F);color:rgba(255,255,255,.72)}
+.sp-play{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);color:#152B3B}
+.sp-play svg{width:28px;height:28px}
+.sp-video-label{font:600 11px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase}
+.sp-video figcaption{font-size:13px;line-height:1.5;color:var(--muted);margin-top:8px}
+.sp-pk{display:grid;gap:var(--s2)}
+/* WOS-391: Premium tier = subtle brand-gradient fill held by a gold gradient stroke
+   (padding-box fill over a border-box gold layer, so the stroke can be a gradient) */
+.sp-pk .card.sp-tier.is-premium{box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 12px 32px -18px rgba(184,135,46,.28)}
+.sp-pk .card.sp-tier.is-premium:has(:focus-visible){box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 18px 40px -22px rgba(184,135,46,.4)}
+/* hover glow only for a real pointer: on touch a tap left it stuck on */
+@media (hover:hover){.sp-pk .card.sp-tier.is-premium:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 18px 40px -22px rgba(184,135,46,.4)}}
+.sp-pk .sp-tier.is-premium .sp-tier-name{color:#9A7020}
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost,
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost:hover,
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost:focus-visible{border:1px solid transparent;background:
+    radial-gradient(ellipse 140% 100% at 50% 0%,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 60%,rgba(210,170,82,.12) 80%,rgba(168,122,38,.12) 100%) padding-box,
+    linear-gradient(180deg,#FFFFFF,#F1F6FA) padding-box,
+    radial-gradient(ellipse 140% 100% at 50% 0%,#FFF8E6 0%,#F4E2A8 33%,#D2AA52 55%,#A87A26 100%) border-box}
+/* Premium CTA hover: the gold warms up from the bottom and the button glows gold;
+   box-shadow animates smoothly where a gradient swap would jump */
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost{transition:transform .2s var(--ease),box-shadow .25s var(--ease),color .2s}
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost:focus-visible{box-shadow:inset 0 -14px 20px -14px rgba(210,170,82,.4),0 8px 20px -12px rgba(168,122,38,.45)}
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost:focus-visible .sp-arr{color:#9A7020;transform:translate(2px,-2px)}
+@media (hover:hover){
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost:hover{box-shadow:inset 0 -14px 20px -14px rgba(210,170,82,.4),0 8px 20px -12px rgba(168,122,38,.45)}
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost:hover .sp-arr{color:#9A7020;transform:translate(2px,-2px)}}
+.sp-pk .sp-tier.is-premium .sp-tier-cta .sp-arr{transition:transform .2s var(--ease),color .2s}
+.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost:active{box-shadow:inset 0 -14px 20px -12px rgba(210,170,82,.5),0 4px 12px -8px rgba(168,122,38,.4)}
+@media (prefers-reduced-motion:reduce){.sp-pk .sp-tier.is-premium .sp-tier-cta .btn-ghost{transition:none}}
+.sp-pk .card.sp-tier.is-premium{border:1px solid transparent;padding:21px;
+  background:
+    radial-gradient(ellipse 140% 100% at 50% 0%,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 60%,rgba(210,170,82,.06) 80%,rgba(168,122,38,.06) 100%) padding-box,
+    linear-gradient(#fff,#fff) padding-box,
+    radial-gradient(ellipse 140% 100% at 50% 0%,#FFF8E6 0%,#F4E2A8 33%,#D2AA52 55%,#A87A26 100%) border-box}
+.sp-tier{display:flex;flex-direction:column;gap:12px}
+.sp-tier>*{flex:none}
+.sp-tier-name{font:600 11px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.sp-price{display:flex;align-items:baseline;gap:8px}
+.sp-price b{font:700 28px/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.sp-price span{font-size:12px;color:var(--muted)}
+.sp-tier h3{font-size:18px}
+.sp-tier>p{font-size:15px;line-height:1.65;color:var(--ink-2)}
+.sp-specs{margin:4px 0 0;border-top:1px solid var(--line)}
+.sp-specs div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sp-specs dt{color:var(--muted)}.sp-specs dd{margin:0;font-weight:600;color:var(--ink)}
+.sp-inc{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sp-inc li{display:grid;grid-template-columns:16px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.sp-inc svg{width:16px;height:16px;margin-top:2px;color:var(--teal)}
+.sp-inc li.off{color:var(--muted)}.sp-inc li.off svg{color:var(--muted)}
+.sp-tier-cta{margin-top:auto;padding-top:8px}
+.sp-tier-cta .btn{width:100%;max-width:none}
+.sp-steps{row-gap:var(--s3)}
+.sp-need{display:grid;gap:var(--s2)}
+.sp-need-col{padding:22px;border-radius:var(--r-l);background:var(--cream-2)}
+.sp-need-label{display:block;font:600 11px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:12px}
+.sp-need ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.sp-need li{display:grid;grid-template-columns:20px 1fr;gap:10px}
+.sp-need .num{font:700 13px/1.5 var(--display);color:var(--muted)}
+.sp-need h3{font-size:15px;margin:0 0 2px}.sp-need p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.sp-scope{display:grid;gap:var(--s3)}
+.sp-scope h3{font-size:17px;margin-bottom:12px}
+.sp-scope .sp-inc li{font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sp-rel{display:flex;flex-wrap:wrap;gap:10px}
+.rel-item.is-static{cursor:default}
+.sp-other-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:var(--s4) 0 var(--s2)}
+.sp-other-head .sp-need-label{margin:0;color:var(--muted)}
+/* home preview */
+/* WOS-393: the See-all link sits on the grid's right edge in Figma
+   (desktop node 10:724 and mobile node 24:3504 both right-align it) */
+.sp-home .sp-see{margin-top:var(--s3);text-align:right}
+.sp-dots{display:none}
+@media (min-width:600px){.sp-grid{grid-template-columns:1fr 1fr}.sp-ours-row{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:900px){
+  .sp-grid{grid-template-columns:repeat(3,1fr)}
+  .sp-ours-row{grid-template-columns:repeat(5,1fr)}
+  .sp-post .sp-feats{grid-template-columns:repeat(4,1fr)}
+  .sp-post .sp-who{grid-template-columns:repeat(4,1fr)}
+  .sp-pk{grid-template-columns:repeat(3,1fr)}
+  .sp-post .steps.sp-steps{grid-template-columns:repeat(4,1fr)}
+  .sp-post .steps.sp-steps:not(.is-8){grid-template-columns:repeat(5,1fr)}
+  .sp-need{grid-template-columns:1fr 1fr}
+  .sp-scope{grid-template-columns:1fr 1fr;gap:var(--s5)}
+}
+@media (max-width:743.98px){
+  /* WOS-393: phone list-head h2 per Figma (node 18:5262, 24px/30px) */
+  .sp-list-head .section-head h2,.sp-ours .section-head h2{font-size:24px;line-height:30px}
+  .sp-meta .sp-from dd{font-size:26px}
+  .sp-post .prod-cta .cta .btn{flex:1 1 auto}
+  .prod-cta .cta{flex-direction:column;align-items:stretch}
+  .prod-cta .cta .btn{width:100%;max-width:none;justify-self:stretch}
+  /* home: featured packages become a swipe row with dots */
+  .sp-home .sp-grid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:calc(-1 * var(--gutter,16px));padding-right:var(--gutter,16px);scrollbar-width:none}
+  .sp-home .sp-grid::-webkit-scrollbar{display:none}
+  .sp-home .sp-grid>.card{flex:0 0 min(300px,82%);scroll-snap-align:start}
+  .sp-dots{display:flex;justify-content:center;gap:8px;margin-top:var(--s2)}
+  .sp-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:var(--line-strong,rgba(24,39,49,.3));cursor:pointer;transition:width .2s var(--ease),background .2s var(--ease)}
+  .sp-dots button[aria-current]{width:20px;border-radius:4px;background:var(--ink)}
+}
+
+/* ───────────── sticky breadcrumbs (single pages) ─────────────
+   snippets/sticky-breadcrumbs.css, re-scoped from the static build's
+   `#product-root>.crumbs`/`#project-root>.crumbs` parent-id selectors to
+   this component's own `.crumbs-sticky` marker class (StickyCrumbs.tsx) —
+   `position:sticky` already gives it its own containing block, so the
+   parent-id chain wasn't load-bearing, just how the static build scoped
+   its single-page shell. Used on product, project and service posts; the
+   `body:has(#main .seg, .crumbs-sticky)` header-ground rules above (:806
+   onward, :2076) are the other half of "takes the page ground like Work". */
+.crumbs-sticky{
+  position:sticky;top:72px;z-index:30;
+  padding-block:16px 20px;margin-bottom:var(--edge-h)}
+.crumbs-sticky::before{
+  content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;
+  background:var(--cream);z-index:-1;pointer-events:none}
+.crumbs-sticky::after{
+  content:"";position:absolute;top:100%;left:-16px;right:-16px;
+  height:var(--edge-h);border-top:1.5px solid var(--edge-line);
+  border-radius:16px 16px 0 0;background:var(--edge-fade);pointer-events:none}
+@media (max-width:743.98px){
+  /* the phone's logo bar floats (it takes no flow space), so the band is
+     pushed below it by margin rather than padding: its resting place and
+     its pinned place are then the same line */
+  html .crumbs-sticky{
+    top:var(--sp-mhead-h,52px);margin-top:var(--sp-mhead-h,52px);
+    padding-block:8px 16px}
+  /* the current page's crumb keeps to one line and ends in an ellipsis: a
+     long service title wrapped to three lines at 320px, and the pinned
+     band took a quarter of the screen. The h1 right below carries the
+     full title. */
+  html .crumbs-sticky>b{
+    flex:0 1 auto;min-width:0;max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* ───────────── custom dropdown (Karlo's rule, 2026-12-10) ─────────────
+   The native <select> popup can't be placed: macOS centres it on the chosen
+   option, right over the field. Each .field select gets a button + listbox;
+   the list opens directly below the field and flips above it only when the
+   space below runs out. The select stays in the form (visually hidden) for
+   value, validation and submit. Chevron inset 8px, per the chevron rule.
+   SelectMenu.tsx computes the open/flip position in JS (viewport math,
+   including the phone tab bar) and writes it as inline left/width/top-or-
+   bottom/maxHeight — these rules cover the skin, not the placement. */
+.dd{position:relative;grid-row:2}
+.dd-native{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;pointer-events:none;clip-path:inset(50%)}
+.field .dd-btn{display:flex;align-items:center;width:100%;min-height:42px;padding:9px 28px 9px 12px;line-height:1.4;border-radius:var(--r-s);border:1.5px solid var(--line-strong);background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23333333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>") no-repeat right 8px center/16px;color:var(--ink);font:inherit;font-size:16px;line-height:1.4;text-align:left;cursor:pointer}
+.field .dd-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field .dd-btn.is-empty{color:var(--muted)}
+.field .dd-btn:focus-visible,.field .dd-btn[aria-expanded="true"]{outline:2px solid var(--teal-3);outline-offset:0;border-color:transparent}
+.field.err .dd-btn{border-color:#c0392b!important}
+.on-navy .field .dd-btn,.sheet .field .dd-btn{background-color:var(--navy-2);border-color:var(--line-navy);color:var(--on-navy);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23dddddd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>")}
+/* the inquiry page's form card is light even though the screen is navy */
+#contact .sp-tuner .field .dd-btn{background-color:#fff;border-color:var(--line-strong);color:var(--ink);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23333333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>")}
+.dd-list{position:fixed;z-index:95;margin:0;padding:6px;list-style:none;overflow:auto;overscroll-behavior:contain;border-radius:var(--r-s);background:#fff;border:1px solid var(--line);box-shadow:0 16px 40px -18px rgba(21,43,59,.35);font:500 15px/1.35 var(--body);color:var(--ink);opacity:0;transform:translateY(-4px);transition:opacity .15s ease-out,transform .15s ease-out}
+.dd-list.is-up{transform:translateY(4px)}
+.dd-list.is-open{opacity:1;transform:none}
+.dd-list li{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 10px 8px 32px;border-radius:calc(var(--r-s) - 4px);cursor:pointer;position:relative}
+.dd-list li[aria-selected="true"]{font-weight:700}
+.dd-list li[aria-selected="true"]::before{content:"";position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-6px;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/contain no-repeat}
+.dd-list li.is-active{background:color-mix(in srgb,var(--teal) 9%,transparent)}
+.dd-list.is-dark{background:var(--navy-2);border-color:var(--line-navy);color:var(--on-navy);box-shadow:0 16px 40px -16px rgba(0,0,0,.55)}
+.dd-list.is-dark li.is-active{background:rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){.dd-list{transition:none}}

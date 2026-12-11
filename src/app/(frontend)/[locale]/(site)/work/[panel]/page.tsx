@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { resolveLocale } from "@/lib/locale";
 import { siteT } from "@/lib/site/dictionary";
 import { siteMetadata } from "@/lib/site/metadata";
 import { dictionaryShare } from "@/lib/site/share";
-import { PROJECT_CATS, PROJECTS, PRODUCT_ORDER, PRODUCTS } from "@/lib/site/content";
-import { ServiceDetail } from "@/components/site/work/ServiceDetail";
-import { ProductCard } from "@/components/site/work/ProductCard";
+import { PROJECT_CATS, PROJECTS } from "@/lib/site/content";
 import { ProjectGrid } from "@/components/site/work/ProjectGrid";
+import { ServiceProductsPanel } from "@/components/site/services/ServiceProductsPanel";
 
 type Props = { params: Promise<{ locale: string; panel: string }> };
 
-const PANEL_KEYS = ["services", "products", "cases"] as const;
+const PANEL_KEYS = ["service-products", "cases"] as const;
 type PanelKey = (typeof PANEL_KEYS)[number];
+
+// WOS-392: the old "services" and "products" panels — ServiceDetail's 5
+// pillars and ProductCard's 5-platform grid — merge into one Service
+// Products panel. Both old URLs redirect there rather than 404ing, so
+// links Matt (or search engines) already have keep working; ServiceDetail/
+// SERVICES and ProductCard stay in the tree, just unreferenced from Work.
+const LEGACY_REDIRECTS = { services: "service-products", products: "service-products" } as const;
 
 export function generateStaticParams() {
   return PANEL_KEYS.flatMap((panel) => [
@@ -38,37 +44,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-// Work's three segmented panels — services (ServiceDetail), products
-// (ProductCard grid) and cases (the shared ProjectGrid, unlimited). Each
-// panel is its own route rather than a client-side tab switch (see
-// SegNav's header for why), replacing the WOS-314 stub. The shared
-// page-head + SegNav render from ../layout.tsx (WOS-336) so the sub-nav
-// survives panel navigation.
+// Work's two segmented panels — service-products (the 11 priced Kmong
+// packages, plus the 5 existing platforms in their own "Our products" row)
+// and cases (the shared ProjectGrid, unlimited). Each panel is its own
+// route rather than a client-side tab switch (see SegNav's header for
+// why), replacing the WOS-314 stub. The shared page-head + SegNav render
+// from ../layout.tsx (WOS-336) so the sub-nav survives panel navigation.
 export default async function WorkPanelPage({ params }: Props) {
   const { locale: localeParam, panel } = await params;
   const locale = resolveLocale(localeParam);
+  if (panel in LEGACY_REDIRECTS) {
+    redirect(`/${locale}/work/${LEGACY_REDIRECTS[panel as keyof typeof LEGACY_REDIRECTS]}`);
+  }
   if (!PANEL_KEYS.includes(panel as PanelKey)) notFound();
   const key = panel as PanelKey;
 
   const s = siteT(locale);
-  const { chrome, work, home } = s;
+  const { home, work } = s;
 
   return (
     <>
-      {key === "services" && <ServiceDetail locale={locale} d={work} ctaDiscuss={chrome.ctaDiscuss} />}
-
-      {key === "products" && (
-        <div className="panel wrap" style={{ paddingBlock: "var(--s3) var(--sec)" }}>
-          <div className="cards">
-            {PRODUCT_ORDER.map((id) => (
-              <ProductCard key={id} locale={locale} product={PRODUCTS[id]} s={work} />
-            ))}
-          </div>
-          <p className="note" style={{ marginTop: "var(--s3)" }}>
-            {work.ruoNote}
-          </p>
-        </div>
-      )}
+      {key === "service-products" && <ServiceProductsPanel locale={locale} />}
 
       {key === "cases" && (
         <div className="panel wrap" style={{ paddingBlock: "var(--s3) var(--sec)" }}>
