@@ -552,12 +552,12 @@ export function Hero({ locale, s, pool }: Props) {
               {/* data-contact: opens the contact sheet (general topic) via
                   the SiteChrome-level delegated listener; the href is the
                   no-JS fallback (WOS-336). */}
-              <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact="general">
+              <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact="general">
                 <span>{s.ctaDiscuss}</span>
                 <span className="arr" aria-hidden="true">
                   ↗
                 </span>
-              </Link>
+              </a>
               <Link className="btn btn-ghost" href={withLocale("/work", locale)}>
                 <span>{s.ctaWork}</span>
                 <span className="arr" aria-hidden="true">

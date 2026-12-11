@@ -10,8 +10,9 @@ import { test, expect } from "@playwright/test";
 //   2. Home's preview never emitted `.sp-home`, so the phone swipe
 //      carousel + dots and the `.sp-see` spacing never applied.
 //   3. The list-page heads rendered at the generic 40px --fs-h2 token;
-//      Figma gives them a one-line 32px/38px h2 (24px/30px on phones),
-//      a 15px Kmong link, and 12px rows (nodes 4:39, 4:296, 18:5257).
+//      Figma gives them a one-line 32px/38px h2 (24px/30px on phones)
+//      and 12px rows (nodes 4:39, 4:296, 18:5257). (The 15px Kmong link
+//      this originally covered was removed in WOS-394.)
 
 const COVER_CARD = ".sp-grid .spc:has(.spc-img img)";
 
@@ -55,7 +56,7 @@ test.describe("WOS-393: cards show their body, cover stays 16/10", () => {
 });
 
 test.describe("WOS-393: list heads match Figma", () => {
-  test("desktop: 32px/38px one-line h2, 15px Kmong link", async ({ page }) => {
+  test("desktop: 32px/38px one-line h2", async ({ page }) => {
     await page.goto("/en/work/service-products");
     const h2 = page.locator(".sp-list-head .section-head h2");
     await expect(h2).toHaveCSS("font-size", "32px");
@@ -65,8 +66,6 @@ test.describe("WOS-393: list heads match Figma", () => {
 
     const oursH2 = page.locator(".sp-ours .section-head h2");
     await expect(oursH2).toHaveCSS("font-size", "32px");
-
-    await expect(page.locator(".sp-kmong")).toHaveCSS("font-size", "15px");
 
     // Post pages keep the regular token (40px at the default viewport).
     await page.goto("/en/services/ai-document-image-automation");

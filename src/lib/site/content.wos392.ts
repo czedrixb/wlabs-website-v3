@@ -8,12 +8,13 @@ import type { Locale } from "@/lib/locale";
 
 // WOS-392: Karlo Perez's 10 Dec 2026 Service Products handoff (Jira
 // attachment handoff-service-products-2026-12-10.zip, WOS-391 design
-// ticket). `content.wos392.serviceProducts.json` is the handoff's own
-// `content/service-products.json` copied in byte-for-byte (diff it against
-// the zip to audit) — same split as content.wos383.ts: a literal
-// transcription plus this thin typed layer, which resolves media paths and
-// adds the three things the JSON carries no field for at all (see each
-// const below).
+// ticket), revised in WOS-394 (the 11 Dec revision of the same zip: no
+// prices and no links to Kmong anywhere — no `from`/`amount` fields, no
+// `kmongSeller`). `content.wos392.serviceProducts.json` matches the revised
+// handoff's `content/service-products.json` — same split as
+// content.wos383.ts: a literal transcription plus this thin typed layer,
+// which resolves media paths and adds the things the JSON carries no field
+// for at all (see each const below).
 //
 // `content.wos392.serviceProducts.ko.json` is a full Korean translation,
 // same shape, same array order/lengths as the English file (validated at
@@ -33,7 +34,6 @@ import type { Locale } from "@/lib/locale";
 
 export type SpTier = {
   tier: "Standard" | "Deluxe" | "Premium";
-  amount: string;
   title: string;
   body: string;
   specs: readonly [string, string][];
@@ -56,7 +56,6 @@ export type RawServiceProduct = {
   crumb: string;
   sum: string;
   chips: readonly string[];
-  from: string;
   delivery: string;
   topic: string;
   lead: string;
@@ -81,15 +80,12 @@ export type RawServiceProduct = {
 
 type Raw = {
   _note: string;
-  kmongSeller: string;
   homeFeatured: readonly string[];
   products: readonly RawServiceProduct[];
 };
 
 const RAW_EN = rawEn as unknown as Raw;
 const RAW_KO = rawKo as unknown as Raw;
-
-export const KMONG_SELLER = RAW_EN.kmongSeller;
 
 // The four-row inclusion checklist 891449's Standard/Deluxe/Premium tiers
 // check off (`inc: [1,1,0,0]` etc.) — NOT a products.json field (the
@@ -101,10 +97,9 @@ export const KMONG_SELLER = RAW_EN.kmongSeller;
 export const SP_INC = ["Source code", "Installer", "Custom design", "Code structure comments"] as const;
 
 // Readable slugs for /services/<slug> — NOT a products.json field (the
-// handoff's own routes use the raw Kmong gig number, #service/<gig>).
-// Authored here from each product's `crumb`; flag for Matt/Karlo to confirm
-// before the five draft gigs' Kmong links go live, the same way
-// content.wos383.ts flags WOS383_TEASER's inferred chips.
+// handoff's own routes use the raw product id, #service/<id>). Authored
+// here from each product's `crumb`, the same way content.wos383.ts flags
+// WOS383_TEASER's inferred chips.
 export const SP_SLUG: Record<string, string> = {
   "891449": "ai-document-image-automation",
   "900771": "ai-agent-company-records",
@@ -149,23 +144,13 @@ export function spByIdOrSlug(slugOrId: string, locale: Locale): RawServiceProduc
   return spProduct(slugOrId, locale) ?? spProduct(SP_BY_SLUG[slugOrId] ?? "", locale);
 }
 
-// `live:true` = sellable today, link straight to the gig; absent (the five
-// gigs still in Kmong review carry `draft:true` instead) = link to the
-// seller page until Matt confirms the gig is approved — the JSON's own
-// `_note` field. Flip to the real `https://kmong.com/gig/<id>` link by
-// setting `live:true` in content.wos392.serviceProducts.json once each gig
-// clears review; nothing else in this pass needs to change.
-export function kmongUrl(p: RawServiceProduct): string {
-  return p.live ? `https://kmong.com/gig/${p.id}` : KMONG_SELLER;
-}
-
 // Not a products.json field — the handoff ships cover images as loose
-// files (media/service/<gig>.webp for 8 of the 11), served from this repo
-// at /site/media/service/<gig>.webp (next.config.ts's images.localPatterns
-// only allows /site/**). `img:false` (902757/902797/902800) means the gig
-// has no cover yet — spCover returns null and ServiceProductCard/the post
-// hero render the labelled placeholder instead (same `.spc-ph` convention
-// snippets/service-products-render.js uses).
+// files (media/service/<id>.webp for 8 of the 11), served from this repo
+// at /site/media/service/<id>.webp (next.config.ts's images.localPatterns
+// only allows /site/**). `img:false` (902757/902797/902800) means the
+// product has no cover yet — spCover returns null and ServiceProductCard/
+// the post hero render the labelled placeholder instead (same `.spc-ph`
+// convention snippets/service-products-render.js uses).
 export function spCover(p: RawServiceProduct): string | null {
   return p.img ? `/site/media/service/${p.id}.webp` : null;
 }

@@ -44,8 +44,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-// Work's two segmented panels — service-products (the 11 priced Kmong
-// packages, plus the 5 existing platforms in their own "Our products" row)
+// Work's two segmented panels — service-products (the 11 fixed-scope
+// service packages, plus the 5 existing platforms in their own "Our
+// products" row)
 // and cases (the shared ProjectGrid, unlimited). Each panel is its own
 // route rather than a client-side tab switch (see SegNav's header for
 // why), replacing the WOS-314 stub. The shared page-head + SegNav render

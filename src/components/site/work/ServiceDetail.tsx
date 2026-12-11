@@ -76,12 +76,12 @@ export function ServiceDetail({ locale, d, ctaDiscuss }: Props) {
             </div>
             {svc.id === "evolution" && <span className="small">{d.relatedOpsNote}</span>}
           </div>
-          <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={svc.topic}>
+          <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={svc.topic}>
             <span>{ctaDiscuss}</span>
             <span className="arr" aria-hidden="true">
               ↗
             </span>
-          </Link>
+          </a>
         </article>
       ))}
     </div>

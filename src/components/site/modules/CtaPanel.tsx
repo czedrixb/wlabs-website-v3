@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
@@ -34,19 +33,19 @@ export function CtaPanel({ locale, eyebrow, h2, primary, ghost, style, h2FontSiz
       </div>
       <h2 style={h2FontSize ? { fontSize: h2FontSize } : undefined}>{h2}</h2>
       <div className="btns">
-        <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={primary.topic}>
+        <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={primary.topic}>
           <span>{primary.label}</span>
           <span className="arr" aria-hidden="true">
             ↗
           </span>
-        </Link>
+        </a>
         {ghost && (
-          <Link className="btn btn-ghost" href={withLocale("/contact", locale)} data-contact={ghost.topic}>
+          <a className="btn btn-ghost" href={withLocale("/contact", locale)} data-contact={ghost.topic}>
             <span>{ghost.label}</span>
             <span className="arr" aria-hidden="true">
               →
             </span>
-          </Link>
+          </a>
         )}
       </div>
     </div>

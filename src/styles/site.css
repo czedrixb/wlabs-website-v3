@@ -1817,6 +1817,18 @@ html:lang(ko) .sp-faq2-item b{font-family:var(--body);word-break:keep-all}
   #contact .sp-tuner .form-2 .check.full{grid-column:auto;align-items:start}
   #contact .sp-tuner .form-2 .check.full span{line-height:1.5}
 }
+/* WOS-394 (WOS-391 comment 47876): the form card is light, but it sits
+   inside the navy #contact section, so the consent boxes picked up the
+   navy-ground `.on-navy .check input` style — white-on-near-white, almost
+   invisible. On the inquiry card an unchecked box is white with the
+   light-ground 1.5px edge; checked keeps the teal fill + white tick. The
+   navy slide-up sheet lives outside #contact and keeps the navy style.
+   The box also stays level with the FIRST line of its label at every
+   width (the base `.check` recentres via align-items:center). */
+#contact .sp-tuner .check{align-items:start}
+#contact .sp-tuner .check input[type=checkbox]{background:#fff;border-color:var(--line-strong)}
+#contact .sp-tuner .check input[type=checkbox]:checked{background:var(--teal);border-color:var(--teal)}
+#contact .sp-tuner .check input[type=checkbox]:focus-visible{outline-color:var(--teal)}
 #contact .sp-tuner .field select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23333333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>")}
 
 /* the inquiry page's full set, on the navy screen */
@@ -3409,8 +3421,9 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
 .sp-list-head .section-head>*,.sp-ours .section-head>*,.sp-post .section-head>*{grid-column:1;margin:0}
 .spc{display:flex;flex-direction:column}
 .spc>*{flex:none}
-.spc .foot{margin-top:auto}
-.spc .foot b{font:700 16px/1 var(--display);color:var(--ink);margin-left:4px}
+/* WOS-394: no prices — the foot keeps only the Details link, right-aligned
+   (revised handoff's `.spc .foot{justify-content:flex-end}`). */
+.spc .foot{margin-top:auto;justify-content:flex-end}
 .spc>p{font-size:15px;line-height:1.65;color:var(--ink-2)}
 .spc h3{font-size:20px;line-height:1.2}
 .spc .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -3428,15 +3441,12 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
 /* WOS-393: the list-page heads follow the Figma source (Service Products,
    nodes 4:39 "Section Head", 4:296 Our Products "Intro", 18:5257 mobile),
    which the handoff's static build overshot: a one-line 32px/38px h2
-   (24px/30px on phones), 12px rows inside the head, a 24px gap under the
-   Our-products intro, and a 15px Kmong link with an 8px gap to its arrow.
-   Post-page heads (.sp-post) keep the regular --fs-h2 — their Figma h2
-   is the 40px/46px token size (e.g. node 12:642). */
+   (24px/30px on phones), 12px rows inside the head, and a 24px gap under
+   the Our-products intro. Post-page heads (.sp-post) keep the regular
+   --fs-h2 — their Figma h2 is the 40px/46px token size (e.g. node 12:642). */
 .sp-list-head .section-head,.sp-ours .section-head{gap:12px}
 .sp-list-head .section-head h2,.sp-ours .section-head h2{font-size:32px;line-height:38px;letter-spacing:-.02em}
 .sp-ours .section-head{margin-bottom:var(--s3)}
-.sp-kmong{display:inline-flex;align-items:center;gap:8px;width:max-content;font:600 15px/1.4 var(--body);color:var(--teal);text-decoration:none;white-space:nowrap}
-.sp-kmong:hover{text-decoration:underline;text-underline-offset:4px}
 #panel-sp .sp-ours,.sp-ours{margin-top:var(--sec)}
 .sp-ours-row{display:grid;gap:var(--s2);grid-template-columns:1fr 1fr}
 .sp-ours-row .card{gap:10px;padding:18px}
@@ -3450,7 +3460,6 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
 .sp-meta{display:flex;flex-wrap:wrap;align-items:end;gap:var(--s2) var(--s4);margin:4px 0 8px}
 .sp-meta dt{font:600 11px/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .sp-meta dd{margin:4px 0 0;font:600 14px/1.4 var(--body);color:var(--ink)}
-.sp-meta .sp-from dd{font:700 32px/1 var(--display);letter-spacing:-.02em}
 .sp-post .sp-hero h1{font-size:clamp(32px,3.4vw,48px);line-height:1.08}
 .sp-hero .tag .ruo{font:600 11px/1 var(--body);text-transform:uppercase;color:var(--teal);border:1px solid var(--teal-soft);background:var(--teal-soft);padding:4px 8px;border-radius:var(--r-pill);letter-spacing:.06em}
 /* phone: the cover sits on top, full-bleed in the card, copy below it (Figma mobile hero) */
@@ -3512,9 +3521,6 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
 .sp-tier{display:flex;flex-direction:column;gap:12px}
 .sp-tier>*{flex:none}
 .sp-tier-name{font:600 11px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
-.sp-price{display:flex;align-items:baseline;gap:8px}
-.sp-price b{font:700 28px/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
-.sp-price span{font-size:12px;color:var(--muted)}
 .sp-tier h3{font-size:18px}
 .sp-tier>p{font-size:15px;line-height:1.65;color:var(--ink-2)}
 .sp-specs{margin:4px 0 0;border-top:1px solid var(--line)}
@@ -3561,7 +3567,6 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
 @media (max-width:743.98px){
   /* WOS-393: phone list-head h2 per Figma (node 18:5262, 24px/30px) */
   .sp-list-head .section-head h2,.sp-ours .section-head h2{font-size:24px;line-height:30px}
-  .sp-meta .sp-from dd{font-size:26px}
   .sp-post .prod-cta .cta .btn{flex:1 1 auto}
   .prod-cta .cta{flex-direction:column;align-items:stretch}
   .prod-cta .cta .btn{width:100%;max-width:none;justify-self:stretch}

@@ -390,7 +390,7 @@ function build(locale: Locale) {
         // pattern rather than v3's flat one (provisional Korean, see
         // chrome.certs above).
         cert: locale === "ko" ? "인증 현황" : "Certifications",
-        // WOS-392: the 11 priced Kmong packages' own search-result group,
+        // WOS-392: the 11 fixed-scope service packages' own search-result group,
         // same provisional-Korean convention as chrome.certs above (not
         // Joseph's official copy — this label isn't held for the
         // translator pass the way the product records themselves are,

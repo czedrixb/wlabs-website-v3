@@ -152,12 +152,12 @@ export default async function ProjectPage({ params }: Props) {
           <div className="cta">
             {/* data-contact preselects the sheet's topic per v3's CAT_TOPIC
                 (index.html:3597); href is the no-JS fallback (WOS-336). */}
-            <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={CATEGORY_TOPIC[project.cat]}>
+            <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={CATEGORY_TOPIC[project.cat]}>
               <span>{t("discuss")}</span>
               <span className="arr" aria-hidden="true">
                 ↗
               </span>
-            </Link>
+            </a>
             <Link className="btn btn-ghost" href={withLocale("/work/cases", locale)}>
               {t("allProjects")}
             </Link>
@@ -260,12 +260,12 @@ export default async function ProjectPage({ params }: Props) {
           </p>
         </div>
         <div className="cta">
-          <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={CATEGORY_TOPIC[project.cat]}>
+          <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={CATEGORY_TOPIC[project.cat]}>
             <span>{t("discussProject")}</span>
             <span className="arr" aria-hidden="true">
               ↗
             </span>
-          </Link>
+          </a>
         </div>
       </aside>
 

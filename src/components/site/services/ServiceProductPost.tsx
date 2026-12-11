@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { withLocale } from "@/lib/locale";
 import type { RawServiceProduct } from "@/lib/site/content.wos392";
-import { SERVICE_PRODUCTS, SP_INC, spCover, spProduct, kmongUrl } from "@/lib/site/content.wos392";
+import { SERVICE_PRODUCTS, SP_INC, spCover, spProduct } from "@/lib/site/content.wos392";
 import { StickyCrumbs } from "@/components/site/chrome/StickyCrumbs";
 import { FaqList } from "@/components/site/modules/FaqList";
 import { ServiceProductCard } from "./ServiceProductCard";
@@ -27,9 +27,8 @@ const T = {
     en: "Explainer video with Korean narration. English subtitles to follow.",
     ko: "한국어 내레이션으로 제작된 설명 영상입니다. 영어 자막은 추후 제공됩니다.",
   },
-  packagesPricing: { en: "Packages & pricing", ko: "패키지 및 가격" },
+  packagesHead: { en: "Packages", ko: "패키지" },
   threePackages: { en: "Three packages, one starting point.", ko: "세 가지 패키지, 하나의 시작점." },
-  vatIncl: { en: "VAT incl.", ko: "VAT 포함" },
   inquireAbout: (name: string) => ({ en: `Inquire about ${name}`, ko: `${name} 문의하기` }),
   howItWorks: { en: "How it works", ko: "진행 방식" },
   beforeWeStart: { en: "Before we start", ko: "시작하기 전에" },
@@ -47,12 +46,8 @@ const T = {
   crumbWork: { en: "Work", ko: "하는 일" },
   crumbServiceProducts: { en: "Service Products", ko: "서비스 상품" },
   inquireAboutThisPackage: { en: "Inquire about this package", ko: "이 패키지 문의하기" },
-  viewOnKmong: { en: "View on Kmong", ko: "크몽에서 보기" },
-  from: { en: "From", ko: "시작가" },
   delivery: { en: "Delivery", ko: "제작 기간" },
   packages: { en: "Packages", ko: "패키지" },
-  pricing: { en: "Pricing", ko: "가격 정책" },
-  vatIncluded: { en: "VAT included", ko: "VAT 포함" },
   packagesLabel: (n: number) => ({ en: `${n} packages`, ko: `패키지 ${n}개` }),
   details: { en: "Details", ko: "자세히 보기" },
 };
@@ -90,7 +85,6 @@ export function ServiceProductPost({ locale, product: p }: Props) {
   const cover = spCover(p);
   const cat = (p.heroCat ?? p.cat) + (p.badge ? ` · ${p.badge}` : "");
   const detailsLabel = en ? T.details.en : T.details.ko;
-  const fromLabel = en ? T.from.en : T.from.ko;
 
   return (
     <div className="wrap sp-post">
@@ -112,10 +106,6 @@ export function ServiceProductPost({ locale, product: p }: Props) {
           <h1>{p.h1 ?? p.title}</h1>
           <p className="lead">{p.lead}</p>
           <dl className="sp-meta">
-            <div className="sp-from">
-              <dt>{t("from")}</dt>
-              <dd>{p.from}</dd>
-            </div>
             <div>
               <dt>{t("delivery")}</dt>
               <dd>{p.delivery}</dd>
@@ -124,18 +114,10 @@ export function ServiceProductPost({ locale, product: p }: Props) {
               <dt>{t("packages")}</dt>
               <dd>{p.pk.tiers.map((tier) => tier.tier).join(" · ")}</dd>
             </div>
-            <div>
-              <dt>{t("pricing")}</dt>
-              <dd>{t("vatIncluded")}</dd>
-            </div>
           </dl>
           <div className="cta">
-            <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={p.topic}>
+            <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={p.topic}>
               <span>{t("inquireAboutThisPackage")}</span>
-              {ARROW}
-            </Link>
-            <a className="btn btn-ghost" href={kmongUrl(p)} target="_blank" rel="noopener">
-              <span>{t("viewOnKmong")}</span>
               {ARROW}
             </a>
           </div>
@@ -145,7 +127,7 @@ export function ServiceProductPost({ locale, product: p }: Props) {
           aria-hidden="true"
           style={cover ? ({ "--shot": `url(${cover})` } as React.CSSProperties) : undefined}
         >
-          {!cover && <span className="spc-ph">{en ? `Image · Kmong #${p.id}` : `이미지 · 크몽 #${p.id}`}</span>}
+          {!cover && <span className="spc-ph">{en ? `Image · #${p.id}` : `이미지 · #${p.id}`}</span>}
         </div>
       </header>
 
@@ -200,7 +182,7 @@ export function ServiceProductPost({ locale, product: p }: Props) {
 
       <section className="prod-sec">
         <div className="section-head">
-          <span className="eyebrow">{t("packagesPricing")}</span>
+          <span className="eyebrow">{t("packagesHead")}</span>
           <h2>{t("threePackages")}</h2>
           <p className="lead">{p.pk.lead}</p>
         </div>
@@ -208,10 +190,6 @@ export function ServiceProductPost({ locale, product: p }: Props) {
           {p.pk.tiers.map((tier) => (
             <article className={`card sp-tier${tier.tier === "Premium" ? " is-premium" : ""}`} key={tier.tier}>
               <span className="sp-tier-name">{tier.tier}</span>
-              <div className="sp-price">
-                <b>{tier.amount}</b>
-                <span>{en ? T.vatIncl.en : T.vatIncl.ko}</span>
-              </div>
               <h3>{tier.title}</h3>
               <p>{tier.body}</p>
               <dl className="sp-specs">
@@ -233,9 +211,9 @@ export function ServiceProductPost({ locale, product: p }: Props) {
                 </ul>
               )}
               <div className="sp-tier-cta">
-                <Link className="btn btn-ghost" href={withLocale("/contact", locale)} data-contact={p.topic}>
+                <a className="btn btn-ghost" href={withLocale("/contact", locale)} data-contact={p.topic}>
                   <span>{en ? T.inquireAbout(tier.tier).en : T.inquireAbout(tier.tier).ko}</span>
-                </Link>
+                </a>
               </div>
             </article>
           ))}
@@ -378,7 +356,7 @@ export function ServiceProductPost({ locale, product: p }: Props) {
           {p.other.map((id) => {
             const other = spProduct(id, locale);
             return other ? (
-              <ServiceProductCard key={id} locale={locale} product={other} detailsLabel={detailsLabel} fromLabel={fromLabel} />
+              <ServiceProductCard key={id} locale={locale} product={other} detailsLabel={detailsLabel} />
             ) : null;
           })}
         </div>
@@ -392,14 +370,10 @@ export function ServiceProductPost({ locale, product: p }: Props) {
           </p>
         </div>
         <div className="cta">
-          <a className="btn btn-ghost" href={kmongUrl(p)} target="_blank" rel="noopener">
-            <span>{t("viewOnKmong")}</span>
-            {ARROW}
-          </a>
-          <Link className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={p.topic}>
+          <a className="btn btn-primary" href={withLocale("/contact", locale)} data-contact={p.topic}>
             <span>{t("inquireAboutThisPackage")}</span>
             {ARROW}
-          </Link>
+          </a>
         </div>
       </aside>
     </div>

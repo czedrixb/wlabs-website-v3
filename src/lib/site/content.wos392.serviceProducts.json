@@ -1,6 +1,5 @@
 {
-  "_note": "Service Products (WOS-391). English only for now; Korean comes later from Sir Joseph. kmong: gig id; live:false = gig still in Kmong review, link to seller page. homeFeatured = Home preview order.",
-  "kmongSeller": "https://kmong.com/@WLabs",
+  "_note": "Service Products (WOS-391; revised in WOS-394 — no prices and no links to Kmong anywhere, per Matt, 2026-12-11). id = internal product id (it was the Kmong gig number; never link to it); live:false = copy is still a draft. homeFeatured = Home preview order.",
   "homeFeatured": [
     "891449",
     "900771",
@@ -20,7 +19,6 @@
         "14-day delivery",
         "OCR & vision"
       ],
-      "from": "₩500,000",
       "delivery": "14–60 days",
       "topic": "ai",
       "lead": "If repetitive document handling, image reading or customer replies are eating your team’s time, start here. We build AI into the way you already work, and hand over the source code.",
@@ -57,11 +55,10 @@
       },
       "see": "Custom AI automation in action.",
       "pk": {
-        "lead": "Every package includes the source code and an installer. Prices include VAT. Larger projects are quoted after a consultation.",
+        "lead": "Every package includes the source code and an installer. Larger projects are quoted after a consultation.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩500,000",
             "title": "Single-task automation",
             "body": "Automates one repetitive task, for one type of document or image.",
             "specs": [
@@ -87,7 +84,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "₩1,500,000",
             "title": "AI reading and system integration",
             "body": "AI reads and organises documents or images, and connects them to Excel, email, a database or other systems you already use.",
             "specs": [
@@ -113,7 +109,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "₩3,000,000",
             "title": "End-to-end workflow automation",
             "body": "Automates multi-step work from intake through review, approval and notification, with an admin screen and an operations guide.",
             "specs": [
@@ -288,7 +283,6 @@
         "21-day delivery",
         "RAG"
       ],
-      "from": "₩1,500,000",
       "delivery": "21–90 days",
       "topic": "ai",
       "lead": "Files scattered across PCs, email and messengers? Decisions that vanish after meetings, and weekly reports that are a chore every time? We build an AI agent on the design of Willy, our in-house agent, that finds answers in your own records.",
@@ -324,11 +318,10 @@
       },
       "see": "The AI agent in action.",
       "pk": {
-        "lead": "Prices include VAT. Tell us your tools and team size first and we’ll confirm the scope and quote.",
+        "lead": "Tell us your tools and team size first and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩1,500,000",
             "title": "Document-based answer bot",
             "body": "Connects one internal document store and answers with sources.",
             "specs": [
@@ -344,7 +337,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "₩4,000,000",
             "title": "Work-tool integrated agent",
             "body": "Connects up to 3 tools, such as documents, calendar and messenger, and adds approval-based change proposals.",
             "specs": [
@@ -360,7 +352,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "₩9,000,000",
             "title": "Team AI agent",
             "body": "A dedicated team agent with permission management, automated meeting notes and weekly reports, and an admin screen.",
             "specs": [
@@ -484,7 +475,6 @@
         "21-day delivery",
         "Hanja OCR"
       ],
-      "from": "₩800,000",
       "delivery": "21–90 days",
       "topic": "data",
       "lead": "Have a paper jokbo at home, but so much hanja that finding your own name is hard? We use AI to read hanja jokbo and turn them into an online family tree the whole family can use, built on 우리家, our own digital jokbo service.",
@@ -520,11 +510,10 @@
       },
       "see": "The AI jokbo reader in action.",
       "pk": {
-        "lead": "Prices include VAT. Tell us the number of volumes and pages and we’ll confirm the reading scope and quote.",
+        "lead": "Tell us the number of volumes and pages and we’ll confirm the reading scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩800,000",
             "title": "Jokbo reading to data",
             "body": "AI reads up to 200 pages and delivers the list of people with source page numbers in Excel.",
             "specs": [
@@ -540,7 +529,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "₩3,000,000",
             "title": "Online family tree",
             "body": "Reading of up to 1,000 pages, plus an online family tree with search and View original.",
             "specs": [
@@ -556,7 +544,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "₩7,000,000",
             "title": "Clan jokbo platform",
             "body": "A dedicated clan site with member sign-up, relative checks, edit suggestions and admin approval.",
             "specs": [
@@ -678,7 +665,6 @@
         "30-day delivery",
         "Sales analytics"
       ],
-      "from": "₩3,000,000",
       "delivery": "30–90 days",
       "topic": "custom",
       "lead": "Rep visits and detailing tracked apart from actual sales, so you can’t see what drives results? We build SFE/CRM sales management for pharma teams, based on a system we planned, built and improved for a pharmaceutical sales organisation.",
@@ -714,11 +700,10 @@
       },
       "see": "The SFE/CRM system in action.",
       "pk": {
-        "lead": "Prices include VAT. Tell us your team’s size and current setup and we’ll confirm the scope and quote.",
+        "lead": "Tell us your team’s size and current setup and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩3,000,000",
             "title": "Sales performance dashboard",
             "body": "Upload sales data and view it by division, rep, account and product.",
             "specs": [
@@ -734,7 +719,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "₩8,000,000",
             "title": "Activity and sales in one place",
             "body": "Visit and call logging, performance analysis, activity-versus-results comparison and permission management.",
             "specs": [
@@ -750,7 +734,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "₩15,000,000",
             "title": "Full SFE/CRM build",
             "body": "Account master with approvals, an admin centre, data migration and training.",
             "specs": [
@@ -874,7 +857,6 @@
         "21-day delivery",
         "Generative layout"
       ],
-      "from": "₩1,500,000",
       "delivery": "21–90 days",
       "topic": "ai",
       "lead": "Want to give customers a story they’ll keep, not just a folder of files? We built MemoryFrame, which turns photos, video and voice into a newspaper-style page, and we use it to build AI story features and web services for your business.",
@@ -911,11 +893,10 @@
       },
       "see": "MemoryFrame in action.",
       "pk": {
-        "lead": "Prices include VAT. Tell us who it’s for and what they should receive, and we’ll confirm the scope and quote.",
+        "lead": "Tell us who it’s for and what they should receive, and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩1,500,000",
             "title": "AI story feature integration",
             "body": "Adds a feature to your existing service that turns photos and voice into AI articles.",
             "specs": [
@@ -931,7 +912,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "₩4,500,000",
             "title": "Memory page web service",
             "body": "A web service with upload, AI article generation, newspaper viewer, share links and PDF.",
             "specs": [
@@ -947,7 +927,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "₩9,000,000",
             "title": "Story SaaS",
             "body": "An operational story service with members, admin, more page designs and read-aloud.",
             "specs": [
@@ -1070,7 +1049,6 @@
         "30-day delivery",
         "PWA"
       ],
-      "from": "₩2,000,000",
       "delivery": "30–90 days",
       "topic": "custom",
       "lead": "Need a trip-planning app for your agency or region, with destinations, itineraries, maps and calendars in one place? We built and deployed 2ravel, our own AI travel planner, and use it to build a travel web app for your brand, faster.",
@@ -1107,11 +1085,10 @@
       },
       "see": "2ravel in action.",
       "pk": {
-        "lead": "Prices include VAT. Tell us your audience and must-have features and we’ll confirm the scope and quote.",
+        "lead": "Tell us your audience and must-have features and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩2,000,000",
             "title": "Travel itinerary MVP",
             "body": "A core web app with trip creation, day-by-day plans, map pins and calendar export.",
             "specs": [
@@ -1127,7 +1104,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "₩5,000,000",
             "title": "AI travel planner",
             "body": "Adds destination browsing, AI itinerary suggestions, flight schedules and an installable app (PWA).",
             "specs": [
@@ -1143,7 +1119,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "₩10,000,000",
             "title": "Operational travel platform",
             "body": "A full platform with admin console, member management, multiple languages and notifications.",
             "specs": [
@@ -1265,7 +1240,6 @@
         "Timeline TBC",
         "Content automation"
       ],
-      "from": "₩2,000,000",
       "delivery": "TBC",
       "topic": "ai",
       "lead": "Keeping a B2B blog, newsletter and social channels fed takes hours every week. We build a pipeline that plans, drafts and publishes marketing content on a schedule, with your team approving each post before it goes out.",
@@ -1301,11 +1275,10 @@
       },
       "see": "Automated content publishing in action.",
       "pk": {
-        "lead": "Package details are being finalised on Kmong. The starting price includes VAT; tell us your needs and we’ll confirm the scope and quote.",
+        "lead": "Package details are being finalised. Tell us your needs and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩2,000,000",
             "title": "Single-channel publishing",
             "body": "Drafts and schedules content for one channel, with approval before each post.",
             "specs": [
@@ -1321,7 +1294,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "TBC",
             "title": "Multi-channel pipeline",
             "body": "Plans and drafts content across several channels from one calendar, with team approvals.",
             "specs": [
@@ -1337,7 +1309,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "TBC",
             "title": "Managed content operations",
             "body": "Adds an admin dashboard, performance reporting and multi-user approval workflows.",
             "specs": [
@@ -1453,7 +1424,6 @@
         "Timeline TBC",
         "Glossaries"
       ],
-      "from": "₩1,500,000",
       "delivery": "TBC",
       "topic": "ai",
       "lead": "Translations spread across files, email threads and spreadsheets, with no clear record of who approved what? We build a translation platform on Lingrid, our own AI translation tool, with versioning, glossaries and team review in one place.",
@@ -1489,11 +1459,10 @@
       },
       "see": "Lingrid in action.",
       "pk": {
-        "lead": "Package details are being finalised on Kmong. The starting price includes VAT; tell us your needs and we’ll confirm the scope and quote.",
+        "lead": "Package details are being finalised. Tell us your needs and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩1,500,000",
             "title": "Translation workspace",
             "body": "Projects, AI drafts and glossaries for your team.",
             "specs": [
@@ -1509,7 +1478,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "TBC",
             "title": "Review workflow",
             "body": "Adds versioning, reviewer roles and per-language sign-off.",
             "specs": [
@@ -1525,7 +1493,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "TBC",
             "title": "Integrated platform",
             "body": "Connects to your CMS or repository, with an admin console and reporting.",
             "specs": [
@@ -1647,7 +1614,6 @@
         "Timeline TBC",
         "Food vision"
       ],
-      "from": "₩1,000,000",
       "delivery": "TBC",
       "topic": "ai",
       "lead": "Want an app where users snap a meal and see its calories and nutrients? We built YumTrack, which recognises food in photos and estimates portions, and use it to build food-photo analysis for your app or service.",
@@ -1683,11 +1649,10 @@
       },
       "see": "YumTrack in action.",
       "pk": {
-        "lead": "Package details are being finalised on Kmong. The starting price includes VAT; tell us your needs and we’ll confirm the scope and quote.",
+        "lead": "Package details are being finalised. Tell us your needs and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩1,000,000",
             "title": "Photo analysis feature",
             "body": "Adds food-photo calorie analysis to your existing app or service.",
             "specs": [
@@ -1703,7 +1668,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "TBC",
             "title": "Meal tracking app",
             "body": "A web or mobile app with photo analysis, a meal log and daily summaries.",
             "specs": [
@@ -1719,7 +1683,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "TBC",
             "title": "Nutrition service platform",
             "body": "Adds member management, an admin console and coaching or reporting features.",
             "specs": [
@@ -1841,7 +1804,6 @@
         "Timeline TBC",
         "Request routing"
       ],
-      "from": "₩2,000,000",
       "delivery": "TBC",
       "topic": "ai",
       "lead": "Customer requests arriving by phone, email and chat, then forwarded by hand until they reach the right person? We build a portal where an AI assistant takes requests, sorts them and hands each one to the right person.",
@@ -1877,11 +1839,10 @@
       },
       "see": "The request intake portal in action.",
       "pk": {
-        "lead": "Package details are being finalised on Kmong. The starting price includes VAT; tell us your needs and we’ll confirm the scope and quote.",
+        "lead": "Package details are being finalised. Tell us your needs and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩2,000,000",
             "title": "Request intake page",
             "body": "An AI-guided intake page that sorts requests and notifies your team.",
             "specs": [
@@ -1897,7 +1858,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "TBC",
             "title": "Intake and routing portal",
             "body": "Adds routing rules, assignee views and status updates for customers.",
             "specs": [
@@ -1913,7 +1873,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "TBC",
             "title": "Customer service platform",
             "body": "Adds an admin console, reporting and integrations with your existing systems.",
             "specs": [
@@ -2029,7 +1988,6 @@
         "Timeline TBC",
         "Social content"
       ],
-      "from": "₩1,500,000",
       "delivery": "TBC",
       "topic": "ai",
       "lead": "Your branches see great customer stories every week, but few reach your social channels. We build a tool where branch staff share a case and AI drafts on-brand posts for head office to review and publish.",
@@ -2065,11 +2023,10 @@
       },
       "see": "Branch stories to social posts, in action.",
       "pk": {
-        "lead": "Package details are being finalised on Kmong. The starting price includes VAT; tell us your needs and we’ll confirm the scope and quote.",
+        "lead": "Package details are being finalised. Tell us your needs and we’ll confirm the scope and quote.",
         "tiers": [
           {
             "tier": "Standard",
-            "amount": "₩1,500,000",
             "title": "Story-to-post tool",
             "body": "Branch submissions and AI-drafted posts for head office review.",
             "specs": [
@@ -2085,7 +2042,6 @@
           },
           {
             "tier": "Deluxe",
-            "amount": "TBC",
             "title": "Multi-branch workflow",
             "body": "Adds branch accounts, approval steps and channel-specific drafts.",
             "specs": [
@@ -2101,7 +2057,6 @@
           },
           {
             "tier": "Premium",
-            "amount": "TBC",
             "title": "Content operations platform",
             "body": "Adds scheduling, an admin console and reporting across branches.",
             "specs": [
