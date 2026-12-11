@@ -35,7 +35,10 @@ export function ServiceProductsPreview({ locale }: Props) {
   const fromLabel = en ? "From" : "시작가";
 
   return (
-    <div className="section wrap" style={{ paddingTop: 0 }}>
+    // WOS-393: `sp-home` was dropped in the port (markup.html line 5 has
+    // it) — the phone swipe-carousel and .sp-see rules are scoped to it,
+    // so without it the cards stacked and the dots were dead.
+    <div className="section wrap sp-home" style={{ paddingTop: 0 }}>
       <div className="section-head">
         <div>
           <span className="eyebrow">{en ? T.eyebrow.en : T.eyebrow.ko}</span>

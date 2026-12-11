@@ -3414,14 +3414,28 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
 .spc>p{font-size:15px;line-height:1.65;color:var(--ink-2)}
 .spc h3{font-size:20px;line-height:1.2}
 .spc .chips{display:flex;flex-wrap:wrap;gap:8px}
-.spc-img{display:block;aspect-ratio:16/10;border-radius:var(--r-m);overflow:hidden;background:var(--cream-2)}
+/* WOS-393: position:relative is not in the handoff snippet — the static
+   build used a plain <img>, but the port renders next/image `fill`
+   (position:absolute), which without a positioned ancestor escaped this
+   16/10 media box and covered the whole card's body. */
+.spc-img{display:block;position:relative;aspect-ratio:16/10;border-radius:var(--r-m);overflow:hidden;background:var(--cream-2)}
 .spc-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
 .spc:hover .spc-img img{transform:scale(1.02)}
 .spc-ph{display:grid;place-items:center;width:100%;height:100%;font:600 11px/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2,var(--muted))}
 .sp-grid{display:grid;gap:var(--s2)}
 .sp-list-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s3)}
 .sp-list-head .section-head{margin:0;max-width:640px}
-.sp-kmong{display:inline-flex;align-items:center;gap:6px;width:max-content;font:600 14px/1.4 var(--body);color:var(--teal);text-decoration:none;white-space:nowrap}
+/* WOS-393: the list-page heads follow the Figma source (Service Products,
+   nodes 4:39 "Section Head", 4:296 Our Products "Intro", 18:5257 mobile),
+   which the handoff's static build overshot: a one-line 32px/38px h2
+   (24px/30px on phones), 12px rows inside the head, a 24px gap under the
+   Our-products intro, and a 15px Kmong link with an 8px gap to its arrow.
+   Post-page heads (.sp-post) keep the regular --fs-h2 — their Figma h2
+   is the 40px/46px token size (e.g. node 12:642). */
+.sp-list-head .section-head,.sp-ours .section-head{gap:12px}
+.sp-list-head .section-head h2,.sp-ours .section-head h2{font-size:32px;line-height:38px;letter-spacing:-.02em}
+.sp-ours .section-head{margin-bottom:var(--s3)}
+.sp-kmong{display:inline-flex;align-items:center;gap:8px;width:max-content;font:600 15px/1.4 var(--body);color:var(--teal);text-decoration:none;white-space:nowrap}
 .sp-kmong:hover{text-decoration:underline;text-underline-offset:4px}
 #panel-sp .sp-ours,.sp-ours{margin-top:var(--sec)}
 .sp-ours-row{display:grid;gap:var(--s2);grid-template-columns:1fr 1fr}
@@ -3528,7 +3542,9 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
 .sp-other-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:var(--s4) 0 var(--s2)}
 .sp-other-head .sp-need-label{margin:0;color:var(--muted)}
 /* home preview */
-.sp-home .sp-see{margin-top:var(--s3)}
+/* WOS-393: the See-all link sits on the grid's right edge in Figma
+   (desktop node 10:724 and mobile node 24:3504 both right-align it) */
+.sp-home .sp-see{margin-top:var(--s3);text-align:right}
 .sp-dots{display:none}
 @media (min-width:600px){.sp-grid{grid-template-columns:1fr 1fr}.sp-ours-row{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:900px){
@@ -3543,6 +3559,8 @@ html:lang(ko) .post-body h3,html:lang(ko) .post-body h4{letter-spacing:-.03em;li
   .sp-scope{grid-template-columns:1fr 1fr;gap:var(--s5)}
 }
 @media (max-width:743.98px){
+  /* WOS-393: phone list-head h2 per Figma (node 18:5262, 24px/30px) */
+  .sp-list-head .section-head h2,.sp-ours .section-head h2{font-size:24px;line-height:30px}
   .sp-meta .sp-from dd{font-size:26px}
   .sp-post .prod-cta .cta .btn{flex:1 1 auto}
   .prod-cta .cta{flex-direction:column;align-items:stretch}
